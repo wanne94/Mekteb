@@ -1,458 +1,427 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  getStudentById,
+  subjects,
+  stepenNames,
+  getBadgesByStudent,
+  getAssignmentsByStudentId,
+  students,
+} from "@/temp/mockData";
 
 export default function DijetePage() {
+  // Mock: pretpostavljamo da je učenik ID = 1 (Ahmed Mahmutović)
+  const studentId = 1;
+  const student = getStudentById(studentId);
+
+  if (!student) {
+    return <div className="p-8 text-center">Učenik nije pronađen</div>;
+  }
+
+  // Prosječan napredak
+  const avgProgress = Math.round(
+    (student.progress.akida +
+      student.progress.fikh +
+      student.progress.ahlak +
+      student.progress.sira +
+      student.progress.kuran) /
+      5
+  );
+
+  // Prisustvo ovaj mjesec
+  const recentAttendance = student.attendance.slice(0, 20);
+  const presentCount = recentAttendance.filter((a) => a.present).length;
+  const attendancePercentage = Math.round((presentCount / recentAttendance.length) * 100);
+
+  // Bedževi
+  const myBadges = getBadgesByStudent(student);
+
+  // Zadaci
+  const myAssignments = getAssignmentsByStudentId(student.id);
+  const activeAssignments = myAssignments.filter((a) => a.status === "pending");
+  const completedAssignments = myAssignments.filter((a) => a.status === "completed");
+
+  // Leaderboard - sortiramo sve učenike po poenima
+  const leaderboard = [...students]
+    .filter((s) => s.stepen === student.stepen) // Samo učenici iz istog stepena
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 5);
+
+  const myRankInLeaderboard = leaderboard.findIndex((s) => s.id === student.id) + 1;
+
+  // Motivacione poruke
+  const motivationalMessages = [
+    "Svaki učač Kur'ana je poput putnika na putu do Dženneta. Nastavi dalje! 💪",
+    "Znanје је lампа kојом sе оsvјеtlјаvа put u Džеnnеt. Nаstаvi dа učiš! ✨",
+    "Tvoj trud danas je investicija za tvoj ahiret sutra! 🌟",
+    "Ko ide putem traženja znanja, Allah mu olakšava put u Džennet! 📚",
+    "Najbolji među vama su oni koji uče Kur'an i podučavaju druge! 🎯",
+  ];
+
+  const dailyMessage = motivationalMessages[new Date().getDate() % motivationalMessages.length];
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-              Moj Panel
-            </h1>
-            <p className="text-slate-600">Pregled vlastitog napretka i zadataka</p>
+        {/* SEKCIJA 1: DOBRODOŠLICA */}
+        <div className="mb-8">
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+                Selam alejkum, {student.firstName}! 👋
+              </h1>
+              <p className="text-slate-600">
+                {new Date().toLocaleDateString("bs-BA", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </p>
+            </div>
+            <Button asChild variant="outline">
+              <Link href="/demo">← Nazad</Link>
+            </Button>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/demo">← Nazad</Link>
-          </Button>
         </div>
 
-        {/* Tabs */}
-        <Tabs defaultValue="pregled" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-8">
-            <TabsTrigger value="pregled">Pregled</TabsTrigger>
-            <TabsTrigger value="predmeti">Predmeti</TabsTrigger>
-            <TabsTrigger value="profil">Moj profil</TabsTrigger>
-            <TabsTrigger value="prisustvo">Prisustvo</TabsTrigger>
-          </TabsList>
-
-          {/* Pregled Tab */}
-          <TabsContent value="pregled" className="space-y-6">
-            <div className="grid md:grid-cols-3 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Moj nivo</CardTitle>
-                  <CardDescription>Trenutno učim</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-2xl font-bold text-slate-900">II stepen</p>
-                  <p className="text-sm text-slate-500 mt-1">Sufara</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Moje prisustvo</CardTitle>
-                  <CardDescription>Ovaj mjesec</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-4xl font-bold text-green-600">92%</p>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle>Moj napredak</CardTitle>
-                  <CardDescription>Ukupno</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-4xl font-bold text-blue-600">75%</p>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Motivaciona poruka */}
-            <Card className="bg-blue-50 border-blue-200">
+        {/* SEKCIJA 2: MOJA STATISTIKA */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Moja statistika</h2>
+          <div className="grid md:grid-cols-4 gap-6">
+            <Card>
               <CardHeader>
-                <CardTitle className="text-blue-900">Nastavi sa dobrim radom! 🌟</CardTitle>
+                <CardTitle>Moj nivo</CardTitle>
+                <CardDescription>Trenutno učim</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-blue-800">
-                  Sjajno napreduješ! Tvoje redovno prisustvo i trud donose odlične rezultate.
-                  Nastavi ovim tempom i uskoro ćeš savladati sve nivoe.
+                <p className="text-2xl font-bold text-slate-900">
+                  {stepenNames[student.stepen as keyof typeof stepenNames]}
                 </p>
               </CardContent>
             </Card>
-          </TabsContent>
-
-          {/* Predmeti Tab */}
-          <TabsContent value="predmeti" className="space-y-6">
-            {/* Akida - Završeno */}
-            <Card className="border-green-200">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl">📖</span>
-                    <div>
-                      <CardTitle>Akida (Vjerovanje)</CardTitle>
-                      <CardDescription>Osnove islamske vjere</CardDescription>
-                    </div>
-                  </div>
-                  <Badge className="bg-green-100 text-green-800 hover:bg-green-100 border-green-200">
-                    ✓ Završeno
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="Akida-1" checked disabled />
-                    <label htmlFor="Akida-1" className="text-sm font-medium">Šest temelja imana</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="Akida-2" checked disabled />
-                    <label htmlFor="Akida-2" className="text-sm font-medium">Allah i Njegova svojstva</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="Akida-3" checked disabled />
-                    <label htmlFor="Akida-3" className="text-sm font-medium">Meleki i njihove dužnosti</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="Akida-4" checked disabled />
-                    <label htmlFor="Akida-4" className="text-sm font-medium">Ahiret i Dan sudnji</label>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <div className="flex justify-between text-sm text-slate-600 mb-2">
-                    <span>Napredak</span>
-                    <span className="font-semibold text-green-600">100%</span>
-                  </div>
-                  <Progress value={100} className="h-2 bg-green-100" />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Fikh - U toku */}
-            <Card className="border-blue-200">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl">🕌</span>
-                    <div>
-                      <CardTitle>Fikh (Islamsko pravo)</CardTitle>
-                      <CardDescription>Pravila ibadeta i svakodnevnog života</CardDescription>
-                    </div>
-                  </div>
-                  <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200">
-                    ⏳ U toku
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="fikh-1" checked disabled />
-                    <label htmlFor="fikh-1" className="text-sm font-medium">Abdest i namaz</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="fikh-2" checked disabled />
-                    <label htmlFor="fikh-2" className="text-sm font-medium">Post i njegovi propisi</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="fikh-3" checked disabled />
-                    <label htmlFor="fikh-3" className="text-sm font-medium">Zekat i sadaka</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="fikh-4" disabled />
-                    <label htmlFor="fikh-4" className="text-sm font-medium">Hadž i umra</label>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <div className="flex justify-between text-sm text-slate-600 mb-2">
-                    <span>Napredak</span>
-                    <span className="font-semibold text-blue-600">65%</span>
-                  </div>
-                  <Progress value={65} className="h-2" />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Ahlak - U toku */}
-            <Card className="border-blue-200">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl">🤝</span>
-                    <div>
-                      <CardTitle>Ahlak (Moral)</CardTitle>
-                      <CardDescription>Lijepo ponašanje i vrijednosti</CardDescription>
-                    </div>
-                  </div>
-                  <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border-blue-200">
-                    ⏳ U toku
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="ahlak-1" checked disabled />
-                    <label htmlFor="ahlak-1" className="text-sm font-medium">Iskrenost i poštenje</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="ahlak-2" checked disabled />
-                    <label htmlFor="ahlak-2" className="text-sm font-medium">Ljubav prema roditeljima</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="ahlak-3" disabled />
-                    <label htmlFor="ahlak-3" className="text-sm font-medium">Dobročinstvo prema komšijama</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="ahlak-4" disabled />
-                    <label htmlFor="ahlak-4" className="text-sm font-medium">Skromnost i poniznost</label>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <div className="flex justify-between text-sm text-slate-600 mb-2">
-                    <span>Napredak</span>
-                    <span className="font-semibold text-blue-600">45%</span>
-                  </div>
-                  <Progress value={45} className="h-2" />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Sira - U planu */}
-            <Card className="border-slate-200">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl">📚</span>
-                    <div>
-                      <CardTitle>Sira (Život Poslanika)</CardTitle>
-                      <CardDescription>Život Muhammeda alejhi selam</CardDescription>
-                    </div>
-                  </div>
-                  <Badge className="bg-slate-100 text-slate-600 hover:bg-slate-100 border-slate-200">
-                    📋 U planu
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="Sira-1" disabled />
-                    <label htmlFor="Sira-1" className="text-sm font-medium text-slate-500">Rođenje Muhammeda a.s.</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="Sira-2" disabled />
-                    <label htmlFor="Sira-2" className="text-sm font-medium text-slate-500">Objava i poslanstvo</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="Sira-3" disabled />
-                    <label htmlFor="Sira-3" className="text-sm font-medium text-slate-500">Medinski period</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="Sira-4" disabled />
-                    <label htmlFor="Sira-4" className="text-sm font-medium text-slate-500">Posljednja hutba</label>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <div className="flex justify-between text-sm text-slate-600 mb-2">
-                    <span>Napredak</span>
-                    <span className="font-semibold text-slate-500">0%</span>
-                  </div>
-                  <Progress value={0} className="h-2 bg-slate-100" />
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Kur'an i Tedžvid - U planu */}
-            <Card className="border-slate-200">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl">📿</span>
-                    <div>
-                      <CardTitle>Kur&apos;an i Tedžvid</CardTitle>
-                      <CardDescription>Pravila lijepog učenja Kur&apos;ana</CardDescription>
-                    </div>
-                  </div>
-                  <Badge className="bg-slate-100 text-slate-600 hover:bg-slate-100 border-slate-200">
-                    📋 U planu
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-3">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="kuran-1" disabled />
-                    <label htmlFor="kuran-1" className="text-sm font-medium text-slate-500">Pravila učenja Kur&apos;ana</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="kuran-2" disabled />
-                    <label htmlFor="kuran-2" className="text-sm font-medium text-slate-500">Hareke i pokretanje slova</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="kuran-3" disabled />
-                    <label htmlFor="kuran-3" className="text-sm font-medium text-slate-500">Med i nun sa šeddom</label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="kuran-4" disabled />
-                    <label htmlFor="kuran-4" className="text-sm font-medium text-slate-500">Tanvin i druge pojedinosti</label>
-                  </div>
-                </div>
-                <div className="pt-2">
-                  <div className="flex justify-between text-sm text-slate-600 mb-2">
-                    <span>Napredak</span>
-                    <span className="font-semibold text-slate-500">0%</span>
-                  </div>
-                  <Progress value={0} className="h-2 bg-slate-100" />
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Profil Tab */}
-          <TabsContent value="profil" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Osnovni podaci</CardTitle>
-                <CardDescription>Moje informacije</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-slate-500">Ime i prezime</p>
-                    <p className="font-medium">Amar Begić</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-slate-500">Ime oca</p>
-                    <p className="font-medium">Ibrahim</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-slate-500">Datum rođenja</p>
-                    <p className="font-medium">14.09.2011</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-slate-500">Kontakt telefon</p>
-                    <p className="font-medium">+387 61 555 777</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Nivoi učenja */}
-            <Card>
-              <CardHeader>
-                <CardTitle>I stepen</CardTitle>
-                <CardDescription>Osnove</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="sehadet-d" checked disabled />
-                  <label htmlFor="sehadet-d" className="text-sm font-medium">Šehadet</label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="fatiha-d" checked disabled />
-                  <label htmlFor="fatiha-d" className="text-sm font-medium">Fatiha</label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="kratke-d" checked disabled />
-                  <label htmlFor="kratke-d" className="text-sm font-medium">Kratkih 10 sura</label>
-                </div>
-                <div className="mt-4">
-                  <p className="text-sm text-slate-500 mb-2">Napredak</p>
-                  <Progress value={100} className="h-2" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>II stepen</CardTitle>
-                <CardDescription>Sufara</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="elif-d" checked disabled />
-                  <label htmlFor="elif-d" className="text-sm font-medium">Elif</label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="be-d" checked disabled />
-                  <label htmlFor="be-d" className="text-sm font-medium">Be</label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="te-d" disabled />
-                  <label htmlFor="te-d" className="text-sm font-medium">Te</label>
-                </div>
-                <div className="mt-4">
-                  <p className="text-sm text-slate-500 mb-2">Napredak</p>
-                  <Progress value={70} className="h-2" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>V stepen</CardTitle>
-                <CardDescription>Hifz</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="amme-d" disabled />
-                  <label htmlFor="amme-d" className="text-sm font-medium">30. džuz (Amme)</label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Checkbox id="tebarek-d" disabled />
-                  <label htmlFor="tebarek-d" className="text-sm font-medium">29. džuz (Tebarek)</label>
-                </div>
-                <div className="mt-4">
-                  <p className="text-sm text-slate-500 mb-2">Napredak</p>
-                  <Progress value={0} className="h-2" />
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Prisustvo Tab */}
-          <TabsContent value="prisustvo">
-            <Card>
-              <CardHeader>
-                <CardTitle>Moje prisustvo</CardTitle>
-                <CardDescription>Posljednjih 10 časova</CardDescription>
+                <CardTitle>Prisustvo ovaj mjesec</CardTitle>
+                <CardDescription>Zadnjih 20 časova</CardDescription>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Datum</TableHead>
-                      <TableHead>Dan</TableHead>
-                      <TableHead className="text-center">Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {[
-                      { date: "10.10.2025", day: "Petak", present: true },
-                      { date: "08.10.2025", day: "Srijeda", present: true },
-                      { date: "06.10.2025", day: "Ponedjeljak", present: true },
-                      { date: "03.10.2025", day: "Petak", present: false },
-                      { date: "01.10.2025", day: "Srijeda", present: true },
-                      { date: "29.09.2025", day: "Ponedjeljak", present: true },
-                      { date: "27.09.2025", day: "Petak", present: true },
-                      { date: "25.09.2025", day: "Srijeda", present: true },
-                      { date: "23.09.2025", day: "Ponedjeljak", present: false },
-                      { date: "20.09.2025", day: "Petak", present: true },
-                    ].map((record, index) => (
-                      <TableRow key={index}>
-                        <TableCell className="font-medium">{record.date}</TableCell>
-                        <TableCell>{record.day}</TableCell>
-                        <TableCell className="text-center text-2xl">
-                          {record.present ? "✓" : "–"}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <p className="text-4xl font-bold text-green-600">{attendancePercentage}%</p>
               </CardContent>
             </Card>
-          </TabsContent>
-        </Tabs>
+            <Card>
+              <CardHeader>
+                <CardTitle>Moj ukupan napredak</CardTitle>
+                <CardDescription>Svi predmeti</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-4xl font-bold text-blue-600">{avgProgress}%</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Osvojeni poeni</CardTitle>
+                <CardDescription>Ukupno</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-4xl font-bold text-amber-600">⭐ {student.points}</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* SEKCIJA 3: MOTIVACIONA PORUKA */}
+        <div className="mb-12">
+          <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
+            <CardHeader>
+              <CardTitle className="text-blue-900">Poruka dana 🌟</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-blue-800 text-lg">{dailyMessage}</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* SEKCIJA 4: MOJI PREDMETI */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Moji predmeti</h2>
+          <div className="space-y-6">
+            {subjects.map((subject) => {
+              const progressKey = subject.name.toLowerCase() as keyof typeof student.progress;
+              const progress = student.progress[progressKey] || 0;
+
+              return (
+                <Card
+                  key={subject.id}
+                  className={
+                    progress === 100
+                      ? "border-green-200"
+                      : progress > 0
+                      ? "border-blue-200"
+                      : "border-slate-200"
+                  }
+                >
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <span className="text-3xl">{subject.icon}</span>
+                        <div>
+                          <CardTitle>{subject.name}</CardTitle>
+                          <CardDescription>{subject.description}</CardDescription>
+                        </div>
+                      </div>
+                      <Badge
+                        className={
+                          progress === 100
+                            ? "bg-green-100 text-green-800 border-green-200"
+                            : progress > 0
+                            ? "bg-blue-100 text-blue-800 border-blue-200"
+                            : "bg-slate-100 text-slate-600 border-slate-200"
+                        }
+                      >
+                        {progress === 100 ? "✅ Završeno" : progress > 0 ? "⏳ U toku" : "📋 U planu"}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-3">
+                      {subject.lessons.map((lesson) => (
+                        <div key={lesson.id} className="flex items-center space-x-2">
+                          <Checkbox id={`${subject.id}-${lesson.id}`} checked={lesson.completed} disabled />
+                          <label
+                            htmlFor={`${subject.id}-${lesson.id}`}
+                            className={`text-sm font-medium ${lesson.completed ? "" : "text-slate-500"}`}
+                          >
+                            {lesson.title}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="pt-2">
+                      <div className="flex justify-between text-sm text-slate-600 mb-2">
+                        <span>Napredak</span>
+                        <span className="font-semibold">{progress}%</span>
+                      </div>
+                      <Progress value={progress} className="h-2" />
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* SEKCIJA 5: GAMIFIKACIJA 🎮 */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">🎮 Moj napredak i postignuća</h2>
+
+          {/* Level sistem */}
+          <Card className="mb-6 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
+            <CardHeader>
+              <CardTitle>Level {student.level} - Marljivi Učenik 📚</CardTitle>
+              <CardDescription>Nastavi ovako da dosegneš sljedeći level!</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                <div className="flex justify-between text-sm">
+                  <span>Do Level {student.level + 1}</span>
+                  <span className="font-semibold">
+                    {student.points % 200} / 200 poena
+                  </span>
+                </div>
+                <Progress value={(student.points % 200) / 2} className="h-3" />
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Osvojeni bedževi */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle>Osvojeni bedževi</CardTitle>
+              <CardDescription>Tvoja postignuća i nagrade</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {myBadges.length > 0 ? (
+                <div className="grid md:grid-cols-2 gap-4">
+                  {myBadges.map((badge) => (
+                    <div
+                      key={badge.id}
+                      className="flex items-start space-x-3 p-3 rounded-lg border border-amber-200 bg-amber-50"
+                    >
+                      <span className="text-3xl">{badge.icon}</span>
+                      <div>
+                        <p className="font-semibold text-amber-900">{badge.name}</p>
+                        <p className="text-sm text-amber-700">{badge.description}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-slate-500">
+                  Još nemaš osvojenih bedževa. Nastavi sa učenjem da osvojiš svoje prve nagrade!
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Leaderboard */}
+          <Card>
+            <CardHeader>
+              <CardTitle>🏆 Top 5 učenika u mom stepenu</CardTitle>
+              <CardDescription>
+                {myRankInLeaderboard > 0
+                  ? `Ti si na ${myRankInLeaderboard}. mjestu!`
+                  : "Nastavi sa učenjem da se popneš na leaderboard!"}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {leaderboard.map((s, index) => (
+                  <div
+                    key={s.id}
+                    className={`flex items-center justify-between p-3 rounded-lg border ${
+                      s.id === student.id ? "border-blue-300 bg-blue-50" : "border-slate-200"
+                    }`}
+                  >
+                    <div className="flex items-center space-x-3">
+                      <span className="text-2xl">
+                        {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
+                      </span>
+                      <div>
+                        <p className="font-semibold">
+                          {s.firstName} {s.lastName}
+                          {s.id === student.id && <span className="text-blue-600 ml-2">(TI!)</span>}
+                        </p>
+                        <p className="text-sm text-slate-500">Level {s.level}</p>
+                      </div>
+                    </div>
+                    <Badge variant="default">⭐ {s.points} poena</Badge>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* SEKCIJA 6: MOJE PRISUSTVO */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Moje prisustvo</h2>
+          <Card>
+            <CardHeader>
+              <CardTitle>Posljednjih 10 časova</CardTitle>
+              <CardDescription>
+                Prisutan/a: {recentAttendance.slice(0, 10).filter((a) => a.present).length}/10 časova
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Datum</TableHead>
+                    <TableHead className="text-center">Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {recentAttendance.slice(0, 10).map((record, index) => (
+                    <TableRow key={index}>
+                      <TableCell className="font-medium">{record.date}</TableCell>
+                      <TableCell className="text-center text-2xl">
+                        {record.present ? (
+                          <span className="text-green-600">✓</span>
+                        ) : (
+                          <span className="text-red-600">–</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* SEKCIJA 7: MOJI ZADACI */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Moji zadaci</h2>
+
+          {/* Aktivni zadaci */}
+          {activeAssignments.length > 0 && (
+            <div className="mb-6">
+              <h3 className="text-lg font-semibold text-slate-900 mb-4">Aktivni zadaci</h3>
+              <div className="space-y-4">
+                {activeAssignments.map((assignment) => {
+                  const subject = subjects.find((s) => s.id === assignment.subjectId);
+                  return (
+                    <Card key={assignment.id} className="border-blue-200">
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg">{assignment.title}</CardTitle>
+                          <Badge className="bg-blue-100 text-blue-800 border-blue-200">
+                            ⏳ U toku
+                          </Badge>
+                        </div>
+                        <CardDescription>
+                          {subject?.icon} {subject?.name} • Rok: {assignment.dueDate}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm text-slate-600 mb-4">{assignment.description}</p>
+                        <Button size="sm">Predaj zadatak</Button>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Završeni zadaci */}
+          {completedAssignments.length > 0 && (
+            <div>
+              <h3 className="text-lg font-semibold text-slate-900 mb-4">Završeni zadaci</h3>
+              <div className="space-y-4">
+                {completedAssignments.map((assignment) => {
+                  const subject = subjects.find((s) => s.id === assignment.subjectId);
+                  return (
+                    <Card key={assignment.id} className="border-green-200 bg-green-50">
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-lg">{assignment.title}</CardTitle>
+                          <Badge className="bg-green-100 text-green-800 border-green-200">
+                            ✅ Završeno
+                          </Badge>
+                        </div>
+                        <CardDescription>
+                          {subject?.icon} {subject?.name}
+                        </CardDescription>
+                      </CardHeader>
+                      {assignment.grade && (
+                        <CardContent>
+                          <p className="text-sm text-green-800">
+                            Ocjena: {assignment.grade} &quot;Odlično!&quot;
+                          </p>
+                        </CardContent>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeAssignments.length === 0 && completedAssignments.length === 0 && (
+            <Card>
+              <CardContent className="py-12 text-center">
+                <p className="text-slate-500">Trenutno nemaš zadataka</p>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       </div>
     </div>
   );

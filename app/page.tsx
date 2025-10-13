@@ -1,8 +1,68 @@
+"use client"
+
+import * as React from "react"
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { EnrollStudentForm, StudentFormData } from "@/components/EnrollStudentForm";
+import { convertDateToISO } from "@/lib/dateUtils";
+import {
+  addNewStudent,
+  type NewStudentData,
+  type NewParentData,
+} from "@/temp/mockData";
 
 export default function Home() {
+  const [isEnrollDialogOpen, setIsEnrollDialogOpen] = React.useState(false)
+
+  const handleEnrollStudent = (data: StudentFormData) => {
+    // Konvertuj datum iz dd.mm.yyyy u ISO format
+    const isoDateOfBirth = convertDateToISO(data.dateOfBirth)
+
+    // Pripremi podatke za novog učenika
+    const newStudentData: NewStudentData = {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      parentName: data.parentName, // Ime roditelja
+      dateOfBirth: isoDateOfBirth,
+      city: data.city, // Grad
+      phone: data.parentPhone,
+      parentId: 0,
+      address: data.address,
+      notes: data.notes,
+    }
+
+    // Pripremi podatke za roditelja
+    const parentData: NewParentData = {
+      firstName: data.parentFirstName,
+      lastName: data.parentLastName,
+      email: data.parentEmail,
+      phone: data.parentPhone,
+    }
+
+    try {
+      // Dodaj novog učenika
+      const newStudent = addNewStudent(newStudentData, parentData)
+
+      console.log("Novi učenik uspješno upisano:", newStudent)
+
+      // Zatvori dialog
+      setIsEnrollDialogOpen(false)
+
+      // Obavijesti roditelja
+      alert(`Uspješno ste upisali dijete ${data.firstName} ${data.lastName} u mekteb!\n\nBićete kontaktirani u najkraćem roku radi dodjele stepena i mualima.\n\nID prijave: ${newStudent.id}`)
+    } catch (error) {
+      console.error("Greška prilikom upisa djeteta:", error)
+      alert("Došlo je do greške prilikom upisa. Molimo pokušajte ponovo.")
+    }
+  }
   const roles = [
     {
       title: "Admin",
@@ -66,6 +126,41 @@ export default function Home() {
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
           </svg>
+        </div>
+      </div>
+
+      {/* Sekcija za upis djeteta */}
+      <div className="bg-gradient-to-b from-blue-50 to-slate-50 py-20 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-8">
+            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
+              Upiši dijete u mekteb
+            </h2>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-8">
+              Popunite formu i prijavite svoje dijete za upis u mekteb. Kontaktiraćemo vas u najkraćem roku.
+            </p>
+          </div>
+
+          <Card className="shadow-2xl">
+            <CardHeader className="text-center bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+              <div className="text-5xl mb-3">📝</div>
+              <CardTitle className="text-2xl">Prijava za upis</CardTitle>
+              <CardDescription className="text-blue-50">
+                Započnite proces upisa vašeg djeteta u mekteb
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <Button
+                onClick={() => setIsEnrollDialogOpen(true)}
+                className="w-full text-lg py-6 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
+              >
+                Popuni formu za upis →
+              </Button>
+              <p className="text-sm text-slate-500 text-center mt-4">
+                * Sva obavezna polja moraju biti popunjena
+              </p>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
@@ -143,6 +238,23 @@ export default function Home() {
           <p className="text-slate-300">Mekteb © {new Date().getFullYear()}</p>
         </div>
       </footer>
+
+      {/* Dialog za upis djeteta */}
+      <Dialog open={isEnrollDialogOpen} onOpenChange={setIsEnrollDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Upiši dijete u mekteb</DialogTitle>
+            <DialogDescription>
+              Popunite formu sa osnovnim podacima o djetetu i kontakt informacijama.
+              Format datuma rođenja:npr. 15.03.2010
+            </DialogDescription>
+          </DialogHeader>
+          <EnrollStudentForm
+            onSubmit={handleEnrollStudent}
+            onCancel={() => setIsEnrollDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
