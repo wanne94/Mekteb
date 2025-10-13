@@ -1,36 +1,144 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🕌 Mekteb - Demo Aplikacija za Upravljanje Mektebom
 
-## Getting Started
+Moderna web aplikacija za digitalno upravljanje mektebom, napravljena sa Next.js 15 i React 19.
 
-First, run the development server:
+## 📋 O Projektu
 
+Mekteb je interaktivna demo aplikacija koja omogućava upravljanje mektebom sa različitim ulogama korisnika. Aplikacija nudi poseban interfejs za administratore, muallime, roditelje i djecu.
+
+### ✨ Glavne Funkcionalnosti
+
+- **Profili učenika** - Praćenje progresa svakog učenika
+- **Nivoi učenja** - Struktuirano praćenje nivoa znanja
+- **Prisustvo** - Digitalna evidencija prisustva
+- **Multi-uloga sistem** - 4 različita tipa korisnika sa prilagođenim interfejsima
+
+### 👥 Uloge Korisnika
+
+1. **Admin** 👨‍💼
+   - Upravljanje celim sistemom
+   - Pregled svih korisnika i statistika
+   - Konfigurisanje postavki
+
+2. **Mualim** 👨‍🏫
+   - Praćenje učenika
+   - Evidentiranje prisustva
+   - Pregled napretka grupe
+
+3. **Roditelj** 👨‍👩‍👧
+   - Praćenje progresa djece
+   - Komunikacija sa mualimom
+   - Pregled prisustva
+
+4. **Dijete** 👦
+   - Lični napredak
+   - Interaktivne lekcije
+   - Gamifikacija učenja
+
+## 🚀 Live Demo
+
+> **Coming Soon** - Link ka live verziji će biti dodan nakon Vercel deployment-a
+
+## 🛠️ Tehnologije
+
+- **Framework:** [Next.js 15.5](https://nextjs.org/) sa App Router
+- **React:** 19.1
+- **Styling:** [Tailwind CSS 4](https://tailwindcss.com/)
+- **UI Components:** [Radix UI](https://www.radix-ui.com/)
+- **TypeScript:** 5.x
+- **Icons:** [Lucide React](https://lucide.dev/)
+
+## 📦 Instalacija
+
+### Preduslovi
+
+- Node.js 20.x ili noviji
+- npm, yarn, pnpm ili bun
+
+### Koraci
+
+1. **Klonirajte repozitorij:**
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/wanne94/Mekteb.git
+cd Mekteb
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. **Instalirajte zavisnosti:**
+```bash
+npm install
+# ili
+yarn install
+# ili
+pnpm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. **Pokrenite development server:**
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. **Otvorite aplikaciju:**
+Otvorite [http://localhost:3000](http://localhost:3000) u browseru
 
-## Learn More
+## 📜 Dostupni Skriptovi
 
-To learn more about Next.js, take a look at the following resources:
+- `npm run dev` - Pokreće development server sa Turbopack-om
+- `npm run build` - Kreira production build
+- `npm run start` - Pokreće production server
+- `npm run lint` - Pokreće ESLint provjeru koda
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📁 Struktura Projekta
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+mekteb-demo/
+├── app/                    # Next.js App Router
+│   ├── demo/              # Demo stranice
+│   │   ├── admin/         # Admin dashboard
+│   │   ├── mualim/        # Mualim dashboard
+│   │   ├── roditelj/      # Roditelj dashboard
+│   │   └── dijete/        # Dijete dashboard
+│   ├── page.tsx           # Homepage sa login karticama
+│   ├── layout.tsx         # Root layout
+│   └── globals.css        # Globalni stilovi
+├── components/            # React komponente
+│   └── ui/               # UI komponente (shadcn/ui)
+├── lib/                   # Utility funkcije
+├── public/               # Statički fajlovi
+│   └── hero-video.mov    # Hero video za homepage
+└── temp/                 # Privremeni fajlovi
+```
 
-## Deploy on Vercel
+## 🎨 Design Sistem
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Aplikacija koristi moderan i čist design sistem sa:
+- Responzivni dizajn (mobile-first pristup)
+- Tamna i svijetla tema opcija
+- Konzistentne animacije i hover efekti
+- Accessibility best practices
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🚢 Deployment na Vercel
+
+Ovaj projekat je optimizovan za deployment na Vercel platformi:
+
+1. Push kod na GitHub repozitorij
+2. Import repozitorija u Vercel
+3. Vercel automatski detektuje Next.js projekt
+4. Deploy sa jednim klikom
+
+Za detaljnije instrukcije, pogledajte [Vercel deployment dokumentaciju](https://vercel.com/docs).
+
+## 🤝 Doprinos
+
+Ovo je demo projekat. Za prijedloge i feedback, molimo otvorite issue ili pull request.
+
+## 📝 Licenca
+
+MIT License - Slobodno koristite projekat za učenje i razvoj.
+
+## 👨‍💻 Autor
+
+[Avdo](https://github.com/wanne94)
+
+---
+
+**Napraveno sa ❤️ koristeći Next.js i React**

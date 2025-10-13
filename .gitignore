@@ -39,3 +39,19 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.swp
+*.swo
+*~
+
+# temp files
+/temp/*
+!temp/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
