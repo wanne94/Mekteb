@@ -105,10 +105,6 @@ export default function RoditeljPage() {
                         <Badge variant="secondary">Level {child.level}</Badge>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Poeni:</span>
-                        <Badge variant="default">⭐ {child.points}</Badge>
-                      </div>
-                      <div className="flex justify-between">
                         <span className="text-slate-500">Mualim:</span>
                         <span className="font-medium">
                           {mualim ? `${mualim.firstName} ${mualim.lastName}` : "N/A"}

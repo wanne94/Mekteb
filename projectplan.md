@@ -1,113 +1,102 @@
-# Plan: Rješavanje problema sa importom mockData.ts fajla
+# Plan: Uklanjanje poena i poruka dana iz projekta
 
-## Pregled problema
-Next.js build proces ne može pronaći `@/temp/mockData` modul. Iako fajl postoji u `/temp/mockData.ts` i TypeScript path mapping je pravilno podešen, Next.js (Turbopack) ne uključuje temp folder u build proces.
+## Pregled zadatka
+Za MVP aplikacije, trebamo ukloniti funkcionalnosti poena i poruka dana kako bi aplikacija bila što jednostavnija.
 
-**Greška:**
-```
-Module not found: Can't resolve '@/temp/mockData'
-```
+## Što se uklanja:
 
-**Pogođeni fajlovi:**
-- `/app/page.tsx`
-- `/app/demo/admin/page.tsx`
-- `/app/demo/mualim/page.tsx`
-- `/app/demo/mualim/ucenik/[id]/page.tsx`
-- `/app/demo/dijete/page.tsx`
-- `/app/demo/roditelj/page.tsx`
+### 1. Poeni
+- Prikazivanje osvojenih poena na dijete/učenik stranici
+- Prikazivanje poena na roditelj stranici
+- Prikazivanje poena na mualim stranici
+- Leaderboard (top 5 učenika po poenima)
+- Level sistem koji se bazira na poenima
+- Poeni iz mockData.ts
+
+### 2. Poruke dana
+- Sekcija "Poruka dana" sa motivacionim porukama na dijete stranici
+- Motivacione poruke iz koda
 
 ## TODO Lista
 
-### 1. ✅ Analiza problema
+### 1. ✅ Ukloniti poene iz dijete stranice
 **Status:** ✅ Završeno
-**Opis:** Provjeriti strukturu projekta, lokaciju mockData.ts fajla i tsconfig.json konfiguraciju.
+**Opis:** Ukloniti sve reference na poene sa `/app/demo/dijete/page.tsx`
+
+**Šta treba ukloniti:**
+- Card "Osvojeni poeni" (linija 126-134)
+- Leaderboard sekciju (linija 272-308)
+- Kalkulaciju level-a baziranu na poenima (linija 224-240)
+- Import i korištenje `students` za leaderboard (linija 14, 50-56)
 
 ---
 
-### 2. ⏳ Premjestiti mockData.ts iz temp u lib folder
+### 2. ✅ Ukloniti poruke dana iz dijete stranice
 **Status:** ✅ Završeno
-**Opis:** Premjestiti `mockData.ts` fajl iz `/temp` foldera u `/lib` folder, jer Next.js automatski uključuje lib folder u build proces.
+**Opis:** Ukloniti sekciju "Poruka dana" sa `/app/demo/dijete/page.tsx`
 
-**Detalji:**
-- Premjestiti `/temp/mockData.ts` → `/lib/mockData.ts`
-- Ažurirati sve importove sa `@/temp/mockData` na `@/lib/mockData`
-
-**Razlog:** `/lib` folder je standardni Next.js folder koji se automatski uključuje u build proces, dok `/temp` nije.
+**Šta treba ukloniti:**
+- Motivacione poruke (linija 57-66)
+- Cijelu sekciju "Poruka dana" (linija 138-148)
 
 ---
 
-### 3. ⏸️ Ažurirati import u app/page.tsx
+### 3. ✅ Ukloniti poene iz roditelj stranice
 **Status:** ✅ Završeno
-**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
+**Opis:** Ukloniti prikazivanje poena sa `/app/demo/roditelj/page.tsx`
 
-**Fajl:** `/app/page.tsx`
+**Šta treba ukloniti:**
+- Prikazivanje poena u card-u za dijete (linija 107-110)
 
 ---
 
-### 4. ⏸️ Ažurirati import u app/demo/admin/page.tsx
+### 4. ✅ Ukloniti poene iz mualim stranice
 **Status:** ✅ Završeno
-**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
+**Opis:** Ukloniti prikazivanje poena sa `/app/demo/mualim/page.tsx`
 
-**Fajl:** `/app/demo/admin/page.tsx`
+**Šta treba ukloniti:**
+- Prikazivanje poena u card description (linija 230)
 
 ---
 
-### 5. ⏸️ Ažurirati import u app/demo/mualim/page.tsx
+### 5. ✅ Ukloniti poene iz mualim/ucenik/[id] stranice
 **Status:** ✅ Završeno
-**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
+**Opis:** Ukloniti prikazivanje poena sa `/app/demo/mualim/ucenik/[id]/page.tsx`
 
-**Fajl:** `/app/demo/mualim/page.tsx`
+**Šta treba ukloniti:**
+- Badge sa ukupnim poenima (linija 237-241)
 
 ---
 
-### 6. ⏸️ Ažurirati import u app/demo/mualim/ucenik/[id]/page.tsx
+### 6. ✅ Očistiti mockData.ts
 **Status:** ✅ Završeno
-**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
+**Opis:** Ukloniti polje `points` iz student objekata u `/lib/mockData.ts`
 
-**Fajl:** `/app/demo/mualim/ucenik/[id]/page.tsx`
+**Šta treba ažurirati:**
+- Ukloniti `points` property iz svih student objekata
+- Ažurirati TypeScript tipove ako postoje
 
 ---
 
-### 7. ⏸️ Ažurirati import u app/demo/dijete/page.tsx
+### 7. ✅ Testirati aplikaciju
 **Status:** ✅ Završeno
-**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
+**Opis:** Pokrenuti aplikaciju i provjeriti sve stranice da sve radi bez grešaka
 
-**Fajl:** `/app/demo/dijete/page.tsx`
+**Stranice za testiranje:**
+- `/demo/dijete`
+- `/demo/roditelj`
+- `/demo/mualim`
+- `/demo/mualim/ucenik/1`
 
 ---
 
-### 8. ⏸️ Ažurirati import u app/demo/roditelj/page.tsx
+### 8. ✅ Build test
 **Status:** ✅ Završeno
-**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
-
-**Fajl:** `/app/demo/roditelj/page.tsx`
-
----
-
-### 9. ⏸️ Testirati build proces
-**Status:** ✅ Završeno
-**Opis:** Pokrenuti `npm run build` da provjerimo da li build proces sada uspješno pronalazi mockData modul.
+**Opis:** Pokrenuti build proces da provjerimo da nema TypeScript grešaka
 
 **Komanda:** `npm run build`
 
----
-
-### 10. ⏸️ Verifikacija - testirati sve stranice
-**Status:** ✅ Završeno
-**Opis:** Provjeriti da sve stranice i dalje rade kako treba nakon promjena.
-
-**Stranice za testiranje:**
-- `/` (landing page)
-- `/demo/admin`
-- `/demo/mualim`
-- `/demo/mualim/ucenik/[id]`
-- `/demo/dijete`
-- `/demo/roditelj`
-
----
-
-## Alternativno rješenje (NE KORISTITI)
-Moglo bi se dodati temp folder u Next.js konfiguraciju, ali to nije preporučeno jer bi temp folder trebao da bude za privremene fajlove, a ne za source code.
+**Rezultat:** Build proces uspješno završen bez grešaka! ✓ Compiled successfully in 2.0s
 
 ---
 
@@ -115,38 +104,51 @@ Moglo bi se dodati temp folder u Next.js konfiguraciju, ali to nije preporučeno
 
 ### Sažetak promjena
 
-**Problem:**
-Next.js build proces nije mogao pronaći `@/temp/mockData` modul jer Turbopack ne uključuje automatski `/temp` folder u build proces.
-
-**Rješenje:**
-Premjestili smo `mockData.ts` fajl iz `/temp` foldera u `/lib` folder, koji je standardni Next.js folder automatski uključen u build proces.
+**Zadatak:**
+Uklanjanje poena i poruka dana iz Mekteb aplikacije za MVP verziju.
 
 **Izvršene promjene:**
 
-1. **Premješten fajl:**
-   - `/temp/mockData.ts` → `/lib/mockData.ts`
+1. **`/app/demo/dijete/page.tsx`** - Dijete stranica:
+   - ✅ Uklonjen Card "Osvojeni poeni"
+   - ✅ Uklonjena cijela sekcija "Poruka dana"
+   - ✅ Uklonje Level sistem baziran na poenima (progres bar sa poenima)
+   - ✅ Uklonjen Leaderboard (Top 5 učenika sa poenima)
+   - ✅ Uklonjen import `students` iz mockData
+   - ✅ Grid promijenjen sa 4 na 3 kolone u statistici
+   - ✅ Sačuvani bedževi i ostale funkcionalnosti
 
-2. **Ažurirani importovi u svih 6 fajlova:**
-   - ✅ `/app/page.tsx`
-   - ✅ `/app/demo/admin/page.tsx`
-   - ✅ `/app/demo/mualim/page.tsx`
-   - ✅ `/app/demo/mualim/ucenik/[id]/page.tsx`
-   - ✅ `/app/demo/dijete/page.tsx`
-   - ✅ `/app/demo/roditelj/page.tsx`
+2. **`/app/demo/roditelj/page.tsx`** - Roditelj stranica:
+   - ✅ Uklonjen prikaz poena u card-u za dijete
 
-3. **Testiranje:**
-   - ✅ Build proces uspješno završen bez grešaka
-   - ✅ Sve stranice se uspješno kompajliraju
-   - ✅ Nema više import grešaka
+3. **`/app/demo/mualim/page.tsx`** - Mualim stranica:
+   - ✅ Uklonjen prikaz poena u CardDescription
 
-**Rezultat:**
-Build proces sada uspješno pronalazi mockData modul i aplikacija se kompajlira bez grešaka.
+4. **`/app/demo/mualim/ucenik/[id]/page.tsx`** - Detalji učenika:
+   - ✅ Uklonjen Badge sa ukupnim poenima
+   - ✅ Layout promijenjen sa grid na single column za Level badge
 
-**Napomene:**
-- `/temp` folder i dalje postoji i može se koristiti za privremene fajlove koji nisu dio source code-a
-- `/lib` folder je preporučena lokacija za utility fajlove i helper funkcije u Next.js projektima
+5. **`/lib/mockData.ts`** - Mock podaci:
+   - ✅ Uklonjen `points` property iz Student interface-a
+   - ✅ Uklonjen `points` property iz svih 25 student objekata
+   - ✅ Uklonjen `points` iz `addNewStudent` funkcije
+
+### Što je zadržano:
+- ✅ Level sistem (samo nivo, bez progresa poena)
+- ✅ Bedževi i postignuća
+- ✅ Prisustvo
+- ✅ Napredak po predmetima
+- ✅ Zadaci
+- ✅ Sve druge funkcionalnosti
+
+### Testiranje:
+- ✅ TypeScript dijagnostika - nema grešaka
+- ✅ Build proces uspješan - kompajliranje završeno za 2.0s
+- ✅ Svi rute su uspješno generirane
+
+### Rezultat:
+Aplikacija je sada jednostavnija i fokusirana na MVP funkcionalnosti. Uklonjeni su poeni i poruke dana, što smanjuje kompleksnost i olakšava održavanje.
 
 **Datum kreiranja:** 14.10.2025
 **Datum završetka:** 14.10.2025
 **Status:** ✅ Završeno
-**Cilj:** ✅ Riješili smo problem sa importom mockData.ts tako da Next.js build proces uspješno pronalazi modul

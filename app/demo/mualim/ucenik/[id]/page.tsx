@@ -226,19 +226,11 @@ export default function MualimStudentDetailPage() {
                 </p>
               </div>
             </div>
-            <div className="mt-6 grid md:grid-cols-2 gap-6">
-              <div>
-                <p className="text-sm text-slate-500 mb-2">Level</p>
-                <Badge variant="secondary" className="text-lg px-3 py-1">
-                  Level {student.level}
-                </Badge>
-              </div>
-              <div>
-                <p className="text-sm text-slate-500 mb-2">Ukupni poeni</p>
-                <Badge variant="default" className="text-lg px-3 py-1">
-                  ⭐ {student.points} poena
-                </Badge>
-              </div>
+            <div className="mt-6">
+              <p className="text-sm text-slate-500 mb-2">Level</p>
+              <Badge variant="secondary" className="text-lg px-3 py-1">
+                Level {student.level}
+              </Badge>
             </div>
           </CardContent>
         </Card>

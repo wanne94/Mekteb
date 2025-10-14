@@ -11,7 +11,6 @@ import {
   stepenNames,
   getBadgesByStudent,
   getAssignmentsByStudentId,
-  students,
 } from "@/lib/mockData";
 
 export default function DijetePage() {
@@ -46,25 +45,6 @@ export default function DijetePage() {
   const activeAssignments = myAssignments.filter((a) => a.status === "pending");
   const completedAssignments = myAssignments.filter((a) => a.status === "completed");
 
-  // Leaderboard - sortiramo sve učenike po poenima
-  const leaderboard = [...students]
-    .filter((s) => s.stepen === student.stepen) // Samo učenici iz istog stepena
-    .sort((a, b) => b.points - a.points)
-    .slice(0, 5);
-
-  const myRankInLeaderboard = leaderboard.findIndex((s) => s.id === student.id) + 1;
-
-  // Motivacione poruke
-  const motivationalMessages = [
-    "Svaki učač Kur'ana je poput putnika na putu do Dženneta. Nastavi dalje! 💪",
-    "Znanје је lампа kојом sе оsvјеtlјаvа put u Džеnnеt. Nаstаvi dа učiš! ✨",
-    "Tvoj trud danas je investicija za tvoj ahiret sutra! 🌟",
-    "Ko ide putem traženja znanja, Allah mu olakšava put u Džennet! 📚",
-    "Najbolji među vama su oni koji uče Kur'an i podučavaju druge! 🎯",
-  ];
-
-  const dailyMessage = motivationalMessages[new Date().getDate() % motivationalMessages.length];
-
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
       <div className="max-w-7xl mx-auto">
@@ -93,7 +73,7 @@ export default function DijetePage() {
         {/* SEKCIJA 2: MOJA STATISTIKA */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Moja statistika</h2>
-          <div className="grid md:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             <Card>
               <CardHeader>
                 <CardTitle>Moj nivo</CardTitle>
@@ -123,31 +103,10 @@ export default function DijetePage() {
                 <p className="text-4xl font-bold text-blue-600">{avgProgress}%</p>
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Osvojeni poeni</CardTitle>
-                <CardDescription>Ukupno</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-4xl font-bold text-amber-600">⭐ {student.points}</p>
-              </CardContent>
-            </Card>
           </div>
         </div>
 
-        {/* SEKCIJA 3: MOTIVACIONA PORUKA */}
-        <div className="mb-12">
-          <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
-            <CardHeader>
-              <CardTitle className="text-blue-900">Poruka dana 🌟</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-blue-800 text-lg">{dailyMessage}</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* SEKCIJA 4: MOJI PREDMETI */}
+        {/* SEKCIJA 3: MOJI PREDMETI */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Moji predmeti</h2>
           <div className="space-y-6">
@@ -216,31 +175,12 @@ export default function DijetePage() {
           </div>
         </div>
 
-        {/* SEKCIJA 5: GAMIFIKACIJA 🎮 */}
+        {/* SEKCIJA 4: POSTIGNUĆA */}
         <div className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">🎮 Moj napredak i postignuća</h2>
-
-          {/* Level sistem */}
-          <Card className="mb-6 bg-gradient-to-r from-purple-50 to-pink-50 border-purple-200">
-            <CardHeader>
-              <CardTitle>Level {student.level} - Marljivi Učenik 📚</CardTitle>
-              <CardDescription>Nastavi ovako da dosegneš sljedeći level!</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Do Level {student.level + 1}</span>
-                  <span className="font-semibold">
-                    {student.points % 200} / 200 poena
-                  </span>
-                </div>
-                <Progress value={(student.points % 200) / 2} className="h-3" />
-              </div>
-            </CardContent>
-          </Card>
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Moja postignuća</h2>
 
           {/* Osvojeni bedževi */}
-          <Card className="mb-6">
+          <Card>
             <CardHeader>
               <CardTitle>Osvojeni bedževi</CardTitle>
               <CardDescription>Tvoja postignuća i nagrade</CardDescription>
@@ -268,47 +208,9 @@ export default function DijetePage() {
               )}
             </CardContent>
           </Card>
-
-          {/* Leaderboard */}
-          <Card>
-            <CardHeader>
-              <CardTitle>🏆 Top 5 učenika u mom stepenu</CardTitle>
-              <CardDescription>
-                {myRankInLeaderboard > 0
-                  ? `Ti si na ${myRankInLeaderboard}. mjestu!`
-                  : "Nastavi sa učenjem da se popneš na leaderboard!"}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {leaderboard.map((s, index) => (
-                  <div
-                    key={s.id}
-                    className={`flex items-center justify-between p-3 rounded-lg border ${
-                      s.id === student.id ? "border-blue-300 bg-blue-50" : "border-slate-200"
-                    }`}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <span className="text-2xl">
-                        {index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}.`}
-                      </span>
-                      <div>
-                        <p className="font-semibold">
-                          {s.firstName} {s.lastName}
-                          {s.id === student.id && <span className="text-blue-600 ml-2">(TI!)</span>}
-                        </p>
-                        <p className="text-sm text-slate-500">Level {s.level}</p>
-                      </div>
-                    </div>
-                    <Badge variant="default">⭐ {s.points} poena</Badge>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
         </div>
 
-        {/* SEKCIJA 6: MOJE PRISUSTVO */}
+        {/* SEKCIJA 5: MOJE PRISUSTVO */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Moje prisustvo</h2>
           <Card>
@@ -345,7 +247,7 @@ export default function DijetePage() {
           </Card>
         </div>
 
-        {/* SEKCIJA 7: MOJI ZADACI */}
+        {/* SEKCIJA 6: MOJI ZADACI */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Moji zadaci</h2>
 

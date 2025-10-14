@@ -227,7 +227,7 @@ export default function MualimPage() {
                             <CardTitle className="text-lg">
                               {student.firstName} {student.lastName}
                             </CardTitle>
-                            <CardDescription>Level {student.level} • {student.points} poena</CardDescription>
+                            <CardDescription>Level {student.level}</CardDescription>
                           </CardHeader>
                           <CardContent className="space-y-3">
                             <div>
