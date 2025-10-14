@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { getAllStudentsByStepen, stepenNames } from "@/temp/mockStudents";
+import { getAllStudentsByStepen, stepenNames } from "@/lib/mockStudents";
 
 interface PageProps {
   params: Promise<{

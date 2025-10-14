@@ -19,14 +19,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getAllStudentsByStepen, stepenNames } from "@/temp/mockStudents";
+import { getAllStudentsByStepen, stepenNames } from "@/lib/mockStudents";
 import {
   getAttendanceDaysForStepen,
   getAttendanceStats,
   hasAttendanceForDate,
   getAttendanceForDate,
-} from "@/temp/mockStepenAttendance";
-import { getPlansForStepen } from "@/temp/mockStepenPlans";
+} from "@/lib/mockStepenAttendance";
+import { getPlansForStepen } from "@/lib/mockStepenPlans";
 
 interface PageProps {
   params: Promise<{
