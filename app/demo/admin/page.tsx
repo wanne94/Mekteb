@@ -24,7 +24,7 @@ import {
   addNewStudent,
   type NewStudentData,
   type NewParentData,
-} from "@/temp/mockData";
+} from "@/lib/mockData";
 
 export default function AdminPage() {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)

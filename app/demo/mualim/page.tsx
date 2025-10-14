@@ -12,7 +12,7 @@ import {
   getStudentsByMualimId,
   notifications,
   stepenNames,
-} from "@/temp/mockData";
+} from "@/lib/mockData";
 
 export default function MualimPage() {
   // Mock: pretpostavljamo da je mualim ID = 1

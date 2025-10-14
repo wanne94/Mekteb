@@ -10,7 +10,7 @@ import {
   notifications,
   stepenNames,
   subjects,
-} from "@/temp/mockData";
+} from "@/lib/mockData";
 
 export default function RoditeljPage() {
   // Mock: pretpostavljamo da je roditelj ID = 1 (Mustafa Mahmutović)

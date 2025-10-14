@@ -20,7 +20,7 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { getStudentById, getParentById, subjects, stepenNames } from "@/temp/mockData";
+import { getStudentById, getParentById, subjects, stepenNames } from "@/lib/mockData";
 
 export default function MualimStudentDetailPage() {
   const params = useParams();

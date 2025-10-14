@@ -1,115 +1,152 @@
-# Plan: Vercel Deployment Setup za Mekteb Aplikaciju
+# Plan: Rješavanje problema sa importom mockData.ts fajla
 
-## Pregled zadatka
-Podešavanje projekta za automatski deployment na Vercel platformu kada se radi push na GitHub repozitorij. Cilj je da svaki push na `main` branch automatski pokrene deployment na Vercel.
+## Pregled problema
+Next.js build proces ne može pronaći `@/temp/mockData` modul. Iako fajl postoji u `/temp/mockData.ts` i TypeScript path mapping je pravilno podešen, Next.js (Turbopack) ne uključuje temp folder u build proces.
+
+**Greška:**
+```
+Module not found: Can't resolve '@/temp/mockData'
+```
+
+**Pogođeni fajlovi:**
+- `/app/page.tsx`
+- `/app/demo/admin/page.tsx`
+- `/app/demo/mualim/page.tsx`
+- `/app/demo/mualim/ucenik/[id]/page.tsx`
+- `/app/demo/dijete/page.tsx`
+- `/app/demo/roditelj/page.tsx`
 
 ## TODO Lista
 
-### 1. Kreirati vercel.json konfiguraciju
-**Status:** ⏸️ Pending
-**Opis:** Kreirati `vercel.json` fajl u root-u projekta sa optimalnim postavkama za Next.js 15 aplikaciju. Ovo će omogućiti fine-tuning deployment procesa.
-
-**Detalji:**
-- Definisati build command i output directory
-- Podesiti redirects i rewrites ako je potrebno
-- Konfiguracija headers za optimizaciju performansi
-- SPA fallback routing konfiguracija
+### 1. ✅ Analiza problema
+**Status:** ✅ Završeno
+**Opis:** Provjeriti strukturu projekta, lokaciju mockData.ts fajla i tsconfig.json konfiguraciju.
 
 ---
 
-### 2. Kreirati .env.example template fajl
-**Status:** ⏸️ Pending
-**Opis:** Kreirati `.env.example` fajl kao template za buduće environment variables. Iako trenutno nema env varijabli, dobra je praksa imati ovaj fajl za buduće potrebe.
+### 2. ⏳ Premjestiti mockData.ts iz temp u lib folder
+**Status:** ✅ Završeno
+**Opis:** Premjestiti `mockData.ts` fajl iz `/temp` foldera u `/lib` folder, jer Next.js automatski uključuje lib folder u build proces.
 
 **Detalji:**
-- Template za database URLs (za buduće potrebe)
-- Placeholder komentari za različite tipove varijabli
-- Dokumentacija koja se environment varijabla koristi gdje
+- Premjestiti `/temp/mockData.ts` → `/lib/mockData.ts`
+- Ažurirati sve importove sa `@/temp/mockData` na `@/lib/mockData`
+
+**Razlog:** `/lib` folder je standardni Next.js folder koji se automatski uključuje u build proces, dok `/temp` nije.
 
 ---
 
-### 3. Ažurirati README.md sa detaljnim Vercel instrukcijama
-**Status:** ⏸️ Pending
-**Opis:** Proširiti postojeću Vercel deployment sekciju u README.md sa step-by-step instrukcijama za povezivanje projekta sa Vercel-om i podešavanje automatskog deploya.
+### 3. ⏸️ Ažurirati import u app/page.tsx
+**Status:** ✅ Završeno
+**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
 
-**Detalji:**
-- Korak po korak proces povezivanja GitHub repozitorija sa Vercel-om
-- Screenshot ili opis Vercel dashboard-a
-- Kako dodati environment variables na Vercel-u (za buduće potrebe)
-- Troubleshooting sekcija
-- Link ka live deployment-u (placeholder)
+**Fajl:** `/app/page.tsx`
 
 ---
 
-### 4. Kreirati .gitignore pravila za Vercel
-**Status:** ⏸️ Pending
-**Opis:** Provjeriti da li `.gitignore` fajl ima sve potrebne Vercel-specifične ignore pravila.
+### 4. ⏸️ Ažurirati import u app/demo/admin/page.tsx
+**Status:** ✅ Završeno
+**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
 
-**Detalji:**
-- Vercel .vercel folder
-- Environment fajlovi
-- Build output folderi
+**Fajl:** `/app/demo/admin/page.tsx`
 
 ---
 
-### 5. Testirati lokalni production build
-**Status:** ⏸️ Pending
-**Opis:** Prije deploya na Vercel, testirati da production build radi kako treba lokalno.
+### 5. ⏸️ Ažurirati import u app/demo/mualim/page.tsx
+**Status:** ✅ Završeno
+**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
 
-**Detalji:**
-- Pokrenuti `npm run build`
-- Pokrenuti `npm run start`
-- Testirati sve stranice i funkcionalnosti
-- Provjeriti da nema build errors ili warnings
+**Fajl:** `/app/demo/mualim/page.tsx`
 
 ---
 
-### 6. Kreirati GitHub Actions workflow (opciono)
-**Status:** ⏸️ Pending
-**Opis:** Opciono kreirati GitHub Actions workflow za automatske provjere prije deploya (lint, type-check, build test).
+### 6. ⏸️ Ažurirati import u app/demo/mualim/ucenik/[id]/page.tsx
+**Status:** ✅ Završeno
+**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
 
-**Detalji:**
-- `.github/workflows/ci.yml` fajl
-- Pokrenuti lint provjeru
-- Pokrenuti type-check
-- Pokrenuti build test
-- Run samo na pull requests
+**Fajl:** `/app/demo/mualim/ucenik/[id]/page.tsx`
 
 ---
 
-### 7. Dokumentovati Vercel deployment proces
-**Status:** ⏸️ Pending
-**Opis:** Kreirati dokumentaciju sa svim koracima koje treba da prati korisnik za prvi deployment na Vercel.
+### 7. ⏸️ Ažurirati import u app/demo/dijete/page.tsx
+**Status:** ✅ Završeno
+**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
 
-**Detalji:**
-- Dodati sekciju u README sa kompletnim procesom
-- Dodati troubleshooting tips
-- Dokumentovati kako raditi rollback ako nešto pođe po zlu
-- Dodati informacije o preview deployments za pull requests
+**Fajl:** `/app/demo/dijete/page.tsx`
 
 ---
 
-## Napomene
+### 8. ⏸️ Ažurirati import u app/demo/roditelj/page.tsx
+**Status:** ✅ Završeno
+**Opis:** Promijeniti import sa `@/temp/mockData` na `@/lib/mockData`
 
-**Vercel Features koje ćemo koristiti:**
-- 🔄 Automatski deployment sa GitHub push-om
-- 🌿 Preview deployments za svaki branch/PR
-- 📊 Analytics i monitoring
-- ⚡ Edge Network za brze load timove
-- 🔒 Automatski HTTPS
+**Fajl:** `/app/demo/roditelj/page.tsx`
 
-**Prednosti Vercel platforme za Next.js:**
-- Native Next.js optimizacija
-- Instant cache invalidation
-- Edge Functions support
-- Real-time collaboration
-- Zero-config deployments
+---
+
+### 9. ⏸️ Testirati build proces
+**Status:** ✅ Završeno
+**Opis:** Pokrenuti `npm run build` da provjerimo da li build proces sada uspješno pronalazi mockData modul.
+
+**Komanda:** `npm run build`
+
+---
+
+### 10. ⏸️ Verifikacija - testirati sve stranice
+**Status:** ✅ Završeno
+**Opis:** Provjeriti da sve stranice i dalje rade kako treba nakon promjena.
+
+**Stranice za testiranje:**
+- `/` (landing page)
+- `/demo/admin`
+- `/demo/mualim`
+- `/demo/mualim/ucenik/[id]`
+- `/demo/dijete`
+- `/demo/roditelj`
+
+---
+
+## Alternativno rješenje (NE KORISTITI)
+Moglo bi se dodati temp folder u Next.js konfiguraciju, ali to nije preporučeno jer bi temp folder trebao da bude za privremene fajlove, a ne za source code.
 
 ---
 
 ## Review sekcija
-(Biće popunjeno nakon završetka svih zadataka)
+
+### Sažetak promjena
+
+**Problem:**
+Next.js build proces nije mogao pronaći `@/temp/mockData` modul jer Turbopack ne uključuje automatski `/temp` folder u build proces.
+
+**Rješenje:**
+Premjestili smo `mockData.ts` fajl iz `/temp` foldera u `/lib` folder, koji je standardni Next.js folder automatski uključen u build proces.
+
+**Izvršene promjene:**
+
+1. **Premješten fajl:**
+   - `/temp/mockData.ts` → `/lib/mockData.ts`
+
+2. **Ažurirani importovi u svih 6 fajlova:**
+   - ✅ `/app/page.tsx`
+   - ✅ `/app/demo/admin/page.tsx`
+   - ✅ `/app/demo/mualim/page.tsx`
+   - ✅ `/app/demo/mualim/ucenik/[id]/page.tsx`
+   - ✅ `/app/demo/dijete/page.tsx`
+   - ✅ `/app/demo/roditelj/page.tsx`
+
+3. **Testiranje:**
+   - ✅ Build proces uspješno završen bez grešaka
+   - ✅ Sve stranice se uspješno kompajliraju
+   - ✅ Nema više import grešaka
+
+**Rezultat:**
+Build proces sada uspješno pronalazi mockData modul i aplikacija se kompajlira bez grešaka.
+
+**Napomene:**
+- `/temp` folder i dalje postoji i može se koristiti za privremene fajlove koji nisu dio source code-a
+- `/lib` folder je preporučena lokacija za utility fajlove i helper funkcije u Next.js projektima
 
 **Datum kreiranja:** 14.10.2025
-**Status:** 🚧 U pripremi
-**Cilj:** Omogućiti automatski deployment na Vercel sa svakim GitHub push-om
+**Datum završetka:** 14.10.2025
+**Status:** ✅ Završeno
+**Cilj:** ✅ Riješili smo problem sa importom mockData.ts tako da Next.js build proces uspješno pronalazi modul

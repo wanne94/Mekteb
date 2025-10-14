@@ -12,7 +12,7 @@ import {
   getBadgesByStudent,
   getAssignmentsByStudentId,
   students,
-} from "@/temp/mockData";
+} from "@/lib/mockData";
 
 export default function DijetePage() {
   // Mock: pretpostavljamo da je učenik ID = 1 (Ahmed Mahmutović)

@@ -17,7 +17,7 @@ import {
   addNewStudent,
   type NewStudentData,
   type NewParentData,
-} from "@/temp/mockData";
+} from "@/lib/mockData";
 
 export default function Home() {
   const [isEnrollDialogOpen, setIsEnrollDialogOpen] = React.useState(false)
