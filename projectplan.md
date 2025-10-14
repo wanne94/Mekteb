@@ -1,181 +1,115 @@
-# Plan: Forma za Upis Djeteta u Mekteb
+# Plan: Vercel Deployment Setup za Mekteb Aplikaciju
 
 ## Pregled zadatka
-Kreirati formu za upis novog djeteta u mekteb sa svim potrebnim poljima. Format datuma mora biti dan.mjesec.godina.
+Podešavanje projekta za automatski deployment na Vercel platformu kada se radi push na GitHub repozitorij. Cilj je da svaki push na `main` branch automatski pokrene deployment na Vercel.
 
 ## TODO Lista
 
-### ✅ 1. Kreirati Input komponentu
-Kreirati reusable Input komponentu u `/mekteb-demo/components/ui/input.tsx` koja će se koristiti u formi
+### 1. Kreirati vercel.json konfiguraciju
+**Status:** ⏸️ Pending
+**Opis:** Kreirati `vercel.json` fajl u root-u projekta sa optimalnim postavkama za Next.js 15 aplikaciju. Ovo će omogućiti fine-tuning deployment procesa.
 
-### ✅ 2. Kreirati komponentu za prijavu djeteta
-Kreirati komponentu `EnrollStudentForm` u `/mekteb-demo/components/EnrollStudentForm.tsx` koja sadrži samo osnovne podatke:
-- Ime djeteta (firstName)
-- Prezime djeteta (lastName)
-- Ime oca (fatherName)
-- Datum rođenja (dateOfBirth) - format: dan.mjesec.godina
-- Ime roditelja (parentFirstName)
-- Prezime roditelja (parentLastName)
-- Email roditelja (parentEmail)
-- Telefon roditelja (parentPhone)
-- Adresa (address) - opcionalno
-- Napomena (notes) - opcionalno
+**Detalji:**
+- Definisati build command i output directory
+- Podesiti redirects i rewrites ako je potrebno
+- Konfiguracija headers za optimizaciju performansi
+- SPA fallback routing konfiguracija
 
-### ✅ 3. Dodati validaciju forme
-Implementirati validaciju za sva obavezna polja i format datuma (dd.mm.yyyy)
+---
 
-### ✅ 4. Integrirati formu u admin stranicu
-Dodati dugme "Upiši novo dijete" u admin stranicu koje otvara Dialog sa formom za prijavu
+### 2. Kreirati .env.example template fajl
+**Status:** ⏸️ Pending
+**Opis:** Kreirati `.env.example` fajl kao template za buduće environment variables. Iako trenutno nema env varijabli, dobra je praksa imati ovaj fajl za buduće potrebe.
 
-### ✅ 5. Implementirati konverziju datuma
-Osigurati da datum unešen u formatu dd.mm.yyyy bude konvertovan u ISO format za čuvanje
+**Detalji:**
+- Template za database URLs (za buduće potrebe)
+- Placeholder komentari za različite tipove varijabli
+- Dokumentacija koja se environment varijabla koristi gdje
 
-### ✅ 6. Kreirati funkciju za dodavanje novog učenika
-Kreirati helper funkciju koja prima podatke iz forme i dodaje novog učenika u mockData (kasnije će ovo biti API call)
+---
 
-### ✅ 7. Testirati formu
-Provjeriti da forma radi kako treba, da validacija funkcioniše i da se podaci pravilno dodaju u listu učenika
+### 3. Ažurirati README.md sa detaljnim Vercel instrukcijama
+**Status:** ⏸️ Pending
+**Opis:** Proširiti postojeću Vercel deployment sekciju u README.md sa step-by-step instrukcijama za povezivanje projekta sa Vercel-om i podešavanje automatskog deploya.
+
+**Detalji:**
+- Korak po korak proces povezivanja GitHub repozitorija sa Vercel-om
+- Screenshot ili opis Vercel dashboard-a
+- Kako dodati environment variables na Vercel-u (za buduće potrebe)
+- Troubleshooting sekcija
+- Link ka live deployment-u (placeholder)
+
+---
+
+### 4. Kreirati .gitignore pravila za Vercel
+**Status:** ⏸️ Pending
+**Opis:** Provjeriti da li `.gitignore` fajl ima sve potrebne Vercel-specifične ignore pravila.
+
+**Detalji:**
+- Vercel .vercel folder
+- Environment fajlovi
+- Build output folderi
+
+---
+
+### 5. Testirati lokalni production build
+**Status:** ⏸️ Pending
+**Opis:** Prije deploya na Vercel, testirati da production build radi kako treba lokalno.
+
+**Detalji:**
+- Pokrenuti `npm run build`
+- Pokrenuti `npm run start`
+- Testirati sve stranice i funkcionalnosti
+- Provjeriti da nema build errors ili warnings
+
+---
+
+### 6. Kreirati GitHub Actions workflow (opciono)
+**Status:** ⏸️ Pending
+**Opis:** Opciono kreirati GitHub Actions workflow za automatske provjere prije deploya (lint, type-check, build test).
+
+**Detalji:**
+- `.github/workflows/ci.yml` fajl
+- Pokrenuti lint provjeru
+- Pokrenuti type-check
+- Pokrenuti build test
+- Run samo na pull requests
+
+---
+
+### 7. Dokumentovati Vercel deployment proces
+**Status:** ⏸️ Pending
+**Opis:** Kreirati dokumentaciju sa svim koracima koje treba da prati korisnik za prvi deployment na Vercel.
+
+**Detalji:**
+- Dodati sekciju u README sa kompletnim procesom
+- Dodati troubleshooting tips
+- Dokumentovati kako raditi rollback ako nešto pođe po zlu
+- Dodati informacije o preview deployments za pull requests
+
+---
+
+## Napomene
+
+**Vercel Features koje ćemo koristiti:**
+- 🔄 Automatski deployment sa GitHub push-om
+- 🌿 Preview deployments za svaki branch/PR
+- 📊 Analytics i monitoring
+- ⚡ Edge Network za brze load timove
+- 🔒 Automatski HTTPS
+
+**Prednosti Vercel platforme za Next.js:**
+- Native Next.js optimizacija
+- Instant cache invalidation
+- Edge Functions support
+- Real-time collaboration
+- Zero-config deployments
+
+---
 
 ## Review sekcija
+(Biće popunjeno nakon završetka svih zadataka)
 
-### ✅ KOMPLETNO ZAVRŠENO - Forma za upis djeteta u mekteb
-
-#### 📊 Kreiran fajlovi:
-
-1. **`/components/ui/input.tsx`** - Reusable Input komponenta
-2. **`/components/EnrollStudentForm.tsx`** - Forma za upis djeteta
-3. **`/lib/dateUtils.ts`** - Helper funkcije za rad sa datumima
-4. **`/temp/mockData.ts`** (ažurirano) - Dodane funkcije za dodavanje učenika i roditelja
-
-#### 🎯 Implementirane funkcionalnosti:
-
-**Forma sadrži:**
-- Ime djeteta, Prezime djeteta, Ime oca, Datum rođenja
-- Ime roditelja, Prezime roditelja, Email roditelja, Telefon roditelja
-- Adresa (opcionalno), Napomena (opcionalno)
-
-**Validacija:**
-- ✅ Sva obavezna polja su validirana
-- ✅ Format datuma:npr. 15.03.2010
-- ✅ Email validacija
-- ✅ Telefon validacija
-- ✅ Prikaz grešaka ispod svakog polja
-
-**Konverzija datuma:**
-- ✅ Datum se unosi u formatu dd.mm.yyyy
-- ✅ Automatska konverzija u ISO format (yyyy-mm-dd) za čuvanje
-- ✅ Helper funkcije: `convertDateToISO`, `convertISOToDate`, `formatDate`, `isValidDate`, `calculateAge`
-
-**Dodavanje učenika:**
-- ✅ Funkcija `addNewStudent` dodaje učenika u mockData
-- ✅ Funkcija `addNewParent` kreira novog roditelja ako ne postoji
-- ✅ Funkcija `findParentByEmail` provjerava da li roditelj već postoji
-- ✅ Automatsko generisanje ID-a za učenika i roditelja
-- ✅ Dodavanje aktivnosti o novom učeniku
-- ✅ Default vrijednosti: stepen 1, napredak 0%, level 1
-
-**Integracija:**
-- ✅ Dugme "Upiši novo dijete" u admin stranicu
-- ✅ Dialog sa formom
-- ✅ Zatvaranje dialoga nakon uspješnog upisa
-- ✅ Alert poruka sa informacijama o novom učeniku
-
-#### ✅ Testiranje:
-
-1. **TypeScript kompajliranje:** ✓ Nema grešaka
-2. **Admin stranica:** ✓ Uspješno kompajlirana
-3. **Server status:** ✓ Radi na portu 3000
-4. **Forma:** ✓ Sve komponente kreirane i integrisane
-
----
-
-**Datum završetka:** 13.10.2025
-**Status:** ✅ KOMPLETNO
-**Broj kreiranih fajlova:** 3 nova + 1 ažurirano
-**Linije koda:** ~600+ linija
-
----
-
-## DODATNI ZADATAK: Forma na početnoj stranici
-
-### ✅ 8. Dodati formu za upis na početnu stranicu
-Dodati "Upiši dijete u mekteb" formu na početnu stranicu gdje roditelji mogu direktno upisati svoje dijete
-
-#### Implementacija:
-
-**Izmjene u `/app/page.tsx`:**
-- ✅ Konvertovano u "use client" komponentu
-- ✅ Dodana nova sekcija "Upiši dijete u mekteb" iznad "Prijavi se" sekcije
-- ✅ Prominentna kartica sa dugmetom "Popuni formu za upis"
-- ✅ Dialog sa `EnrollStudentForm` komponentom
-- ✅ Ista validacija i funkcionalnost kao u admin panelu
-- ✅ Poruka za roditelje: "Bićete kontaktirani u najkraćem roku radi dodjele stepena i mualima"
-
-**Korisničko iskustvo:**
-1. Roditelj dolazi na početnu stranicu
-2. Odmah vidi sekciju "Upiši dijete u mekteb"
-3. Klikne na "Popuni formu za upis"
-4. Otvara se dialog sa formom
-5. Popunjava podatke (datum: dd.mm.yyyy)
-6. Dobija potvrdu sa ID-om prijave
-
----
-
-**Datum završetka:** 13.10.2025
-**Status:** ✅ KOMPLETNO
-**Fajlova izmijenjeno:** 1 (page.tsx)
-
----
-
-## DODATNI ZADATAK: Dodati Grad i promijeniti Ime oca
-
-### ✅ 9. Dodati polje Grad u formu
-Dodati polje "Grad" u formu za upis djeteta kako bi se znalo odakle je dijete
-
-### ✅ 10. Promijeniti "Ime oca" u "Ime roditelja"
-Promijeniti labelu i podatke iz "Ime oca" u "Ime roditelja" za veću inkluzivnost
-
-### ✅ 11. Premjestiti polje Grad ispod adrese
-Polje Grad treba biti u sekciji "Dodatne informacije" ispod adrese
-
-#### Implementacija:
-
-**Izmjene u `/components/EnrollStudentForm.tsx`:**
-- ✅ Dodano polje `city: string` u `StudentFormData` interface
-- ✅ Promijenjeno `fatherName` u `parentName` u interface-u
-- ✅ Dodana validacija za Grad kao obavezno polje
-- ✅ Promijenjeno label "Ime oca" u "Ime roditelja"
-- ✅ Polje Grad premješteno u sekciju "Dodatne informacije" ispod adrese
-
-**Izmjene u `/temp/mockData.ts`:**
-- ✅ Ažuriran `NewStudentData` interface sa `parentName` i `city`
-- ✅ Dodat `city?: string` u `Student` interface (opcionalno za backward compatibility)
-- ✅ Funkcija `addNewStudent` mapira `parentName` na `fatherName` i uključuje `city`
-- ✅ Komentar dodat: "// Ime roditelja (bio ime oca)"
-
-**Izmjene u `/app/demo/admin/page.tsx`:**
-- ✅ Handler `handleEnrollStudent` ažuriran da koristi `parentName` i `city`
-
-**Izmjene u `/app/page.tsx`:**
-- ✅ Handler `handleEnrollStudent` ažuriran da koristi `parentName` i `city`
-
-#### Layout forme:
-
-**Sekcija 1: Podaci o djetetu**
-- Ime djeteta, Prezime djeteta
-- Ime roditelja (umjesto Ime oca), Datum rođenja
-
-**Sekcija 2: Kontakt podaci roditelja**
-- Ime roditelja, Prezime roditelja
-- Email, Telefon
-
-**Sekcija 3: Dodatne informacije (opcionalno)**
-- Adresa
-- **Grad (obavezno)**
-- Napomena
-
----
-
-**Datum završetka:** 13.10.2025
-**Status:** ✅ KOMPLETNO
-**Fajlova izmijenjeno:** 4 (EnrollStudentForm.tsx, mockData.ts, admin/page.tsx, page.tsx)
+**Datum kreiranja:** 14.10.2025
+**Status:** 🚧 U pripremi
+**Cilj:** Omogućiti automatski deployment na Vercel sa svakim GitHub push-om
