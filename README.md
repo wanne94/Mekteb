@@ -2,6 +2,8 @@
 
 Moderna web aplikacija za digitalno upravljanje mektebom, napravljena sa Next.js 15 i React 19.
 
+> **Status:** ✅ Build fix deployed - mockData moved to /lib folder
+
 ## 📋 O Projektu
 
 Mekteb je interaktivna demo aplikacija koja omogućava upravljanje mektebom sa različitim ulogama korisnika. Aplikacija nudi poseban interfejs za administratore, muallime, roditelje i djecu.
