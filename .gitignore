@@ -1,7 +1,10 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
+node_modules/
 /node_modules
+apps/*/node_modules
+packages/*/node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -12,13 +15,38 @@
 
 # testing
 /coverage
+apps/*/coverage
+packages/*/coverage
 
-# next.js
+# next.js (web app)
 /.next/
 /out/
+apps/web/.next/
+apps/web/out/
 
 # production
 /build
+apps/*/build
+packages/*/build
+
+# React Native (mobile app)
+apps/mobile/android/app/build/
+apps/mobile/ios/build/
+apps/mobile/ios/Pods/
+apps/mobile/ios/*.xcworkspace
+!apps/mobile/ios/*.xcworkspace/contents.xcworkspacedata
+apps/mobile/android/.gradle/
+apps/mobile/android/gradle/
+apps/mobile/android/gradlew
+apps/mobile/android/gradlew.bat
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+apps/mobile/.expo/
+apps/mobile/.expo-shared/
 
 # misc
 .DS_Store
