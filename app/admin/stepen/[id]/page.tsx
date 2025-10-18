@@ -26,7 +26,7 @@ export default async function StepenPage({ params }: PageProps) {
               <p className="text-center text-slate-600">Nevažeći stepen</p>
               <div className="mt-4 text-center">
                 <Button asChild>
-                  <Link href="/demo/admin">← Nazad na Admin Panel</Link>
+                  <Link href="/admin">← Nazad na Admin Panel</Link>
                 </Button>
               </div>
             </CardContent>
@@ -51,7 +51,7 @@ export default async function StepenPage({ params }: PageProps) {
             <p className="text-slate-600">Lista svih učenika na ovom stepenu</p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/demo/admin">← Nazad</Link>
+            <Link href="/admin">← Nazad</Link>
           </Button>
         </div>
 

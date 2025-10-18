@@ -67,25 +67,25 @@ export default function Home() {
     {
       title: "Admin",
       description: "Pregled svih učenika i statističkih podataka",
-      href: "/demo/admin",
+      href: "/admin",
       icon: "👨‍💼",
     },
     {
       title: "Mualim",
       description: "Praćenje učenika, prisustva i napretka",
-      href: "/demo/mualim",
+      href: "/mualim",
       icon: "👨‍🏫",
     },
     {
       title: "Roditelj",
       description: "Uvid u napredak i prisustvo svog djeteta",
-      href: "/demo/roditelj",
+      href: "/roditelj",
       icon: "👨‍👩‍👧",
     },
     {
       title: "Dijete",
       description: "Pregled vlastitog napretka i zadataka",
-      href: "/demo/dijete",
+      href: "/dijete",
       icon: "👦",
     },
   ];

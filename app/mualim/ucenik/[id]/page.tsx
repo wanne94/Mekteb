@@ -46,7 +46,7 @@ export default function MualimStudentDetailPage() {
         <div className="max-w-7xl mx-auto text-center">
           <h1 className="text-2xl font-bold text-slate-900">Učenik nije pronađen</h1>
           <Button asChild className="mt-4">
-            <Link href="/demo/mualim">← Nazad</Link>
+            <Link href="/mualim">← Nazad</Link>
           </Button>
         </div>
       </div>
@@ -85,7 +85,7 @@ export default function MualimStudentDetailPage() {
             </p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/demo/mualim">← Nazad</Link>
+            <Link href="/mualim">← Nazad</Link>
           </Button>
         </div>
 
@@ -225,12 +225,6 @@ export default function MualimStudentDetailPage() {
                   {parent ? `${parent.firstName} ${parent.lastName}` : "N/A"}
                 </p>
               </div>
-            </div>
-            <div className="mt-6">
-              <p className="text-sm text-slate-500 mb-2">Level</p>
-              <Badge variant="secondary" className="text-lg px-3 py-1">
-                Level {student.level}
-              </Badge>
             </div>
           </CardContent>
         </Card>

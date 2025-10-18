@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mekteb Demo",
-  description: "Demo aplikacija za Mekteb - sistem za praćenje učenika mekteba",
+  title: "Mekteb",
+  description: "Aplikacija za Mekteb - sistem za praćenje učenika mekteba",
 };
 
 export default function RootLayout({

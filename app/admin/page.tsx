@@ -104,7 +104,7 @@ export default function AdminPage() {
               ➕ Upiši novo dijete
             </Button>
             <Button asChild variant="outline">
-              <Link href="/demo">← Nazad</Link>
+              <Link href="/">← Nazad</Link>
             </Button>
           </div>
         </div>
@@ -173,7 +173,7 @@ export default function AdminPage() {
                   </CardHeader>
                   <CardContent>
                     <Button asChild variant="outline" className="w-full">
-                      <Link href={`/demo/admin/stepen/${stepen}`}>
+                      <Link href={`/admin/stepen/${stepen}`}>
                         Vidi sve učenike →
                       </Link>
                     </Button>

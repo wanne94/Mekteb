@@ -72,7 +72,7 @@ export default function StepenPage({ params }: PageProps) {
               <p className="text-center text-slate-600">Nevažeći stepen</p>
               <div className="mt-4 text-center">
                 <Button asChild>
-                  <Link href="/demo/mualim">← Nazad na Mualim Panel</Link>
+                  <Link href="/mualim">← Nazad na Mualim Panel</Link>
                 </Button>
               </div>
             </CardContent>
@@ -149,7 +149,7 @@ export default function StepenPage({ params }: PageProps) {
             <p className="text-slate-600">Upravljanje učenicima, prisustvom i planom</p>
           </div>
           <Button asChild variant="outline">
-            <Link href="/demo/mualim">← Nazad</Link>
+            <Link href="/mualim">← Nazad</Link>
           </Button>
         </div>
 

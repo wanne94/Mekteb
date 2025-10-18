@@ -1,4 +1,4 @@
-# 🕌 Mekteb - Demo Aplikacija za Upravljanje Mektebom
+# 🕌 Mekteb - Aplikacija za Upravljanje Mektebom
 
 Moderna web aplikacija za digitalno upravljanje mektebom, napravljena sa Next.js 15 i React 19.
 
@@ -6,7 +6,7 @@ Moderna web aplikacija za digitalno upravljanje mektebom, napravljena sa Next.js
 
 ## 📋 O Projektu
 
-Mekteb je interaktivna demo aplikacija koja omogućava upravljanje mektebom sa različitim ulogama korisnika. Aplikacija nudi poseban interfejs za administratore, muallime, roditelje i djecu.
+Mekteb je interaktivna aplikacija koja omogućava upravljanje mektebom sa različitim ulogama korisnika. Aplikacija nudi poseban interfejs za administratore, muallime, roditelje i djecu.
 
 ### ✨ Glavne Funkcionalnosti
 
@@ -92,13 +92,12 @@ Otvorite [http://localhost:3000](http://localhost:3000) u browseru
 ## 📁 Struktura Projekta
 
 ```
-mekteb-demo/
+mekteb/
 ├── app/                    # Next.js App Router
-│   ├── demo/              # Demo stranice
-│   │   ├── admin/         # Admin dashboard
-│   │   ├── mualim/        # Mualim dashboard
-│   │   ├── roditelj/      # Roditelj dashboard
-│   │   └── dijete/        # Dijete dashboard
+│   ├── admin/             # Admin dashboard
+│   ├── mualim/            # Mualim dashboard
+│   ├── roditelj/          # Roditelj dashboard
+│   ├── dijete/            # Dijete dashboard
 │   ├── page.tsx           # Homepage sa login karticama
 │   ├── layout.tsx         # Root layout
 │   └── globals.css        # Globalni stilovi
@@ -131,7 +130,7 @@ Za detaljnije instrukcije, pogledajte [Vercel deployment dokumentaciju](https://
 
 ## 🤝 Doprinos
 
-Ovo je demo projekat. Za prijedloge i feedback, molimo otvorite issue ili pull request.
+Za prijedloge i feedback, molimo otvorite issue ili pull request.
 
 ## 📝 Licenca
 
