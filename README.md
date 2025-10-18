@@ -83,48 +83,53 @@ npm install
 
 ## 🚀 Pokretanje Aplikacija
 
-### Web Aplikacija
+### Pokreni Web + Mobile istovremeno (Preporučeno)
 
 ```bash
-# Development server
-npm run dev:web
-
-# Production build
-npm run build:web
-
-# Production server
-cd apps/web && npm start
+# Pokreni oba projekta paralelno
+npm run dev
 ```
 
-Otvori [http://localhost:3000](http://localhost:3000)
+Ova komanda pokreće:
+- **Web** na [http://localhost:3000](http://localhost:3000)
+- **Mobile** Metro bundler na port 8081
 
-### Mobile Aplikacija
+Output je obojeno za lakše razlikovanje:
+- 🔵 **WEB** - Next.js development server (cyan)
+- 🟣 **MOBILE** - Metro bundler (magenta)
 
-**iOS:**
+### Pokretanje Pojedinačno
+
+**Web Aplikacija:**
 ```bash
-# Install iOS dependencies
-cd apps/mobile/ios && pod install && cd ../../..
-
-# Run on iOS
-npm run ios
+npm run dev:web       # Development server
+npm run build:web     # Production build
 ```
 
-**Android:**
+**Mobile Aplikacija:**
+
+*iOS:*
 ```bash
-# Run on Android
-npm run android
+cd apps/mobile/ios && pod install && cd ../../..  # Prvi put
+npm run ios                                        # Pokreni na iOS simulatoru
 ```
 
-**Metro bundler (opciono):**
+*Android:*
 ```bash
-npm run dev:mobile
+npm run android       # Pokreni na Android emulatoru
+```
+
+*Metro bundler samo:*
+```bash
+npm run dev:mobile    # Ako već imaš app pokrenut
 ```
 
 ## 📜 Dostupni Skriptovi
 
 ### Root level:
-- `npm run dev:web` - Pokreni web development server
-- `npm run dev:mobile` - Pokreni Metro bundler za mobile
+- `npm run dev` - **Pokreni web + mobile istovremeno** ⭐
+- `npm run dev:web` - Pokreni samo web development server
+- `npm run dev:mobile` - Pokreni samo Metro bundler
 - `npm run android` - Pokreni Android app
 - `npm run ios` - Pokreni iOS app
 - `npm run build:web` - Build web production

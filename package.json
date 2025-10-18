@@ -7,6 +7,7 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "concurrently --names \"WEB,MOBILE\" --prefix-colors \"cyan,magenta\" \"npm run dev:web\" \"npm run dev:mobile\"",
     "dev:web": "npm run dev --workspace=@mekteb/web",
     "dev:mobile": "npm run start --workspace=@mekteb/mobile",
     "android": "npm run android --workspace=@mekteb/mobile",
@@ -19,6 +20,7 @@
     "install:all": "npm install"
   },
   "devDependencies": {
+    "concurrently": "^9.2.1",
     "typescript": "^5"
   }
 }
