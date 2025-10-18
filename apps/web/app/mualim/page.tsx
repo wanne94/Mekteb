@@ -44,9 +44,7 @@ import {
   subjectCompletions,
   subjects,
   issueCertificate,
-  getMualimById,
   type Razred,
-  type SubjectCompletion,
 } from '@mekteb/shared';
 
 export default function MualimPage() {

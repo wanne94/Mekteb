@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -20,7 +19,6 @@ import {
   markLessonAsCompleted,
   getStudentsWhoCompletedLesson,
   stepenNames,
-  type Subject,
   type Lesson,
 } from '@mekteb/shared';
 
@@ -86,8 +84,8 @@ export default function MarkCompletedPage() {
     }
 
     const studentsToMark = Object.entries(selectedStudents)
-      .filter(([_, isSelected]) => isSelected)
-      .map(([studentId, _]) => parseInt(studentId));
+      .filter(([, isSelected]) => isSelected)
+      .map(([studentId]) => parseInt(studentId));
 
     if (studentsToMark.length === 0) {
       alert("Molimo označite bar jednog učenika!");

@@ -35,7 +35,6 @@ import {
   updateCalendarEvent,
   deleteCalendarEvent,
   getClassById,
-  stepenNames,
 } from '@mekteb/shared';
 
 export default function PlanerPage() {
