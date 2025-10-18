@@ -17,11 +17,12 @@ import { convertDateToISO } from "@/lib/dateUtils";
 import {
   students,
   mualims,
-  activities,
   getTotalStats,
   getStudentsByStepen,
   stepenNames,
   addNewStudent,
+  getAllRazredi,
+  subjects,
   type NewStudentData,
   type NewParentData,
 } from "@/lib/mockData";
@@ -29,6 +30,7 @@ import {
 export default function AdminPage() {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
   const stats = getTotalStats();
+  const razredi = getAllRazredi();
 
   const handleEnrollStudent = (data: StudentFormData) => {
     // Konvertuj datum iz dd.mm.yyyy u ISO format
@@ -152,6 +154,93 @@ export default function AdminPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-blue-600">{stats.avgProgress}%</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* SEKCIJA: BRZI LINKOVI - ADMIN FUNKCIONALNOSTI */}
+        <div className="mb-12">
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Administratorske funkcije</h2>
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Upravljanje predmetima */}
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer border-2 border-blue-100">
+              <Link href="/admin/predmeti">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2">
+                      <span className="text-3xl">📚</span>
+                      Upravljaj predmetima
+                    </CardTitle>
+                  </div>
+                  <CardDescription>Dodavanje, uređivanje i brisanje predmeta</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-600">Ukupno predmeta:</span>
+                      <Badge variant="secondary">{subjects.length}</Badge>
+                    </div>
+                    <Button variant="outline" className="w-full mt-4">
+                      Otvori →
+                    </Button>
+                  </div>
+                </CardContent>
+              </Link>
+            </Card>
+
+            {/* Svi razredi */}
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer border-2 border-green-100">
+              <Link href="/admin/razredi">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2">
+                      <span className="text-3xl">🏫</span>
+                      Svi razredi
+                    </CardTitle>
+                  </div>
+                  <CardDescription>Upravljanje svim razredima u mektebu</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-600">Ukupno razreda:</span>
+                      <Badge variant="secondary">{razredi.length}</Badge>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-600">Ukupno učenika:</span>
+                      <Badge variant="secondary">
+                        {razredi.reduce((sum, r) => sum + r.studentIds.length, 0)}
+                      </Badge>
+                    </div>
+                    <Button variant="outline" className="w-full mt-4">
+                      Otvori →
+                    </Button>
+                  </div>
+                </CardContent>
+              </Link>
+            </Card>
+
+            {/* Upiši novo dijete */}
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer border-2 border-purple-100">
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle className="flex items-center gap-2">
+                    <span className="text-3xl">➕</span>
+                    Upiši novo dijete
+                  </CardTitle>
+                </div>
+                <CardDescription>Dodavanje novog učenika u mekteb</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  <p className="text-sm text-slate-600">
+                    Upisivanje novog djeteta u mekteb sa podacima roditelja
+                  </p>
+                  <Button variant="outline" className="w-full mt-4" onClick={() => setIsDialogOpen(true)}>
+                    Upiši dijete →
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           </div>
@@ -285,25 +374,6 @@ export default function AdminPage() {
           </div>
         </div>
 
-        {/* SEKCIJA 5: NEDAVNE AKTIVNOSTI */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Nedavne aktivnosti</h2>
-          <Card>
-            <CardContent className="pt-6">
-              <ul className="space-y-4">
-                {activities.map((activity) => (
-                  <li key={activity.id} className="flex items-start space-x-3 border-b border-slate-200 pb-4 last:border-0 last:pb-0">
-                    <div className="flex-shrink-0 w-2 h-2 bg-blue-600 rounded-full mt-2"></div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-slate-900">{activity.message}</p>
-                      <p className="text-xs text-slate-500 mt-1">{activity.timestamp}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
       </div>
 
       {/* Dialog za upis novog djeteta */}

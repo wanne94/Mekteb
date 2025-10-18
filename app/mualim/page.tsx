@@ -57,10 +57,6 @@ export default function MualimPage() {
   const myClasses = getClassesByMualimId(mualimId);
   const unassignedStudents = getUnassignedStudents();
 
-  // State za mektebski dan
-  const [mektebskiDanStarted, setMektebskiDanStarted] = useState(false);
-  const [mektebskiDanStartTime, setMektebskiDanStartTime] = useState<Date | null>(null);
-
   // State za brzo označavanje prisustva
   const [attendance, setAttendance] = useState<Record<number, boolean>>(
     myStudents.reduce((acc, student) => ({ ...acc, [student.id]: true }), {})
@@ -93,19 +89,6 @@ export default function MualimPage() {
   const handleSubmitAttendance = () => {
     const presentCount = Object.values(attendance).filter(Boolean).length;
     alert(`Prisustvo sačuvano!\n\nPrisutni: ${presentCount}/${myStudents.length}`);
-  };
-
-  const handleStartMektebskiDan = () => {
-    setMektebskiDanStarted(true);
-    setMektebskiDanStartTime(new Date());
-  };
-
-  const handleEndMektebskiDan = () => {
-    if (confirm("Da li ste sigurni da želite završiti mektebski dan?")) {
-      setMektebskiDanStarted(false);
-      setMektebskiDanStartTime(null);
-      alert("Mektebski dan završen!");
-    }
   };
 
   const handleToggleStudentForClass = (studentId: number) => {
@@ -236,76 +219,6 @@ export default function MualimPage() {
 
           {/* TAB 1: DASHBOARD */}
           <TabsContent value="dashboard" className="space-y-8">
-            {/* MEKTEBSKI DAN - Glavna kartica */}
-            <Card className="border-2 border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50">
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <CardTitle className="text-2xl">Mektebski dan</CardTitle>
-                    <CardDescription className="text-base mt-1">
-                      {new Date().toLocaleDateString("bs-BA", {
-                        weekday: "long",
-                        year: "numeric",
-                        month: "long",
-                        day: "numeric",
-                      })}
-                    </CardDescription>
-                  </div>
-                  <div className="text-right">
-                    {mektebskiDanStarted ? (
-                      <Badge className="bg-green-600 text-white text-lg px-4 py-2">
-                        ✓ Dan u toku
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="text-lg px-4 py-2">
-                        Nije započet
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {!mektebskiDanStarted ? (
-                  <div className="text-center py-8">
-                    <p className="text-slate-600 mb-6">
-                      Započnite mektebski dan kako biste evidentirali prisustvo i napredak učenika
-                    </p>
-                    <Button onClick={handleStartMektebskiDan} size="lg" className="text-lg px-8">
-                      🌟 Započni mektebski dan
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-slate-600">Vrijeme početka:</p>
-                        <p className="text-lg font-semibold">
-                          {mektebskiDanStartTime?.toLocaleTimeString("bs-BA", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-slate-600">Prisutni učenici:</p>
-                        <p className="text-lg font-semibold text-green-600">
-                          {Object.values(attendance).filter(Boolean).length} / {myStudents.length}
-                        </p>
-                      </div>
-                      <div className="flex gap-3">
-                        <Button asChild variant="default">
-                          <Link href="/mualim/predmet/polozili">📚 Označi položene</Link>
-                        </Button>
-                        <Button onClick={handleEndMektebskiDan} variant="outline">
-                          Završi dan
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
             {/* MOJA STATISTIKA */}
             <div>
               <h2 className="text-2xl font-bold text-slate-900 mb-6">Moja statistika</h2>
@@ -354,71 +267,119 @@ export default function MualimPage() {
               </div>
             </div>
 
-            {/* BRZO OZNAČAVANJE PRISUSTVA */}
-            {mektebskiDanStarted && (
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-6">
-                  🎯 Brzo označavanje prisustva
-                </h2>
-                <Card>
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <CardTitle>Označi prisustvo za danas</CardTitle>
-                        <CardDescription>
-                          Datum: {new Date().toLocaleDateString("bs-BA")}
-                        </CardDescription>
-                      </div>
-                      <Button variant="outline" size="sm" onClick={handleMarkAllPresent}>
-                        Označi sve
-                      </Button>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="space-y-3 max-h-96 overflow-y-auto">
-                      {myStudents.map((student) => (
-                        <div
-                          key={student.id}
-                          className="flex items-center justify-between p-3 rounded-lg border border-slate-200 hover:bg-slate-50"
-                        >
-                          <div className="flex items-center space-x-3">
-                            <Checkbox
-                              id={`attendance-${student.id}`}
-                              checked={attendance[student.id]}
-                              onCheckedChange={() => handleToggleAttendance(student.id)}
-                            />
-                            <label
-                              htmlFor={`attendance-${student.id}`}
-                              className="text-sm font-medium cursor-pointer"
-                            >
-                              {student.firstName} {student.lastName}
-                            </label>
-                          </div>
-                          <Badge variant="outline">
-                            {stepenNames[student.stepen as keyof typeof stepenNames]}
-                          </Badge>
+            {/* BRZI LINKOVI */}
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900 mb-6">Brzi linkovi</h2>
+              <div className="grid md:grid-cols-2 gap-6">
+                <Card className="border-2 border-purple-200 hover:border-purple-400 transition-colors cursor-pointer">
+                  <Link href="/mualim/planer">
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <CardTitle className="flex items-center gap-2">
+                            📅 Planer Časova
+                          </CardTitle>
+                          <CardDescription className="mt-2">
+                            Zakazivanje i praćenje časova
+                          </CardDescription>
                         </div>
-                      ))}
-                    </div>
-
-                    <div className="pt-4 border-t">
-                      <div className="flex items-center justify-between mb-4">
-                        <p className="text-sm text-slate-600">
-                          Prisutni:{" "}
-                          <span className="font-bold text-green-600">
-                            {Object.values(attendance).filter(Boolean).length}
-                          </span>{" "}
-                          / {myStudents.length}
-                        </p>
+                        <Badge className="bg-purple-600">Novo</Badge>
                       </div>
-                      <Button onClick={handleSubmitAttendance} className="w-full" size="lg">
-                        Sačuvaj prisustvo
-                      </Button>
-                    </div>
-                  </CardContent>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-slate-600">
+                        • Zakazivanje časova sa detaljima
+                        <br />
+                        • Pregled časova po datumu
+                        <br />
+                        • Označavanje održanih časova
+                      </p>
+                    </CardContent>
+                  </Link>
+                </Card>
+                <Card className="border-2 border-blue-200 hover:border-blue-400 transition-colors cursor-pointer">
+                  <Link href="/mualim/predmet/oznaci-polozen">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        🎓 Označi Položene
+                      </CardTitle>
+                      <CardDescription className="mt-2">
+                        Evidentiraj položene predmete učenika
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-slate-600">
+                        Brz pristup za označavanje učenika koji su položili predmete
+                      </p>
+                    </CardContent>
+                  </Link>
                 </Card>
               </div>
-            )}
+            </div>
+
+            {/* BRZO OZNAČAVANJE PRISUSTVA */}
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900 mb-6">
+                🎯 Brzo označavanje prisustva
+              </h2>
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Označi prisustvo za danas</CardTitle>
+                      <CardDescription>
+                        Datum: {new Date().toLocaleDateString("bs-BA")}
+                      </CardDescription>
+                    </div>
+                    <Button variant="outline" size="sm" onClick={handleMarkAllPresent}>
+                      Označi sve
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                    {myStudents.map((student) => (
+                      <div
+                        key={student.id}
+                        className="flex items-center justify-between p-3 rounded-lg border border-slate-200 hover:bg-slate-50"
+                      >
+                        <div className="flex items-center space-x-3">
+                          <Checkbox
+                            id={`attendance-${student.id}`}
+                            checked={attendance[student.id]}
+                            onCheckedChange={() => handleToggleAttendance(student.id)}
+                          />
+                          <label
+                            htmlFor={`attendance-${student.id}`}
+                            className="text-sm font-medium cursor-pointer"
+                          >
+                            {student.firstName} {student.lastName}
+                          </label>
+                        </div>
+                        <Badge variant="outline">
+                          {stepenNames[student.stepen as keyof typeof stepenNames]}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-4 border-t">
+                    <div className="flex items-center justify-between mb-4">
+                      <p className="text-sm text-slate-600">
+                        Prisutni:{" "}
+                        <span className="font-bold text-green-600">
+                          {Object.values(attendance).filter(Boolean).length}
+                        </span>{" "}
+                        / {myStudents.length}
+                      </p>
+                    </div>
+                    <Button onClick={handleSubmitAttendance} className="w-full" size="lg">
+                      Sačuvaj prisustvo
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
 
             {/* PRISUSTVO PREGLED */}
             <div>

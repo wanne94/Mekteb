@@ -59,36 +59,6 @@ export interface Lesson {
   completed: boolean;
 }
 
-export interface Assignment {
-  id: number;
-  title: string;
-  description: string;
-  subjectId: number;
-  mualimId: number;
-  studentIds: number[];
-  dueDate: string;
-  status: "pending" | "completed";
-  grade?: string;
-}
-
-export interface Achievement {
-  id: string;
-  name: string;
-  icon: string;
-  description: string;
-}
-
-export interface Notification {
-  id: number;
-  userId: number;
-  userType: "student" | "parent" | "mualim" | "admin";
-  title: string;
-  message: string;
-  type: "assignment" | "message" | "attendance" | "progress" | "general";
-  read: boolean;
-  createdAt: string;
-}
-
 export interface AttendanceRecord {
   date: string;
   present: boolean;
@@ -105,13 +75,6 @@ export interface Message {
   content: string; // Sadržaj poruke
   createdAt: string;
   read: boolean;
-}
-
-export interface Activity {
-  id: number;
-  type: "student_added" | "stepen_completed" | "attendance_marked" | "message_sent";
-  message: string;
-  timestamp: string;
 }
 
 export interface LessonProgress {
@@ -154,6 +117,36 @@ export interface SubjectCompletion {
   notes?: string; // Napomene mualima
   classId?: number; // ID razreda u kom je položen predmet
   oblastNaziv?: string; // Naziv oblasti u kojoj je položen predmet
+}
+
+// ==================== PLANER ČASOVA ====================
+
+// Zakazani čas (događaj u kalendaru)
+export interface CalendarEvent {
+  id: number;
+  mualimId: number;
+  razredId: number;
+  oblastNaziv?: string; // Opciono - koja oblast
+  subjectId?: number; // Opciono - koji predmet
+  title: string; // Naslov časa
+  description?: string; // Opis/plan za čas
+  scheduledDate: string; // ISO format datum
+  startTime: string; // Format "HH:MM"
+  endTime: string; // Format "HH:MM"
+  status: "scheduled" | "completed" | "cancelled";
+  createdAt: string;
+}
+
+// Bilješka o održanom času
+// Individualna bilješka o učeniku
+export interface StudentNote {
+  id: number;
+  studentId: number;
+  mualimId: number;
+  category: "behavior" | "progress" | "attendance" | "general"; // Kategorija
+  content: string; // Sadržaj napomene
+  isPrivate: boolean; // Da li je privatna (samo mualim vidi)
+  createdAt: string;
 }
 
 // ==================== MUALIMI ====================
@@ -796,166 +789,6 @@ export const subjects: Subject[] = [
   },
 ];
 
-// ==================== ZADACI ====================
-
-export const assignments: Assignment[] = [
-  {
-    id: 1,
-    title: "Nauči suru Al-Fatiha",
-    description: "Nauči suru Al-Fatiha napamet sa pravilnim izgovorom i tedžvidom",
-    subjectId: 5,
-    mualimId: 1,
-    studentIds: [1, 2, 3, 4],
-    dueDate: "2025-10-20",
-    status: "pending",
-  },
-  {
-    id: 2,
-    title: "Napiši 6 temelja imana",
-    description: "Napiši sve šest temelja imana sa objašnjenjima",
-    subjectId: 1,
-    mualimId: 1,
-    studentIds: [1, 2, 3],
-    dueDate: "2025-10-18",
-    status: "completed",
-    grade: "⭐⭐⭐⭐⭐",
-  },
-  {
-    id: 3,
-    title: "Objasni korake abdesta",
-    description: "Detaljno objasni sve korake pravilnog uzimanja abdesta",
-    subjectId: 2,
-    mualimId: 2,
-    studentIds: [6, 7, 8, 9],
-    dueDate: "2025-10-22",
-    status: "pending",
-  },
-  {
-    id: 4,
-    title: "Istraži život Poslanika a.s.",
-    description: "Napiši kratku biografiju o djetinjstvu Muhammeda alejhi selam",
-    subjectId: 4,
-    mualimId: 3,
-    studentIds: [11, 12, 13],
-    dueDate: "2025-10-25",
-    status: "pending",
-  },
-  {
-    id: 5,
-    title: "Nauči kratke sure",
-    description: "Nauči sure An-Nas, Al-Falaq i Al-Ihlas",
-    subjectId: 5,
-    mualimId: 4,
-    studentIds: [16, 17, 18],
-    dueDate: "2025-10-28",
-    status: "pending",
-  },
-];
-
-// ==================== ACHIEVEMENTS (BEDŽEVI) ====================
-
-export const achievements: Achievement[] = [
-  {
-    id: "100-percent-attendance",
-    name: "100% Prisustvo",
-    icon: "🎯",
-    description: "Prisutan si na svakom času ovaj mjesec",
-  },
-  {
-    id: "first-stepen-master",
-    name: "Prvi Stepen Majstor",
-    icon: "⭐",
-    description: "Završio si I stepen sa odličnim uspjehom",
-  },
-  {
-    id: "second-stepen-master",
-    name: "Drugi Stepen Majstor",
-    icon: "⭐⭐",
-    description: "Završio si II stepen sa odličnim uspjehom",
-  },
-  {
-    id: "third-stepen-master",
-    name: "Treći Stepen Majstor",
-    icon: "⭐⭐⭐",
-    description: "Završio si III stepen sa odličnim uspjehom",
-  },
-  {
-    id: "fourth-stepen-master",
-    name: "Četvrti Stepen Majstor",
-    icon: "⭐⭐⭐⭐",
-    description: "Završio si IV stepen sa odličnim uspjehom",
-  },
-  {
-    id: "fifth-stepen-progress",
-    name: "Hafiz U Razvoju",
-    icon: "💎",
-    description: "Odlično napreduješ u V stepenu - Hifz",
-  },
-  {
-    id: "akida-expert",
-    name: "Akida Ekspert",
-    icon: "📖",
-    description: "Završio si Akida predmet sa 100%",
-  },
-  {
-    id: "10-days-streak",
-    name: "10 Dana Zaredom",
-    icon: "🔥",
-    description: "Dolazio si na čas 10 dana zaredom",
-  },
-  {
-    id: "top-3-group",
-    name: "Top 3 U Grupi",
-    icon: "🏆",
-    description: "Među 3 najbolja učenika u tvom stepenu",
-  },
-];
-
-// ==================== NOTIFIKACIJE/PORUKE ====================
-
-export const notifications: Notification[] = [
-  {
-    id: 1,
-    userId: 1,
-    userType: "student",
-    title: "Novi zadatak",
-    message: "Mualim Haris ti je zadao novi zadatak: Nauči suru Al-Fatiha",
-    type: "assignment",
-    read: false,
-    createdAt: "2025-10-13T10:30:00",
-  },
-  {
-    id: 3,
-    userId: 1,
-    userType: "mualim",
-    title: "Nova poruka od roditelja",
-    message: "Mustafa Mahmutović vam je poslao poruku u vezi Ahmeda",
-    type: "message",
-    read: true,
-    createdAt: "2025-10-12T14:20:00",
-  },
-  {
-    id: 4,
-    userId: 6,
-    userType: "student",
-    title: "Čestitamo!",
-    message: "Osvojio si bedž: 100% Prisustvo Ovaj Mjesec! 🎯",
-    type: "progress",
-    read: false,
-    createdAt: "2025-10-13T09:00:00",
-  },
-  {
-    id: 5,
-    userId: 1,
-    userType: "admin",
-    title: "Nova obavijest",
-    message: "Raspored časova je ažuriran za sljedeću sedmicu",
-    type: "general",
-    read: true,
-    createdAt: "2025-10-11T08:00:00",
-  },
-];
-
 // ==================== PORUKE ====================
 
 export const messages: Message[] = [
@@ -1142,39 +975,6 @@ export const messages: Message[] = [
 ];
 
 // ==================== AKTIVNOSTI ====================
-
-export const activities: Activity[] = [
-  {
-    id: 1,
-    type: "stepen_completed",
-    message: "Ahmed Mahmutović je završio I stepen",
-    timestamp: "prije 2h",
-  },
-  {
-    id: 2,
-    type: "student_added",
-    message: "Novi učenik dodat: Fatima Softić",
-    timestamp: "prije 5h",
-  },
-  {
-    id: 3,
-    type: "attendance_marked",
-    message: "Mualim Haris je označio prisustvo",
-    timestamp: "prije 1d",
-  },
-  {
-    id: 4,
-    type: "message_sent",
-    message: "Admin je poslao obavijest svim roditeljima",
-    timestamp: "prije 2d",
-  },
-  {
-    id: 5,
-    type: "stepen_completed",
-    message: "Amar Begić je završio II stepen",
-    timestamp: "prije 3d",
-  },
-];
 
 // ==================== LESSON PROGRESS ====================
 
@@ -1574,6 +1374,128 @@ export const subjectCompletions: SubjectCompletion[] = [
   },
 ];
 
+// ==================== PLANER PODATAKA ====================
+
+// Zakazani časovi
+export const calendarEvents: CalendarEvent[] = [
+  {
+    id: 1,
+    mualimId: 1,
+    razredId: 1,
+    oblastNaziv: "Teuhid",
+    subjectId: 1,
+    title: "Akida - Lekcija o Imanu",
+    description: "Planiram da obradim prvu lekciju iz Akide - osnove Imana",
+    scheduledDate: "2025-10-20",
+    startTime: "10:00",
+    endTime: "11:30",
+    status: "scheduled",
+    createdAt: "2025-10-15T09:00:00",
+  },
+  {
+    id: 2,
+    mualimId: 1,
+    razredId: 1,
+    oblastNaziv: "Fikh",
+    subjectId: 2,
+    title: "Fikh - Abdest i Namaz",
+    description: "Ponavljanje lekcija o abdestu i namazu",
+    scheduledDate: "2025-10-22",
+    startTime: "14:00",
+    endTime: "15:30",
+    status: "scheduled",
+    createdAt: "2025-10-15T10:00:00",
+  },
+  {
+    id: 3,
+    mualimId: 1,
+    razredId: 2,
+    title: "Ahlak - Lijepo ponašanje",
+    description: "Diskusija o lijepom ponašanju prema roditeljima",
+    scheduledDate: "2025-10-18",
+    startTime: "10:00",
+    endTime: "11:00",
+    status: "completed",
+    createdAt: "2025-10-12T09:00:00",
+  },
+  {
+    id: 4,
+    mualimId: 2,
+    razredId: 3,
+    subjectId: 4,
+    title: "Sira - Život Poslanika",
+    description: "Priče iz života Poslanika Muhammeda, sallallahu alejhi ve sellem",
+    scheduledDate: "2025-10-25",
+    startTime: "15:00",
+    endTime: "16:30",
+    status: "scheduled",
+    createdAt: "2025-10-16T11:00:00",
+  },
+  {
+    id: 5,
+    mualimId: 1,
+    razredId: 1,
+    title: "Priprema za ispit",
+    description: "Ponavljanje svih lekcija prije ispita",
+    scheduledDate: "2025-10-30",
+    startTime: "09:00",
+    endTime: "12:00",
+    status: "scheduled",
+    createdAt: "2025-10-17T08:00:00",
+  },
+];
+
+// Bilješke o časovima
+// Bilješke o učenicima
+export const studentNotes: StudentNote[] = [
+  {
+    id: 1,
+    studentId: 1,
+    mualimId: 1,
+    category: "progress",
+    content: "Ahmed pokazuje odličan napredak u Akidi. Preporučujem da nastavi ovim tempom.",
+    isPrivate: true,
+    createdAt: "2025-10-15T12:30:00",
+  },
+  {
+    id: 2,
+    studentId: 2,
+    mualimId: 1,
+    category: "behavior",
+    content: "Aisha je bila vrlo tiha na času. Potrebno je da je više ohrabrim da učestvuje.",
+    isPrivate: true,
+    createdAt: "2025-10-15T12:35:00",
+  },
+  {
+    id: 3,
+    studentId: 8,
+    mualimId: 2,
+    category: "attendance",
+    content: "Mejra je bila odsutna 3 puta u posljednjih 10 dana. Razgovarati sa roditeljima.",
+    isPrivate: false,
+    createdAt: "2025-10-12T10:00:00",
+  },
+  {
+    id: 4,
+    studentId: 9,
+    mualimId: 2,
+    category: "progress",
+    content: "Muhamed ima problema sa pamćenjem lekcija. Predložio sam mu da vježba kod kuće.",
+    isPrivate: true,
+    createdAt: "2025-10-18T11:45:00",
+  },
+  {
+    id: 5,
+    studentId: 1,
+    mualimId: 1,
+    category: "general",
+    content: "Ahmed je pokazao inicijativu da pomogne drugoj djeci. Odličan primjer!",
+    isPrivate: false,
+    createdAt: "2025-10-17T14:00:00",
+  },
+];
+
+// Ciljevi
 // ==================== HELPER FUNKCIJE ====================
 
 // Generiše realistične podatke o prisustvu
@@ -1627,18 +1549,6 @@ export function getChildrenByParentId(parentId: number): Student[] {
   const parent = parents.find((p) => p.id === parentId);
   if (!parent) return [];
   return students.filter((s) => parent.childrenIds.includes(s.id));
-}
-
-export function getAssignmentsByStudentId(studentId: number): Assignment[] {
-  return assignments.filter((a) => a.studentIds.includes(studentId));
-}
-
-export function getNotificationsByUserId(userId: number, userType: Notification["userType"]): Notification[] {
-  return notifications.filter((n) => n.userId === userId && n.userType === userType);
-}
-
-export function getBadgesByStudent(student: Student): Achievement[] {
-  return achievements.filter((a) => student.badges.includes(a.id));
 }
 
 // Stepenski nazivi
@@ -1817,14 +1727,6 @@ export function addNewStudent(
 
   students.push(newStudent);
 
-  // Dodaj aktivnost
-  activities.unshift({
-    id: activities.length > 0 ? Math.max(...activities.map(a => a.id)) + 1 : 1,
-    type: "student_added",
-    message: `Novo dijete upisano: ${data.firstName} ${data.lastName}`,
-    timestamp: "upravo sada",
-  });
-
   return newStudent;
 }
 
@@ -1859,14 +1761,6 @@ export function assignStudentToMualim(studentId: number, mualimId: number): bool
   if (!mualim.studentIds.includes(studentId)) {
     mualim.studentIds.push(studentId);
   }
-
-  // Dodaj aktivnost
-  activities.unshift({
-    id: activities.length > 0 ? Math.max(...activities.map(a => a.id)) + 1 : 1,
-    type: "student_added",
-    message: `${student.firstName} ${student.lastName} dodijeljen/a mualimom ${mualim.firstName} ${mualim.lastName}`,
-    timestamp: "upravo sada",
-  });
 
   return true;
 }
@@ -1990,14 +1884,6 @@ export function addNewMessage(data: {
   };
 
   messages.push(newMessage);
-
-  // Dodaj aktivnost
-  activities.unshift({
-    id: activities.length > 0 ? Math.max(...activities.map((a) => a.id)) + 1 : 1,
-    type: "message_sent",
-    message: `Nova poruka poslana: ${data.subject}`,
-    timestamp: "upravo sada",
-  });
 
   return newMessage;
 }
@@ -2387,35 +2273,6 @@ export function markSubjectAsCompleted(
 
   subjectCompletions.push(newCompletion);
 
-  // Kreiraj notifikaciju za učenika
-  const subject = subjects.find((s) => s.id === subjectId);
-  if (subject) {
-    notifications.push({
-      id: notifications.length > 0 ? Math.max(...notifications.map((n) => n.id)) + 1 : 1,
-      userId: studentId,
-      userType: "student",
-      title: "Čestitamo!",
-      message: `Položio/la si predmet ${subject.name} sa ocjenom ${grade}!`,
-      type: "progress",
-      read: false,
-      createdAt: new Date().toISOString(),
-    });
-
-    // Kreiraj notifikaciju za roditelja
-    const parent = parents.find((p) => p.childrenIds.includes(studentId));
-    if (parent) {
-      notifications.push({
-        id: notifications.length > 0 ? Math.max(...notifications.map((n) => n.id)) + 1 : 1,
-        userId: parent.id,
-        userType: "parent",
-        title: "Položen predmet",
-        message: `${student.firstName} ${student.lastName} je položio/la predmet ${subject.name} sa ocjenom ${grade}!`,
-        type: "progress",
-        read: false,
-        createdAt: new Date().toISOString(),
-      });
-    }
-  }
 
   // Provjeri da li je učenik završio sve predmete stepena
   checkAndPromoteToNextStepen(studentId);
@@ -2551,33 +2408,6 @@ export function checkAndPromoteToNextStepen(studentId: number): boolean {
   if (completedCurrentStepen && student.stepen < 5) {
     // Promoviši na sljedeći stepen
     student.stepen = (student.stepen + 1) as 1 | 2 | 3 | 4 | 5;
-
-    // Kreiraj notifikaciju za učenika
-    notifications.push({
-      id: notifications.length > 0 ? Math.max(...notifications.map((n) => n.id)) + 1 : 1,
-      userId: studentId,
-      userType: "student",
-      title: "Čestitamo! Promovisan si!",
-      message: `Završio/la si ${stepenNames[(student.stepen - 1) as keyof typeof stepenNames]}! Sada si na ${stepenNames[student.stepen as keyof typeof stepenNames]}.`,
-      type: "progress",
-      read: false,
-      createdAt: new Date().toISOString(),
-    });
-
-    // Kreiraj notifikaciju za roditelja
-    const parent = parents.find((p) => p.childrenIds.includes(studentId));
-    if (parent) {
-      notifications.push({
-        id: notifications.length > 0 ? Math.max(...notifications.map((n) => n.id)) + 1 : 1,
-        userId: parent.id,
-        userType: "parent",
-        title: "Dijete promovisan o!",
-        message: `${student.firstName} ${student.lastName} je završio/la ${stepenNames[(student.stepen - 1) as keyof typeof stepenNames]} i promovisan/a je na ${stepenNames[student.stepen as keyof typeof stepenNames]}!`,
-        type: "progress",
-        read: false,
-        createdAt: new Date().toISOString(),
-      });
-    }
 
     return true;
   }
@@ -2781,38 +2611,416 @@ export function markStudentCompletedInOblast(
 
   subjectCompletions.push(newCompletion);
 
-  // Kreiraj notifikaciju za učenika
-  const subject = subjects.find((s) => s.id === subjectId);
-  if (subject) {
-    notifications.push({
-      id: notifications.length > 0 ? Math.max(...notifications.map((n) => n.id)) + 1 : 1,
-      userId: studentId,
-      userType: "student",
-      title: "Čestitamo! Položio/la si predmet!",
-      message: `Položio/la si ${subject.name} sa ocjenom ${grade} (${finalScore}%) u oblasti "${oblastNaziv}".`,
-      type: "progress",
-      read: false,
-      createdAt: new Date().toISOString(),
-    });
-
-    // Kreiraj notifikaciju za roditelja
-    const parent = parents.find((p) => p.childrenIds.includes(studentId));
-    if (parent) {
-      notifications.push({
-        id: notifications.length > 0 ? Math.max(...notifications.map((n) => n.id)) + 1 : 1,
-        userId: parent.id,
-        userType: "parent",
-        title: "Dijete je položilo predmet!",
-        message: `${student.firstName} ${student.lastName} je položio/la ${subject.name} sa ocjenom ${grade} (${finalScore}%) u oblasti "${oblastNaziv}".`,
-        type: "progress",
-        read: false,
-        createdAt: new Date().toISOString(),
-      });
-    }
-  }
-
   // Provjeri da li treba promovirati učenika
   checkAndPromoteToNextStepen(studentId);
 
   return newId;
 }
+
+// ==================== ADMIN FUNKCIJE ZA RAZREDE ====================
+
+/**
+ * Dobija sve razrede u sistemu
+ * @returns Array svih razreda
+ */
+export function getAllRazredi(): Razred[] {
+  return razredi;
+}
+
+/**
+ * Ažurira razred (bilo koji)
+ * @param razredId - ID razreda
+ * @param updates - Parcijalni podaci za ažuriranje
+ * @returns true ako je uspješno, false ako nije
+ */
+export function updateRazred(
+  razredId: number,
+  updates: Partial<Pick<Razred, "naziv" | "stepen" | "mualimId">>
+): boolean {
+  const razred = razredi.find((r) => r.id === razredId);
+  if (!razred) return false;
+
+  if (updates.naziv) razred.naziv = updates.naziv;
+  if (updates.stepen) razred.stepen = updates.stepen;
+  if (updates.mualimId !== undefined) razred.mualimId = updates.mualimId;
+
+  return true;
+}
+
+/**
+ * Dodaje učenika u razred
+ * @param studentId - ID učenika
+ * @param razredId - ID razreda
+ * @returns true ako je uspješno, false ako nije
+ */
+export function addStudentToRazred(studentId: number, razredId: number): boolean {
+  const razred = razredi.find((r) => r.id === razredId);
+  if (!razred) return false;
+
+  const student = students.find((s) => s.id === studentId);
+  if (!student) return false;
+
+  // Provjeri da li učenik već postoji u razredu
+  if (razred.studentIds.includes(studentId)) return false;
+
+  razred.studentIds.push(studentId);
+  return true;
+}
+
+/**
+ * Uklanja učenika iz razreda
+ * @param studentId - ID učenika
+ * @param razredId - ID razreda
+ * @returns true ako je uspješno, false ako nije
+ */
+export function removeStudentFromRazred(studentId: number, razredId: number): boolean {
+  const razred = razredi.find((r) => r.id === razredId);
+  if (!razred) return false;
+
+  const index = razred.studentIds.indexOf(studentId);
+  if (index === -1) return false;
+
+  razred.studentIds.splice(index, 1);
+  return true;
+}
+
+// ==================== ADMIN FUNKCIJE ZA PREDMETE ====================
+
+/**
+ * Dodaje novi predmet u sistem
+ * @param name - Naziv predmeta
+ * @param description - Opis predmeta
+ * @param icon - Emoji ikona
+ * @param lessons - Lista lekcija
+ * @returns Novi predmet
+ */
+export function addSubject(
+  name: string,
+  description: string,
+  icon: string,
+  lessons: Array<{ title: string; completed: boolean }>
+): Subject {
+  const newId = subjects.length > 0 ? Math.max(...subjects.map((s) => s.id)) + 1 : 1;
+
+  const newSubject: Subject = {
+    id: newId,
+    name,
+    description,
+    icon,
+    lessons: lessons.map((lesson, index) => ({
+      id: index + 1,
+      title: lesson.title,
+      completed: lesson.completed,
+    })),
+  };
+
+  subjects.push(newSubject);
+  return newSubject;
+}
+
+/**
+ * Ažurira postojeći predmet
+ * @param id - ID predmeta
+ * @param updates - Parcijalni podaci za ažuriranje
+ * @returns true ako je uspješno, false ako nije
+ */
+export function updateSubject(
+  id: number,
+  updates: Partial<Pick<Subject, "name" | "description" | "icon" | "lessons">>
+): boolean {
+  const subject = subjects.find((s) => s.id === id);
+  if (!subject) return false;
+
+  if (updates.name) subject.name = updates.name;
+  if (updates.description) subject.description = updates.description;
+  if (updates.icon) subject.icon = updates.icon;
+  if (updates.lessons) subject.lessons = updates.lessons;
+
+  return true;
+}
+
+/**
+ * Provjerava da li se predmet koristi u nekim razredima
+ * @param id - ID predmeta
+ * @returns true ako se koristi, false ako ne
+ */
+export function isSubjectInUse(id: number): boolean {
+  // Provjeri da li postoji u nekim razredima
+  const usedInRazredi = razredi.some((r) =>
+    r.subjectIds.includes(id) || r.oblastiPredmeti.some((op) => op.subjectId === id)
+  );
+
+  // Provjeri da li postoje položeni predmeti za ovaj predmet
+  const usedInCompletions = subjectCompletions.some((sc) => sc.subjectId === id);
+
+  return usedInRazredi || usedInCompletions;
+}
+
+/**
+ * Briše predmet iz sistema
+ * @param id - ID predmeta
+ * @returns true ako je uspješno, false ako nije (predmet se koristi)
+ */
+export function deleteSubject(id: number): boolean {
+  // Provjeri da li se predmet koristi
+  if (isSubjectInUse(id)) return false;
+
+  const index = subjects.findIndex((s) => s.id === id);
+  if (index === -1) return false;
+
+  subjects.splice(index, 1);
+  return true;
+}
+
+// ==================== ADMIN FUNKCIJE ZA OBLASTI ====================
+
+/**
+ * Dodaje novu oblast u razred
+ * @param razredId - ID razreda
+ * @param oblastNaziv - Naziv oblasti
+ * @param subjectIds - ID-jevi predmeta koji se predaju
+ * @param opis - Opis oblasti
+ * @returns true ako je uspješno, false ako nije
+ */
+export function addOblastToRazred(
+  razredId: number,
+  oblastNaziv: string,
+  subjectIds: number[],
+  opis?: string
+): boolean {
+  const razred = razredi.find((r) => r.id === razredId);
+  if (!razred) return false;
+
+  // Dodaj svaki predmet kao zasebnu oblast
+  subjectIds.forEach((subjectId) => {
+    razred.oblastiPredmeti.push({
+      oblastNaziv,
+      subjectId,
+      opis,
+    });
+
+    // Dodaj predmet u subjectIds ako već nije
+    if (!razred.subjectIds.includes(subjectId)) {
+      razred.subjectIds.push(subjectId);
+    }
+  });
+
+  return true;
+}
+
+/**
+ * Ažurira oblast u razredu
+ * @param razredId - ID razreda
+ * @param oldOblastNaziv - Stari naziv oblasti
+ * @param newOblastNaziv - Novi naziv oblasti
+ * @param subjectIds - Novi ID-jevi predmeta
+ * @param opis - Novi opis
+ * @returns true ako je uspješno, false ako nije
+ */
+export function updateOblastInRazred(
+  razredId: number,
+  oldOblastNaziv: string,
+  newOblastNaziv: string,
+  subjectIds: number[],
+  opis?: string
+): boolean {
+  const razred = razredi.find((r) => r.id === razredId);
+  if (!razred) return false;
+
+  // Ukloni stare oblasti sa ovim nazivom
+  razred.oblastiPredmeti = razred.oblastiPredmeti.filter(
+    (op) => op.oblastNaziv !== oldOblastNaziv
+  );
+
+  // Dodaj nove oblasti
+  subjectIds.forEach((subjectId) => {
+    razred.oblastiPredmeti.push({
+      oblastNaziv: newOblastNaziv,
+      subjectId,
+      opis,
+    });
+
+    // Dodaj predmet u subjectIds ako već nije
+    if (!razred.subjectIds.includes(subjectId)) {
+      razred.subjectIds.push(subjectId);
+    }
+  });
+
+  return true;
+}
+
+/**
+ * Briše oblast iz razreda
+ * @param razredId - ID razreda
+ * @param oblastNaziv - Naziv oblasti za brisanje
+ * @returns true ako je uspješno, false ako nije
+ */
+export function deleteOblastFromRazred(razredId: number, oblastNaziv: string): boolean {
+  const razred = razredi.find((r) => r.id === razredId);
+  if (!razred) return false;
+
+  // Provjeri da li ima učenika koji su položili predmete u ovoj oblasti
+  const hasCompletions = subjectCompletions.some(
+    (sc) => sc.classId === razredId && sc.oblastNaziv === oblastNaziv
+  );
+
+  if (hasCompletions) {
+    // Ne dozvoli brisanje ako ima položenih predmeta
+    console.warn(`Ne možete obrisati oblast "${oblastNaziv}" jer ima učenika koji su položili predmete u njoj.`);
+    return false;
+  }
+
+  // Ukloni oblast
+  razred.oblastiPredmeti = razred.oblastiPredmeti.filter(
+    (op) => op.oblastNaziv !== oblastNaziv
+  );
+
+  return true;
+}
+
+// ==================== PLANER - CALENDAR EVENTS FUNKCIJE ====================
+
+/**
+ * Vraća sve zakazane časove za mualima
+ */
+export function getEventsByMualimId(mualimId: number): CalendarEvent[] {
+  return calendarEvents.filter((e) => e.mualimId === mualimId);
+}
+
+/**
+ * Vraća sve zakazane časove za razred
+ */
+export function getEventsByRazredId(razredId: number): CalendarEvent[] {
+  return calendarEvents.filter((e) => e.razredId === razredId);
+}
+
+/**
+ * Vraća zakazane časove za mualima u određenom vremenskom periodu
+ */
+export function getEventsForDateRange(
+  mualimId: number,
+  startDate: string,
+  endDate: string
+): CalendarEvent[] {
+  return calendarEvents.filter(
+    (e) =>
+      e.mualimId === mualimId &&
+      e.scheduledDate >= startDate &&
+      e.scheduledDate <= endDate
+  );
+}
+
+/**
+ * Kreira novi zakazani čas
+ */
+export function createCalendarEvent(data: Omit<CalendarEvent, "id" | "createdAt">): CalendarEvent {
+  const newId = calendarEvents.length > 0 ? Math.max(...calendarEvents.map((e) => e.id)) + 1 : 1;
+
+  const newEvent: CalendarEvent = {
+    id: newId,
+    ...data,
+    createdAt: new Date().toISOString(),
+  };
+
+  calendarEvents.push(newEvent);
+  return newEvent;
+}
+
+/**
+ * Ažurira postojeći zakazani čas
+ */
+export function updateCalendarEvent(
+  eventId: number,
+  updates: Partial<Omit<CalendarEvent, "id" | "createdAt">>
+): boolean {
+  const event = calendarEvents.find((e) => e.id === eventId);
+  if (!event) return false;
+
+  Object.assign(event, updates);
+  return true;
+}
+
+/**
+ * Briše zakazani čas
+ */
+export function deleteCalendarEvent(eventId: number): boolean {
+  const index = calendarEvents.findIndex((e) => e.id === eventId);
+  if (index === -1) return false;
+
+  calendarEvents.splice(index, 1);
+  return true;
+}
+
+/**
+ * Označava čas kao održan
+ */
+export function markEventAsCompleted(eventId: number): boolean {
+  const event = calendarEvents.find((e) => e.id === eventId);
+  if (!event) return false;
+
+  event.status = "completed";
+  return true;
+}
+
+// ==================== PLANER - LESSON NOTES FUNKCIJE ====================
+
+/**
+ * Vraća sve bilješke o časovima za mualima
+ */
+// ==================== PLANER - STUDENT NOTES FUNKCIJE ====================
+
+/**
+ * Vraća sve napomene za učenika
+ */
+export function getStudentNotesByStudentId(studentId: number): StudentNote[] {
+  return studentNotes.filter((n) => n.studentId === studentId);
+}
+
+/**
+ * Vraća sve napomene koje je mualim kreirao
+ */
+export function getStudentNotesByMualimId(mualimId: number): StudentNote[] {
+  return studentNotes.filter((n) => n.mualimId === mualimId);
+}
+
+/**
+ * Kreira novu napomenu o učeniku
+ */
+export function createStudentNote(data: Omit<StudentNote, "id" | "createdAt">): StudentNote {
+  const newId = studentNotes.length > 0 ? Math.max(...studentNotes.map((n) => n.id)) + 1 : 1;
+
+  const newNote: StudentNote = {
+    id: newId,
+    ...data,
+    createdAt: new Date().toISOString(),
+  };
+
+  studentNotes.push(newNote);
+  return newNote;
+}
+
+/**
+ * Ažurira postojeću napomenu o učeniku
+ */
+export function updateStudentNote(
+  noteId: number,
+  updates: Partial<Omit<StudentNote, "id" | "createdAt">>
+): boolean {
+  const note = studentNotes.find((n) => n.id === noteId);
+  if (!note) return false;
+
+  Object.assign(note, updates);
+  return true;
+}
+
+/**
+ * Briše napomenu o učeniku
+ */
+export function deleteStudentNote(noteId: number): boolean {
+  const index = studentNotes.findIndex((n) => n.id === noteId);
+  if (index === -1) return false;
+
+  studentNotes.splice(index, 1);
+  return true;
+}
+
