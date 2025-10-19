@@ -19,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getAllStudentsByStepen, stepenNames } from "@/lib/mockStudents";
+import { getStudentsByStepen, stepenNames } from '@mekteb/shared';
 import { getPlansForStepen } from "@/lib/mockStepenPlans";
 
 interface PageProps {
@@ -30,7 +30,7 @@ interface PageProps {
 
 export default function StepenPage({ params }: PageProps) {
   const [stepenId, setStepenId] = useState<number | null>(null);
-  const [students, setStudents] = useState<ReturnType<typeof getAllStudentsByStepen>>([]);
+  const [students, setStudents] = useState<ReturnType<typeof getStudentsByStepen>>([]);
   const [stepenName, setStepenName] = useState("");
 
 
@@ -45,7 +45,7 @@ export default function StepenPage({ params }: PageProps) {
     params.then(({ id }) => {
       const parsedId = parseInt(id) as 1 | 2 | 3 | 4 | 5;
       setStepenId(parsedId);
-      setStudents(getAllStudentsByStepen(parsedId));
+      setStudents(getStudentsByStepen(parsedId));
       setStepenName(stepenNames[parsedId]);
       setPlans(getPlansForStepen(parsedId));
     });
@@ -126,7 +126,20 @@ export default function StepenPage({ params }: PageProps) {
                 </CardHeader>
                 <CardContent>
                   <p className="text-4xl font-bold text-blue-600">
-                    {Math.round(students.reduce((sum, s) => sum + s.napredak, 0) / students.length)}%
+                    {students.length > 0
+                      ? Math.round(
+                          students.reduce((sum, s) => {
+                            const avgProgress =
+                              (s.progress.akida +
+                                s.progress.fikh +
+                                s.progress.ahlak +
+                                s.progress.sira +
+                                s.progress.kuran) /
+                              5;
+                            return sum + avgProgress;
+                          }, 0) / students.length
+                        )
+                      : 0}%
                   </p>
                 </CardContent>
               </Card>
@@ -137,7 +150,16 @@ export default function StepenPage({ params }: PageProps) {
                 </CardHeader>
                 <CardContent>
                   <p className="text-4xl font-bold text-green-600">
-                    {students.filter((s) => s.napredak === 100).length}
+                    {students.filter((s) => {
+                      const avgProgress =
+                        (s.progress.akida +
+                          s.progress.fikh +
+                          s.progress.ahlak +
+                          s.progress.sira +
+                          s.progress.kuran) /
+                        5;
+                      return avgProgress === 100;
+                    }).length}
                   </p>
                 </CardContent>
               </Card>
@@ -166,26 +188,37 @@ export default function StepenPage({ params }: PageProps) {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {students.map((student, index) => (
-                      <TableRow key={student.id}>
-                        <TableCell className="font-medium text-slate-500">{index + 1}</TableCell>
-                        <TableCell className="font-semibold text-slate-900">
-                          {student.ime} {student.prezime}
-                        </TableCell>
-                        <TableCell className="text-slate-600">sin {student.imeOca}</TableCell>
-                        <TableCell className="text-right">
-                          <Badge
-                            variant={student.napredak === 100 ? "default" : "secondary"}
-                            className={student.napredak === 100 ? "bg-green-600" : ""}
-                          >
-                            {student.napredak}%
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Progress value={student.napredak} className="h-2" />
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {students.map((student, index) => {
+                      const avgProgress = Math.round(
+                        (student.progress.akida +
+                          student.progress.fikh +
+                          student.progress.ahlak +
+                          student.progress.sira +
+                          student.progress.kuran) /
+                          5
+                      );
+
+                      return (
+                        <TableRow key={student.id}>
+                          <TableCell className="font-medium text-slate-500">{index + 1}</TableCell>
+                          <TableCell className="font-semibold text-slate-900">
+                            {student.firstName} {student.lastName}
+                          </TableCell>
+                          <TableCell className="text-slate-600">sin {student.fatherName}</TableCell>
+                          <TableCell className="text-right">
+                            <Badge
+                              variant={avgProgress === 100 ? "default" : "secondary"}
+                              className={avgProgress === 100 ? "bg-green-600" : ""}
+                            >
+                              {avgProgress}%
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Progress value={avgProgress} className="h-2" />
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </CardContent>

@@ -4,7 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { getAllStudentsByStepen, stepenNames } from "@/lib/mockStudents";
+import { Header } from "@/components/Header";
+import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { getStudentsByStepen, stepenNames } from '@mekteb/shared';
 
 interface PageProps {
   params: Promise<{
@@ -15,33 +17,47 @@ interface PageProps {
 export default async function StepenPage({ params }: PageProps) {
   const { id } = await params;
   const stepenId = parseInt(id) as 1 | 2 | 3 | 4 | 5;
+  const session = getCurrentSession();
 
   // Validacija stepena
   if (stepenId < 1 || stepenId > 5 || isNaN(stepenId)) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <Card>
-            <CardContent className="pt-6">
-              <p className="text-center text-slate-600">Nevažeći stepen</p>
-              <div className="mt-4 text-center">
-                <Button asChild>
-                  <Link href="/admin">← Nazad na Admin Panel</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+      <>
+        <Header
+          role="admin"
+          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+          userEmail={session?.email}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+          <div className="max-w-7xl mx-auto">
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-center text-slate-600">Nevažeći stepen</p>
+                <div className="mt-4 text-center">
+                  <Button asChild>
+                    <Link href="/admin">← Nazad na Admin Panel</Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
-  const students = getAllStudentsByStepen(stepenId);
+  const students = getStudentsByStepen(stepenId);
   const stepenName = stepenNames[stepenId];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
+    <>
+      <Header
+        role="admin"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
@@ -73,7 +89,20 @@ export default async function StepenPage({ params }: PageProps) {
             </CardHeader>
             <CardContent>
               <p className="text-4xl font-bold text-blue-600">
-                {Math.round(students.reduce((sum, s) => sum + s.napredak, 0) / students.length)}%
+                {students.length > 0
+                  ? Math.round(
+                      students.reduce((sum, s) => {
+                        const avgProgress =
+                          (s.progress.akida +
+                            s.progress.fikh +
+                            s.progress.ahlak +
+                            s.progress.sira +
+                            s.progress.kuran) /
+                          5;
+                        return sum + avgProgress;
+                      }, 0) / students.length
+                    )
+                  : 0}%
               </p>
             </CardContent>
           </Card>
@@ -84,7 +113,16 @@ export default async function StepenPage({ params }: PageProps) {
             </CardHeader>
             <CardContent>
               <p className="text-4xl font-bold text-green-600">
-                {students.filter(s => s.napredak === 100).length}
+                {students.filter(s => {
+                  const avgProgress =
+                    (s.progress.akida +
+                      s.progress.fikh +
+                      s.progress.ahlak +
+                      s.progress.sira +
+                      s.progress.kuran) /
+                    5;
+                  return avgProgress === 100;
+                }).length}
               </p>
             </CardContent>
           </Card>
@@ -113,31 +151,43 @@ export default async function StepenPage({ params }: PageProps) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {students.map((student, index) => (
-                  <TableRow key={student.id}>
-                    <TableCell className="font-medium text-slate-500">{index + 1}</TableCell>
-                    <TableCell className="font-semibold text-slate-900">
-                      {student.ime} {student.prezime}
-                    </TableCell>
-                    <TableCell className="text-slate-600">sin {student.imeOca}</TableCell>
-                    <TableCell className="text-right">
-                      <Badge
-                        variant={student.napredak === 100 ? "default" : "secondary"}
-                        className={student.napredak === 100 ? "bg-green-600" : ""}
-                      >
-                        {student.napredak}%
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Progress value={student.napredak} className="h-2" />
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {students.map((student, index) => {
+                  const avgProgress = Math.round(
+                    (student.progress.akida +
+                      student.progress.fikh +
+                      student.progress.ahlak +
+                      student.progress.sira +
+                      student.progress.kuran) /
+                      5
+                  );
+
+                  return (
+                    <TableRow key={student.id}>
+                      <TableCell className="font-medium text-slate-500">{index + 1}</TableCell>
+                      <TableCell className="font-semibold text-slate-900">
+                        {student.firstName} {student.lastName}
+                      </TableCell>
+                      <TableCell className="text-slate-600">sin {student.fatherName}</TableCell>
+                      <TableCell className="text-right">
+                        <Badge
+                          variant={avgProgress === 100 ? "default" : "secondary"}
+                          className={avgProgress === 100 ? "bg-green-600" : ""}
+                        >
+                          {avgProgress}%
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Progress value={avgProgress} className="h-2" />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>
         </Card>
       </div>
     </div>
+    </>
   );
 }

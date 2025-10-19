@@ -8,6 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Header } from "@/components/Header";
+import { getCurrentSession } from "@/lib/auth/mockAuth";
 import {
   Dialog,
   DialogContent,
@@ -26,6 +28,7 @@ import {
 } from '@mekteb/shared';
 
 export default function AdminPredmetiPage() {
+  const session = getCurrentSession();
   // State za dialoge
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -176,8 +179,14 @@ export default function AdminPredmetiPage() {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
+    <>
+      <Header
+        role="admin"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
@@ -525,5 +534,6 @@ export default function AdminPredmetiPage() {
         </Dialog>
       </div>
     </div>
+    </>
   );
 }

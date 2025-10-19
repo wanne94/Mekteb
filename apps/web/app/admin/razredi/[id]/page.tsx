@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Header } from "@/components/Header";
+import { getCurrentSession } from "@/lib/auth/mockAuth";
 import {
   Select,
   SelectContent,
@@ -50,6 +52,7 @@ interface PageProps {
 }
 
 export default function RazredDetailsPage({ params }: PageProps) {
+  const session = getCurrentSession();
   const [razredId, setRazredId] = useState<number | null>(null);
   const [razred, setRazred] = useState<ReturnType<typeof getClassById>>(undefined);
   const [students, setStudents] = useState<Array<ReturnType<typeof getStudentById>>>([]);
@@ -100,15 +103,22 @@ export default function RazredDetailsPage({ params }: PageProps) {
 
   if (razredId === null || !razred) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <Card>
-            <CardContent className="pt-6">
-              <p className="text-center text-slate-600">Razred nije pronađen</p>
-            </CardContent>
-          </Card>
+      <>
+        <Header
+          role="admin"
+          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+          userEmail={session?.email}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+          <div className="max-w-7xl mx-auto">
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-center text-slate-600">Razred nije pronađen</p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -295,8 +305,14 @@ export default function RazredDetailsPage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
+    <>
+      <Header
+        role="admin"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
           <div>
@@ -805,5 +821,6 @@ export default function RazredDetailsPage({ params }: PageProps) {
         </Dialog>
       </div>
     </div>
+    </>
   );
 }

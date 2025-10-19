@@ -39,6 +39,7 @@ const navigationByRole: Record<UserRole, NavLink[]> = {
     { id: "admin-dashboard", href: "/admin", label: "Dashboard" },
     { id: "admin-razredi", href: "/admin/razredi", label: "Razredi" },
     { id: "admin-predmeti", href: "/admin/predmeti", label: "Predmeti" },
+    { id: "admin-roditeljstvo", href: "/admin/roditeljstvo", label: "Roditeljstvo" },
   ],
   mualim: [
     { id: "mualim-dashboard", href: "/mualim", label: "Dashboard" },

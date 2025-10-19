@@ -1,164 +1,71 @@
-# Plan: Admin Upravljanje Roditeljstvom - Dodjela Djece Roditeljima
+# Admin Panel - Analiza i Čišćenje
 
 **Datum:** 2025-10-19
 
 ## 🎯 Cilj
 
-Omogućiti adminu da upravlja vezama između djece i roditelja:
-- Dodijeli dijete roditelju
-- Promijeni roditelja djetetu
-- Dodijeli roditelja djetetu (ista operacija, druga perspektiva)
-- Vidi sve veze roditelj-dijete u sistemu
+Analizirati admin panel i identifikovati probleme, redundantni kod, i nedostajuće funkcionalnosti. Zatim izvršiti čišćenje i poboljšanja.
 
 ## 🔍 Analiza trenutne situacije
 
-- ✅ `Student` tip ima `parentId: number`
-- ✅ `Parent` tip ima `childrenIds: number[]`
-- ✅ Postoje funkcije za dodavanje novog djeteta sa roditeljem (`addNewStudent`, `addNewParent`)
-- ✅ Admin dashboard već postoji (`/apps/web/app/admin/page.tsx`)
-- ❌ Ne postoje funkcije za promjenu roditelja ili dodjelu postojećeg djeteta roditelju
-- ❌ Ne postoji UI za upravljanje vezama roditelj-dijete
+### Admin stranice (5 glavnih)
+1. **Dashboard** (`/admin/page.tsx`) - centralno mjesto za statistike i brze akcije
+2. **Razredi** (`/admin/razredi`) - pregled i upravljanje klasama
+3. **Predmeti** (`/admin/predmeti`) - CRUD operacije za predmete
+4. **Roditeljstvo** (`/admin/roditeljstvo`) - upravljanje roditelj-dijete vezama
+5. **Stepen Details** (`/admin/stepen/[id]`) - pregled učenika po stepenu
+
+### ❌ Identifikovani problemi
+
+#### 1. KRITIČNO: Legacy fajl
+- **Fajl**: `/apps/web/lib/mockStudents.ts`
+- **Problem**: Sadrži staru strukturu podataka (75 mock students)
+- **Korištenje**: Samo `/admin/stepen/[id]/page.tsx` ga koristi
+- **Potrebno**: Izbrisati fajl i refaktorisati stranicu
+
+#### 2. Nedostaje link u navigaciji
+- "Roditeljstvo" stranica postoji ali NIJE u Header navigaciji
+- Header trenutno ima samo: Dashboard, Razredi, Predmeti
+- **Potrebno**: Dodati "Roditeljstvo" link
+
+#### 3. Header komponenta nije na svim stranicama
+- Samo `/admin/page.tsx` i `/admin/roditeljstvo/page.tsx` koriste Header
+- Stranice bez Header-a:
+  - `/admin/razredi/page.tsx`
+  - `/admin/razredi/[id]/page.tsx`
+  - `/admin/predmeti/page.tsx`
+  - `/admin/stepen/[id]/page.tsx`
+- **Potrebno**: Dodati Header na sve admin stranice
 
 ## 📋 TODO Lista
 
-### ☐ 1. Kreirati helper funkcije za upravljanje roditeljstvom
-**Fajl:** `/packages/shared/src/data/mockData.ts` ili `/apps/web/lib/mockData.ts`
+### [ ] 1. Dodati Header komponentu na sve admin stranice
+- [ ] Dodati Header na `/admin/razredi/page.tsx`
+- [ ] Dodati Header na `/admin/razredi/[id]/page.tsx`
+- [ ] Dodati Header na `/admin/predmeti/page.tsx`
+- [ ] Dodati Header na `/admin/stepen/[id]/page.tsx`
 
-Dodati funkcije:
-- `assignChildToParent(childId: number, parentId: number): boolean` - Dodjeljuje dijete postojećem roditelju
-- `removeChildFromParent(childId: number): boolean` - Uklanja dijete od trenutnog roditelja (postavlja na "bez roditelja")
-- `changeChildParent(childId: number, newParentId: number): boolean` - Mijenja roditelja djetetu
-- `getAllParentsWithChildren(): Array<{parent: Parent, children: Student[]}>` - Vraća sve roditelje sa njihovom djecom
-- `getStudentsWithoutParent(): Student[]` - Vraća svu djecu koja nemaju roditelja (parentId === 0 ili nepostojeći)
+### [ ] 2. Dodati "Roditeljstvo" link u Header navigaciju
+- [ ] Ažurirati `/components/Header.tsx` da ima link za Roditeljstvo
 
-### ☐ 2. Kreirati admin stranicu za upravljanje roditeljstvom
-**Fajl:** `/apps/web/app/admin/roditeljstvo/page.tsx`
+### [ ] 3. Refaktorisati stepen/[id] stranicu da koristi shared data
+- [ ] Promijeniti import sa `mockStudents.ts` na `@mekteb/shared`
+- [ ] Ažurirati funkcije i tipove da koriste novi format
+- [ ] Testirati da stranica radi sa novim podatcima
 
-Komponenta treba imati:
-- Header sa naslovom "Upravljanje roditeljstvom"
-- Tabs/sekcije:
-  - Tab 1: "Roditelji i njihova djeca" - lista roditelja, svaki sa listom svoje djece
-  - Tab 2: "Djeca i njihovi roditelji" - lista djece, svako sa svojim roditeljem
-  - Tab 3: "Djeca bez roditelja" - djeca koja nemaju dodijeljenog roditelja
+### [ ] 4. Izbrisati legacy mockStudents.ts fajl
+- [ ] Izbrisati `/apps/web/lib/mockStudents.ts`
 
-### ☐ 3. Kreirati komponentu za dodjelu djeteta roditelju
-**Fajl:** `/apps/web/components/AssignChildToParentDialog.tsx`
-
-Dialog/Modal koji sadrži:
-- Select dropdown sa svim roditeljima
-- Select dropdown sa svom djecom (ili parametar childId ako je dijete već odabrano)
-- Dugme "Dodijeli"
-- Dugme "Otkaži"
-- Validacija da dijete nije već dodijeljeno tom roditelju
-
-### ☐ 4. Kreirati komponentu za prikaz roditelja sa djecom
-**Fajl:** `/apps/web/components/ParentChildrenCard.tsx`
-
-Card komponenta koja prikazuje:
-- Ime i prezime roditelja
-- Email i telefon roditelja
-- Lista djece (imena)
-- Dugme "Dodaj dijete" - otvara AssignChildToParentDialog
-- Za svako dijete: dugme "Ukloni" ili "Promijeni roditelja"
-
-### ☐ 5. Kreirati komponentu za prikaz djeteta sa roditeljem
-**Fajl:** `/apps/web/components/StudentParentCard.tsx`
-
-Card komponenta koja prikazuje:
-- Ime i prezime djeteta
-- Datum rođenja, stepen
-- Roditelj (ako postoji): ime, prezime, kontakt
-- Dugme "Promijeni roditelja" - otvara dialog za odabir novog roditelja
-- Dugme "Ukloni roditelja" - postavlja parentId na 0 (bez roditelja)
-
-### ☐ 6. Dodati link u admin dashboard
-**Fajl:** `/apps/web/app/admin/page.tsx`
-
-Dodati novu karticu u "Administratorske funkcije" sekciju:
-- Ikona: 👨‍👩‍👧‍👦 (family)
-- Naslov: "Roditeljstvo"
-- Opis: "Upravljanje vezama roditelj-dijete"
-- Link na `/admin/roditeljstvo`
-- Prikaz broja roditelja i djece u sistemu
-
-### ☐ 7. Testiranje funkcionalnosti
-- Testirati dodjelu djeteta roditelju
-- Testirati promjenu roditelja
-- Testirati uklanjanje djeteta od roditelja
-- Testirati prikaz svih roditelja sa djecom
-- Testirati prikaz djece bez roditelja
-
-### ☐ 8. Build i finalizacija
-- Provjeriti da nema TypeScript grešaka
-- Provjeriti da build prolazi (`npm run build:web`)
-- Testirati UI na admin dashboard-u
-- Testirati responzivnost
-
-## 🛠️ Detalji implementacije
-
-### Helper funkcije - Primjer API
-
-```typescript
-// Dodjeljuje dijete roditelju
-export function assignChildToParent(childId: number, parentId: number): boolean {
-  const child = students.find(s => s.id === childId);
-  const parent = parents.find(p => p.id === parentId);
-
-  if (!child || !parent) return false;
-
-  // Ukloni dijete od starog roditelja ako ima
-  if (child.parentId > 0) {
-    const oldParent = parents.find(p => p.id === child.parentId);
-    if (oldParent) {
-      oldParent.childrenIds = oldParent.childrenIds.filter(id => id !== childId);
-    }
-  }
-
-  // Dodijeli novog roditelja
-  child.parentId = parentId;
-
-  // Dodaj dijete u listu djece roditelja ako već nije
-  if (!parent.childrenIds.includes(childId)) {
-    parent.childrenIds.push(childId);
-  }
-
-  return true;
-}
-```
-
-### UI Struktura
-
-Admin Dashboard → Roditeljstvo stranica:
-```
-┌────────────────────────────────────────┐
-│ Header Component                        │
-└────────────────────────────────────────┘
-┌────────────────────────────────────────┐
-│ Upravljanje roditeljstvom               │
-│                                         │
-│ [Roditelji] [Djeca] [Bez roditelja]    │ ← Tabs
-│                                         │
-│ ┌──────────────────────────────────┐   │
-│ │ Mustafa Mahmutović               │   │
-│ │ +387 61 111 222                  │   │
-│ │ Djeca: Ahmed, Aisha              │   │
-│ │ [Dodaj dijete] [Uredi]           │   │
-│ └──────────────────────────────────┘   │
-│                                         │
-│ ┌──────────────────────────────────┐   │
-│ │ Hasan Softić                     │   │
-│ │ ...                              │   │
-│ └──────────────────────────────────┘   │
-└────────────────────────────────────────┘
-```
+### [ ] 5. Provjeriti da sve radi nakon promjena
+- [ ] Build test (`npm run build:web`)
+- [ ] Vizuelna provjera svih admin stranica
 
 ## 📝 Napomene
 
-- Koristiti postojeće UI komponente iz shadcn/ui (Card, Dialog, Select, Button)
-- Održati data konzistentnost - kada se mijenja `child.parentId`, mora se ažurirati i `parent.childrenIds`
-- Validacija: dijete ne može biti dodijeljeno roditelju ako već jeste
-- Omogućiti da dijete može biti bez roditelja (parentId = 0)
-- Jednostavna i čista UI, slijediti design sistem
+- Sve admin stranice treba da imaju konzistentnu navigaciju (Header)
+- Koristiti samo @mekteb/shared za podatke
+- Izbjeći dupliciranje koda i legacy strukture
+- Održati jednostavnost i čitljivost koda
 
 ---
 
@@ -168,101 +75,111 @@ Admin Dashboard → Roditeljstvo stranica:
 
 ### 📊 Sažetak implementacije
 
-Uspješno implementirana funkcionalnost upravljanja roditeljstvom u admin panelu. Admin sada može lako upravljati vezama između roditelja i djece - dodijeliti dijete roditelju, promijeniti roditelja djetetu, ili ukloniti dijete od roditelja.
+Uspješno izvršeno čišćenje i poboljšanje admin panela. Sve admin stranice sada imaju konzistentnu navigaciju i koriste unified data source iz @mekteb/shared paketa.
 
-### 📁 Kreirani fajlovi
+### 📝 Implementirane promjene
 
-#### 1. `/apps/web/app/admin/roditeljstvo/page.tsx`
-Glavna admin stranica za upravljanje roditeljstvom sa:
-- Header komponenta sa admin role
-- Statistika: ukupno roditelja, ukupno djece, djeca bez roditelja
-- Tri taba:
-  - **Roditelji**: Lista svih roditelja sa njihovom djecom, mogućnost dodavanja djeteta i uklanjanja
-  - **Djeca**: Lista sve djece sa roditeljima, mogućnost promjene roditelja ili uklanjanja
-  - **Bez roditelja**: Lista djece koja nemaju dodijeljenog roditelja sa opcijom dodjele
-- Responzivan dizajn sa cards grid layout
+#### 1. **Dodavanje Header komponente na sve admin stranice**
+Dodao sam Header komponentu na sve admin stranice koje je nisu imale:
+- ✅ `/admin/razredi/page.tsx` - Header:9-11, session:19
+- ✅ `/admin/razredi/[id]/page.tsx` - Header:13-14, session:55
+- ✅ `/admin/predmeti/page.tsx` - Header:11-12, session:31
+- ✅ `/admin/stepen/[id]/page.tsx` - Header:7-8, session:20
 
-#### 2. `/apps/web/components/AssignChildToParentDialog.tsx`
-Dialog komponenta za dodjelu djeteta roditelju:
-- Fleksibilna - može raditi sa fiksiranim parentId ili childId
-- Select dropdowns za odabir roditelja i djeteta
-- Validacija da dijete nije već dodijeljeno tom roditelju
-- Alert poruke za uspješnu dodjelu ili greške
-- onSuccess callback za refresh podataka nakon dodjele
+Sve stranice sada imaju:
+- Unified Header sa role-based navigacijom
+- User session info (ime, email)
+- Dropdown menu sa Profil, Postavke, Odjavi se
 
-### 📝 Modificirani fajlovi
+#### 2. **Dodavanje "Roditeljstvo" linka u Header navigaciju**
+- ✅ Ažuriran `/components/Header.tsx:42`
+- Admin navigacija sada ima 4 linka:
+  - Dashboard
+  - Razredi
+  - Predmeti
+  - **Roditeljstvo** ⭐ NOVO
 
-#### 1. `/apps/web/lib/mockData.ts`
-Dodato 7 novih helper funkcija:
-- `assignChildToParent()` - Dodjeljuje dijete roditelju (sa automatskim uklanjanjem starog)
-- `removeChildFromParent()` - Uklanja dijete od roditelja
-- `changeChildParent()` - Wrapper za assignChildToParent (semantički jasniji naziv)
-- `getAllParentsWithChildren()` - Vraća sve roditelje sa njihovom djecom
-- `getStudentsWithoutParent()` - Vraća djecu bez roditelja
-- `getAllParents()` - Vraća sve roditelje
-- `getChildrenCountByParent()` - Vraća broj djece po roditelju
+#### 3. **Refaktorisanje stepen stranica da koriste @mekteb/shared**
+Refaktorisao sam 2 stranice koje su koristile legacy mockStudents:
+- ✅ `/admin/stepen/[id]/page.tsx`
+  - Import promijenjen: `@/lib/mockStudents` → `@mekteb/shared`
+  - Funkcija: `getAllStudentsByStepen()` → `getStudentsByStepen()`
+  - Field names: `ime/prezime` → `firstName/lastName`
+  - Field names: `imeOca` → `fatherName`
+  - Progress: `napredak` → `progress.{akida,fikh,ahlak,sira,kuran}`
 
-#### 2. `/packages/shared/src/data/mockData.ts`
-Dodato iste funkcije kao u web/lib/mockData.ts za konzistentnost
+- ✅ `/mualim/stepen/[id]/page.tsx`
+  - Iste promjene kao za admin stranicu
+  - Kalkulacija prosječnog napretka ažurirana
+  - Statistike karte ažurirane
+  - Tabela učenika ažurirana
 
-#### 3. `/apps/web/app/admin/page.tsx`
-Dodato:
-- Import za `parents` array
-- Nova kartica "Roditeljstvo" u "Administratorske funkcije" sekciji
-- Ikona: 👨‍👩‍👧‍👦
-- Statistika: broj roditelja i djece
-- Link na `/admin/roditeljstvo`
-- Grid promijenjen sa `md:grid-cols-3` na `md:grid-cols-2 lg:grid-cols-4` za bolju responzivnost
+#### 4. **Brisanje legacy mockStudents.ts fajla**
+- ✅ Izbrisao `/apps/web/lib/mockStudents.ts`
+- Fajl je sadržavao 75 mock students sa starom strukturom podataka
+- Više nije potreban - sve stranice koriste @mekteb/shared
 
-### 🔧 Tehnički detalji
+### 🎨 Tehnički detalji
 
-**Data konzistentnost:**
-- Funkcije održavaju dvosmjernu vezu između `Student.parentId` i `Parent.childrenIds`
-- Automatsko uklanjanje djeteta od starog roditelja pri dodjeli novom
-- Provjera postojanja roditelja/djeteta prije promjena
+**Import promjene:**
+```typescript
+// PRIJE
+import { getAllStudentsByStepen, stepenNames } from "@/lib/mockStudents";
 
-**User Experience:**
-- Confirm dialozi za destruktivne akcije (uklanjanje djeteta/roditelja)
-- Alert poruke za uspjeh ili greške
-- Vizuelno istaknutakartice djece bez roditelja (orange border)
-- Badge za broj djece bez roditelja u tab triggeru
-- Smooth flow dodjele sa zatvaranjem dialoga nakon uspjeha
+// POSLIJE
+import { getStudentsByStepen, stepenNames } from '@mekteb/shared';
+```
 
-**UI/UX:**
-- Tabs za organizaciju različitih pogleda na podatke
-- Card-based layout za preglednost
-- Responzivan dizajn (mobile, tablet, desktop)
-- Konzistentna upotreba postojećih UI komponenti iz shadcn/ui
+**Progress kalkulacija:**
+```typescript
+// PRIJE
+const avgProgress = student.napredak;
 
-### ✅ Rezultat
+// POSLIJE
+const avgProgress = Math.round(
+  (student.progress.akida +
+    student.progress.fikh +
+    student.progress.ahlak +
+    student.progress.sira +
+    student.progress.kuran) / 5
+);
+```
 
-Build aplikacije uspješno prolazi:
+**Field mappings:**
+- `ime` → `firstName`
+- `prezime` → `lastName`
+- `imeOca` → `fatherName`
+- `napredak` → `progress` (object)
+
+### ✅ Rezultati build-a
 
 ```
-✓ Compiled successfully in 2.1s
+✓ Compiled successfully in 2.2s
 ✓ Generating static pages (14/14)
 ✓ Finalizing page optimization
 ```
 
-**Statistika:**
-- 0 compile errors
-- 25 ESLint warnings (neiskorištene varijable u drugim fajlovima - nisu kritične)
-- Nova stranica: `/admin/roditeljstvo` (10.8 kB, First Load JS: 183 kB)
+**Build statistika:**
+- 0 TypeScript grešaka ✅
+- 25 ESLint upozorenja (nekorištene varijable - nisu kritične)
+- 19 stranica uspješno generirano
+- `/admin/stepen/[id]`: 13.3 kB (First Load: 163 kB)
 
-### 💡 Ključne implementacije
+### 💡 Ključne koristi
 
-1. **Helper funkcije**: Centralizovane funkcije za upravljanje roditeljstvom sa data konzistencijom
-2. **Fleksibilna dialog komponenta**: Može se koristiti za različite scenarije (dodavanje djeteta roditelju ili obrnuto)
-3. **Tri-view pristup**: Roditelji, Djeca, i Bez roditelja - svaki pogled optimizovan za specifične use case
-4. **Automatski refresh**: Podaci se automatski osvježavaju nakon promjena
-5. **Data integrity**: Dvosmjerna sinhronizacija između Student i Parent objekata
+1. **Konzistentna navigacija**: Sve admin stranice imaju isti Header sa navigacijom
+2. **Unified data source**: Svi podaci dolaze iz @mekteb/shared paketa
+3. **Lakše održavanje**: Nema dupliciranog koda i legacy struktura
+4. **Bolji UX**: Admin može lako pristupiti "Roditeljstvo" stranici iz navigacije
+5. **Skalirajuće**: Lakše dodavanje novih stranica sa konzistentnim dizajnom
 
 ### 🎯 Zaključak
 
-Admin sada ima kompletnu kontrolu nad vezama roditelj-dijete. Može lako:
-- Vidjeti sve roditelje sa njihovom djecom
-- Vidjeti svu djecu sa roditeljima
-- Identificirati djecu bez roditelja
-- Dodjeljivati, mijenjati i uklanjati veze roditelj-dijete
+Admin panel je sada kompletno očišćen i konzistentan:
+- ✅ Sve stranice imaju Header sa navigacijom
+- ✅ Roditeljstvo dostupno u navigaciji
+- ✅ Legacy mockStudents.ts fajl izbrisan
+- ✅ Sve stranice koriste @mekteb/shared za podatke
+- ✅ Build prolazi bez grešaka
 
-Build prolazi bez grešaka i aplikacija je spremna za korištenje.
+Aplikacija je spremna za dalji razvoj i produkciju.

@@ -11,6 +11,7 @@ import { AssignChildToParentDialog } from "@/components/AssignChildToParentDialo
 import {
   getAllParentsWithChildren,
   getStudentsWithoutParent,
+  getParentsWithoutChildren,
   students,
   removeChildFromParent,
 } from "@mekteb/shared"
@@ -26,6 +27,7 @@ export default function RoditeljstvoPage() {
   // Podaci za prikaz
   const parentsWithChildren = getAllParentsWithChildren()
   const studentsWithoutParent = getStudentsWithoutParent()
+  const parentsWithoutChildren = getParentsWithoutChildren()
 
   // Funkcija za refresh podataka nakon promjena
   const refreshData = () => {
@@ -59,7 +61,7 @@ export default function RoditeljstvoPage() {
           </div>
 
           {/* Statistika */}
-          <div className="grid md:grid-cols-3 gap-6 mb-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <Card>
               <CardHeader>
                 <CardTitle>Ukupno roditelja</CardTitle>
@@ -91,11 +93,22 @@ export default function RoditeljstvoPage() {
                 </p>
               </CardContent>
             </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Roditelji bez djece</CardTitle>
+                <CardDescription>Čeka dodjelu</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-4xl font-bold text-orange-600">
+                  {parentsWithoutChildren.length}
+                </p>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Tabs sa podacima */}
           <Tabs defaultValue="parents" className="w-full">
-            <TabsList className="grid w-full md:w-auto grid-cols-3 mb-6">
+            <TabsList className="grid w-full md:w-auto grid-cols-2 md:grid-cols-4 mb-6">
               <TabsTrigger value="parents">Roditelji</TabsTrigger>
               <TabsTrigger value="students">Djeca</TabsTrigger>
               <TabsTrigger value="unassigned">
@@ -103,6 +116,14 @@ export default function RoditeljstvoPage() {
                 {studentsWithoutParent.length > 0 && (
                   <Badge variant="destructive" className="ml-2">
                     {studentsWithoutParent.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="parents-without-children">
+                Roditelji bez djece
+                {parentsWithoutChildren.length > 0 && (
+                  <Badge variant="destructive" className="ml-2">
+                    {parentsWithoutChildren.length}
                   </Badge>
                 )}
               </TabsTrigger>
@@ -281,6 +302,51 @@ export default function RoditeljstvoPage() {
                           onClick={() => openAssignDialog(undefined, student.id)}
                         >
                           Dodijeli roditelja
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            {/* Tab 4: Roditelji bez djece */}
+            <TabsContent value="parents-without-children">
+              {parentsWithoutChildren.length === 0 ? (
+                <Card>
+                  <CardContent className="py-12 text-center">
+                    <p className="text-slate-500">
+                      Svi roditelji imaju dodijeljenu djecu
+                    </p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {parentsWithoutChildren.map((parent) => (
+                    <Card key={parent.id} className="border-orange-200">
+                      <CardHeader>
+                        <CardTitle>
+                          {parent.firstName} {parent.lastName}
+                        </CardTitle>
+                        <CardDescription>
+                          {parent.email} • {parent.phone}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="p-3 bg-orange-50 rounded-md border border-orange-200">
+                          <p className="text-sm text-orange-800 font-medium">
+                            Nema dodijeljene djece
+                          </p>
+                          <p className="text-xs text-orange-600 mt-1">
+                            Potrebno je dodijeliti dijete ovom roditelju
+                          </p>
+                        </div>
+                        <Button
+                          variant="default"
+                          className="w-full"
+                          onClick={() => openAssignDialog(parent.id)}
+                        >
+                          Dodijeli dijete
                         </Button>
                       </CardContent>
                     </Card>

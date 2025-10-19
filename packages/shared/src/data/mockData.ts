@@ -2180,6 +2180,14 @@ export function getAllParents(): Parent[] {
 }
 
 /**
+ * Vraća sve roditelje koji nemaju dodijeljenu djecu (childrenIds.length === 0)
+ * @returns Parent[] - Lista roditelja bez djece
+ */
+export function getParentsWithoutChildren(): Parent[] {
+  return parents.filter(p => p.childrenIds.length === 0);
+}
+
+/**
  * Vraća ukupan broj djece po roditelju
  * @param parentId - ID roditelja
  * @returns number - Broj djece

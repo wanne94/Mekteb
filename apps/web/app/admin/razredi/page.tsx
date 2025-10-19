@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Header } from "@/components/Header";
+import { getCurrentSession } from "@/lib/auth/mockAuth";
 import {
   getAllRazredi,
   getStudentById,
@@ -14,9 +16,16 @@ import {
 
 export default function AdminRazrediPage() {
   const razredi = getAllRazredi();
+  const session = getCurrentSession();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+    <>
+      <Header
+        role="admin"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
@@ -192,5 +201,6 @@ export default function AdminRazrediPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }
