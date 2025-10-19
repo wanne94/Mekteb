@@ -317,11 +317,10 @@ export default function RazredDetailsPage({ params }: PageProps) {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-              {razred.naziv}
+              {razred.naziv} (Stepen {razred.stepen})
             </h1>
             <p className="text-slate-600">
-              {stepenNames[razred.stepen as keyof typeof stepenNames]} • {students.length}{" "}
-              učenika • Mualim: {mualim ? `${mualim.firstName} ${mualim.lastName}` : "N/A"}
+              {students.length} učenika • Mualim: {mualim ? `${mualim.firstName} ${mualim.lastName}` : razred.mualimId === 0 ? "Bez mualima" : "N/A"}
             </p>
           </div>
           <div className="flex gap-3">
@@ -593,12 +592,13 @@ export default function RazredDetailsPage({ params }: PageProps) {
                 </Select>
               </div>
               <div>
-                <Label htmlFor="razred-mualim">Mualim</Label>
+                <Label htmlFor="razred-mualim">Mualim <span className="text-slate-500">(opcionalno)</span></Label>
                 <Select value={razredMualimId} onValueChange={setRazredMualimId}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="0">Bez mualima (dodijeliti kasnije)</SelectItem>
                     {mualims.map((m) => (
                       <SelectItem key={m.id} value={m.id.toString()}>
                         {m.firstName} {m.lastName}

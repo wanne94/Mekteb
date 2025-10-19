@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { getStudentsByStepen, stepenNames } from '@mekteb/shared';
 import { getPlansForStepen } from "@/lib/mockStepenPlans";
+import { formatDate } from "@/lib/dateUtils";
 
 interface PageProps {
   params: Promise<{
@@ -294,7 +295,7 @@ export default function StepenPage({ params }: PageProps) {
                           <div className="flex items-start justify-between">
                             <h3 className="font-semibold text-slate-900">{plan.title}</h3>
                             <Badge variant="outline" className="ml-2">
-                              {new Date(plan.createdAt).toLocaleDateString("bs-BA")}
+                              {formatDate(plan.createdAt)}
                             </Badge>
                           </div>
                           <p className="text-sm text-slate-600">{plan.description}</p>
@@ -306,7 +307,7 @@ export default function StepenPage({ params }: PageProps) {
                           )}
                           {plan.updatedAt && (
                             <p className="text-xs text-slate-400 mt-2">
-                              Ažurirano: {new Date(plan.updatedAt).toLocaleDateString("bs-BA")}
+                              Ažurirano: {formatDate(plan.updatedAt)}
                             </p>
                           )}
                         </div>

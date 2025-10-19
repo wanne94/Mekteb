@@ -10,7 +10,6 @@ import {
   getOblastDetails,
   subjects,
   getStudentsWhoCompletedInOblast,
-  stepenNames,
 } from '@mekteb/shared';
 
 interface PageProps {
@@ -94,7 +93,7 @@ export default function OblastDetailsPage({ params }: PageProps) {
               Oblast: {oblastNaziv}
             </h1>
             <p className="text-slate-600">
-              {razred.naziv} • {stepenNames[razred.stepen as keyof typeof stepenNames]}
+              {razred.naziv} (Stepen {razred.stepen})
             </p>
             {oblastiPredmeti[0]?.opis && (
               <p className="text-slate-500 mt-2 italic">{oblastiPredmeti[0].opis}</p>

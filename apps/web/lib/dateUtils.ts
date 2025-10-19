@@ -24,7 +24,7 @@ export function convertISOToDate(isoDateString: string): string {
  * Formatira datum iz ISO formata u čitljiv format
  * @param isoDateString - Datum u ISO formatu (npr. "2010-03-15")
  * @param locale - Locale za formatiranje (default: "bs-BA")
- * @returns Formatiran datum (npr. "15. ožujak 2010.")
+ * @returns Formatiran datum (npr. "15. mart 2024")
  */
 export function formatDate(isoDateString: string, locale: string = "bs-BA"): string {
   const date = new Date(isoDateString)
@@ -33,6 +33,48 @@ export function formatDate(isoDateString: string, locale: string = "bs-BA"): str
     month: "long",
     year: "numeric",
   })
+}
+
+/**
+ * Formatira datum i vrijeme iz ISO formata u čitljiv format
+ * @param isoDateString - Datum u ISO formatu (npr. "2024-03-15T14:30:00.000Z")
+ * @param locale - Locale za formatiranje (default: "bs-BA")
+ * @returns Formatiran datum i vrijeme (npr. "15. mart 2024, 14:30")
+ */
+export function formatDateTime(isoDateString: string, locale: string = "bs-BA"): string {
+  const date = new Date(isoDateString)
+  return date.toLocaleDateString(locale, {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
+/**
+ * Formatira datum u pun format sa danom u sedmici
+ * @param isoDateString - Datum u ISO formatu (npr. "2024-03-15")
+ * @param locale - Locale za formatiranje (default: "bs-BA")
+ * @returns Formatiran datum sa danom (npr. "ponedjeljak, 15. mart 2024")
+ */
+export function formatDateFull(isoDateString: string, locale: string = "bs-BA"): string {
+  const date = new Date(isoDateString)
+  return date.toLocaleDateString(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  })
+}
+
+/**
+ * Formatira datum u kratki format dd.mm.yyyy
+ * @param isoDateString - Datum u ISO formatu (npr. "2024-03-15")
+ * @returns Datum u formatu dd.mm.yyyy (npr. "15.03.2024")
+ */
+export function formatDateShort(isoDateString: string): string {
+  return convertISOToDate(isoDateString)
 }
 
 /**

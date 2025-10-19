@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
 import { Header } from "@/components/Header";
+import { formatDateTime } from "@/lib/dateUtils";
 import {
   getChildrenByParentId,
   getMualimById,
@@ -155,13 +156,7 @@ export default function RoditeljPage() {
                           {message.content}
                         </p>
                         <p className="text-xs text-slate-500 mt-2">
-                          {new Date(message.createdAt).toLocaleDateString("bs-BA", {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {formatDateTime(message.createdAt)}
                         </p>
                       </div>
                     </li>

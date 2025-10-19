@@ -21,6 +21,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { getStudentById, getParentById, subjects, stepenNames } from '@mekteb/shared';
+import { formatDateShort } from "@/lib/dateUtils";
 
 export default function MualimStudentDetailPage() {
   const params = useParams();
@@ -207,7 +208,7 @@ export default function MualimStudentDetailPage() {
               </div>
               <div>
                 <p className="text-sm text-slate-500">Datum rođenja</p>
-                <p className="font-medium text-lg">{student.dateOfBirth}</p>
+                <p className="font-medium text-lg">{formatDateShort(student.dateOfBirth)}</p>
               </div>
               <div>
                 <p className="text-sm text-slate-500">Stepen</p>

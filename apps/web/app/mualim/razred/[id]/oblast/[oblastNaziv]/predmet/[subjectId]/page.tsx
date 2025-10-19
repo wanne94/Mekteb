@@ -20,7 +20,6 @@ import {
   getClassById,
   getStudentById,
   subjects,
-  stepenNames,
   markStudentCompletedInOblast,
   getStudentsWhoCompletedInOblast,
 } from '@mekteb/shared';
@@ -194,7 +193,7 @@ export default function OznaciPolozeneUcenikePage({ params }: PageProps) {
               Označi učenike koji su položili u okviru oblasti &ldquo;{oblastNaziv}&rdquo;
             </p>
             <p className="text-slate-500 text-sm mt-1">
-              {razred.naziv} • {stepenNames[razred.stepen as keyof typeof stepenNames]}
+              {razred.naziv} (Stepen {razred.stepen})
             </p>
           </div>
           <Button asChild variant="outline">

@@ -174,6 +174,47 @@ export const parents: Parent[] = [
     phone: "+387 63 789 456",
     childrenIds: [28],
   },
+  // Roditelji bez djece
+  {
+    id: 22,
+    firstName: "Almir",
+    lastName: "Husić",
+    email: "almir.husic@email.ba",
+    phone: "+387 61 234 890",
+    childrenIds: [],
+  },
+  {
+    id: 23,
+    firstName: "Sejad",
+    lastName: "Omerović",
+    email: "sejad.omerovic@email.ba",
+    phone: "+387 62 345 901",
+    childrenIds: [],
+  },
+  {
+    id: 24,
+    firstName: "Nedim",
+    lastName: "Sinanović",
+    email: "nedim.sinanovic@email.ba",
+    phone: "+387 63 456 012",
+    childrenIds: [],
+  },
+  {
+    id: 25,
+    firstName: "Sanela",
+    lastName: "Halilović",
+    email: "sanela.halilovic@email.ba",
+    phone: "+387 61 567 123",
+    childrenIds: [],
+  },
+  {
+    id: 26,
+    firstName: "Zehra",
+    lastName: "Ahmetović",
+    email: "zehra.ahmetovic@email.ba",
+    phone: "+387 62 678 234",
+    childrenIds: [],
+  },
 ];
 
 // ==================== UČENICI ====================
@@ -1087,48 +1128,6 @@ export const stepenNames = {
   4: "IV stepen - Ilmihal",
   5: "V stepen - Hifz",
 };
-
-// Statistika za admin dashboard
-export function getTotalStats() {
-  const totalStudents = students.length;
-  const totalMualims = mualims.length;
-
-  // Prosječan napredak
-  const avgProgress = Math.round(
-    students.reduce((sum, s) => {
-      const studentAvg = (s.progress.akida + s.progress.fikh + s.progress.ahlak + s.progress.sira + s.progress.kuran) / 5;
-      return sum + studentAvg;
-    }, 0) / students.length
-  );
-
-  return {
-    totalStudents,
-    totalMualims,
-    presentToday: 0,
-    totalToday: totalStudents,
-    avgProgress,
-  };
-}
-
-// Statistika za mualima dashboard
-export function getMualimStats(mualimId: number) {
-  const myStudents = getStudentsByMualimId(mualimId);
-  const totalStudents = myStudents.length;
-
-  const avgProgress = Math.round(
-    myStudents.reduce((sum, s) => {
-      const studentAvg = (s.progress.akida + s.progress.fikh + s.progress.ahlak + s.progress.sira + s.progress.kuran) / 5;
-      return sum + studentAvg;
-    }, 0) / myStudents.length
-  );
-
-  return {
-    totalStudents,
-    presentToday: 0,
-    avgProgress,
-    classesToday: 3, // Mock data
-  };
-}
 
 // ==================== FUNKCIJE ZA DODAVANJE NOVIH PODATAKA ====================
 

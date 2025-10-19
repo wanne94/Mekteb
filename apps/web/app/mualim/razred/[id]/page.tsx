@@ -23,6 +23,7 @@ import {
   subjects,
   getStudentsWhoCompletedInOblast,
 } from '@mekteb/shared';
+import { formatDate } from "@/lib/dateUtils";
 
 interface PageProps {
   params: Promise<{
@@ -132,10 +133,10 @@ export default function RazredDetailsPage({ params }: PageProps) {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-              {razred.naziv}
+              {razred.naziv} (Stepen {razred.stepen})
             </h1>
             <p className="text-slate-600">
-              {stepenNames[razred.stepen as keyof typeof stepenNames]} • {students.length} učenika
+              {students.length} učenika
             </p>
           </div>
           <Button asChild variant="outline">
@@ -412,11 +413,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
             <div className="flex justify-between items-center py-2 border-b">
               <span className="text-sm font-medium text-slate-600">Datum kreiranja:</span>
               <span className="text-sm font-semibold">
-                {new Date(razred.createdAt).toLocaleDateString("bs-BA", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
+                {formatDate(razred.createdAt)}
               </span>
             </div>
             <div className="flex justify-between items-center py-2">

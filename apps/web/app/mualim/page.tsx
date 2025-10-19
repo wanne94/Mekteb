@@ -28,8 +28,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
 import { Header } from "@/components/Header";
+import { formatDateTime } from "@/lib/dateUtils";
 import {
-  getMualimStats,
   getStudentsByMualimId,
   getMessagesForMualim,
   getUnreadMessagesCount,
@@ -50,7 +50,6 @@ export default function MualimPage() {
   const session = getCurrentSession()
   // Mock: pretpostavljamo da je mualim ID = 1
   const mualimId = session?.userId || 1;
-  const stats = getMualimStats(mualimId);
   const myStudents = getStudentsByMualimId(mualimId);
   const myClasses = getClassesByMualimId(mualimId);
   const unassignedStudents = getUnassignedStudents();
@@ -189,40 +188,6 @@ export default function MualimPage() {
 
           {/* TAB 1: DASHBOARD */}
           <TabsContent value="dashboard" className="space-y-8">
-            {/* MOJA STATISTIKA */}
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-6">Moja statistika</h2>
-              <div className="grid md:grid-cols-3 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Moji učenici</CardTitle>
-                    <CardDescription>Ukupno dodijeljenih</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-4xl font-bold text-slate-900">{stats.totalStudents}</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Prosječan napredak</CardTitle>
-                    <CardDescription>Mojih učenika</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-4xl font-bold text-blue-600">{stats.avgProgress}%</p>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Moji razredi</CardTitle>
-                    <CardDescription>Ukupno</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-4xl font-bold text-slate-900">{myClasses.length}</p>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-
             {/* PORUKE OD RODITELJA */}
             <div>
               <div className="flex items-center justify-between mb-6">
@@ -271,13 +236,7 @@ export default function MualimPage() {
                               {message.content}
                             </p>
                             <p className="text-xs text-slate-500 mt-2">
-                              {new Date(message.createdAt).toLocaleDateString("bs-BA", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
+                              {formatDateTime(message.createdAt)}
                             </p>
                           </div>
                         </li>
@@ -384,10 +343,9 @@ export default function MualimPage() {
                       <CardHeader>
                         <div className="flex items-start justify-between">
                           <div>
-                            <CardTitle className="text-lg">{razred.naziv}</CardTitle>
-                            <CardDescription>
-                              {stepenNames[razred.stepen as keyof typeof stepenNames]}
-                            </CardDescription>
+                            <CardTitle className="text-lg">
+                              {razred.naziv} (Stepen {razred.stepen})
+                            </CardTitle>
                           </div>
                           <Badge variant="outline">{razred.studentIds.length} učenika</Badge>
                         </div>
@@ -576,8 +534,7 @@ export default function MualimPage() {
                           <SelectContent>
                             {myClasses.map((razred) => (
                               <SelectItem key={razred.id} value={razred.id.toString()}>
-                                {razred.naziv} -{" "}
-                                {stepenNames[razred.stepen as keyof typeof stepenNames]}
+                                {razred.naziv} (Stepen {razred.stepen})
                               </SelectItem>
                             ))}
                           </SelectContent>

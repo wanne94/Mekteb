@@ -6,14 +6,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
 import { Header } from "@/components/Header";
+import { formatDateFull } from "@/lib/dateUtils";
 import {
   getStudentById,
-  stepenNames,
-  getMualimById,
-  getClassById,
   subjects,
 } from '@mekteb/shared';
 
@@ -26,17 +23,6 @@ export default function DijetePage() {
   if (!student) {
     return <div className="p-8 text-center">Učenik nije pronađen</div>;
   }
-
-  // Prosječan napredak
-  const avgProgress = Math.round(
-    (student.progress.akida +
-      student.progress.fikh +
-      student.progress.ahlak +
-      student.progress.sira +
-      student.progress.kuran) /
-      5
-  );
-
 
   return (
     <>
@@ -54,12 +40,7 @@ export default function DijetePage() {
                 Selam alejkum, {student.firstName}!
               </h1>
               <p className="text-slate-600">
-                {new Date().toLocaleDateString("bs-BA", {
-                  weekday: "long",
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
+                {formatDateFull(new Date().toISOString())}
               </p>
             </div>
             <Button asChild variant="outline">
@@ -68,34 +49,7 @@ export default function DijetePage() {
           </div>
         </div>
 
-        {/* SEKCIJA 2: MOJA STATISTIKA */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Moja statistika</h2>
-          <div className="grid md:grid-cols-3 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Moj nivo</CardTitle>
-                <CardDescription>Trenutno učim</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold text-slate-900">
-                  {stepenNames[student.stepen as keyof typeof stepenNames]}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Moj ukupan napredak</CardTitle>
-                <CardDescription>Svi predmeti</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-4xl font-bold text-blue-600">{avgProgress}%</p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* SEKCIJA 3: MOJI PREDMETI */}
+        {/* SEKCIJA: MOJI PREDMETI */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Moji predmeti</h2>
           <div className="space-y-6">

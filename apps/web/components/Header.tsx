@@ -105,7 +105,11 @@ export function Header({ role, userName, userEmail }: HeaderProps) {
         {/* Logo */}
         <div className="flex items-center gap-2">
           <Link href={getRoleBasePath()} className="flex items-center gap-2">
-            <div className="text-2xl font-bold text-primary">Mekteb</div>
+            <img
+              src="/mekteb-logo.jpg"
+              alt="Mekteb Logo"
+              className="h-12 w-12 object-contain"
+            />
           </Link>
         </div>
 

@@ -20,7 +20,6 @@ import {
   students,
   mualims,
   parents,
-  getTotalStats,
   getStudentsByStepen,
   stepenNames,
   addNewStudent,
@@ -33,7 +32,6 @@ import {
 export default function AdminPage() {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
   const session = getCurrentSession()
-  const stats = getTotalStats();
   const razredi = getAllRazredi();
 
   const handleEnrollStudent = (data: StudentFormData) => {
@@ -100,40 +98,6 @@ export default function AdminPage() {
               Upiši novo dijete
             </Button>
           </div>
-
-        {/* SEKCIJA 1: STATISTIKA */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Statistika</h2>
-          <div className="grid md:grid-cols-4 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Ukupno učenika</CardTitle>
-                <CardDescription>Trenutno aktivnih</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-4xl font-bold text-slate-900">{stats.totalStudents}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Ukupno mualima</CardTitle>
-                <CardDescription>Aktivnih predavača</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-4xl font-bold text-slate-900">{stats.totalMualims}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Prosječan napredak</CardTitle>
-                <CardDescription>Svi nivoi</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-4xl font-bold text-blue-600">{stats.avgProgress}%</p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
 
         {/* SEKCIJA: BRZI LINKOVI - ADMIN FUNKCIONALNOSTI */}
         <div className="mb-12">

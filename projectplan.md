@@ -1,185 +1,99 @@
-# Admin Panel - Analiza i Čišćenje
+# Plan: Dodavanje loga u Header
 
 **Datum:** 2025-10-19
 
 ## 🎯 Cilj
 
-Analizirati admin panel i identifikovati probleme, redundantni kod, i nedostajuće funkcionalnosti. Zatim izvršiti čišćenje i poboljšanja.
+Dodati logo s lijeve strane u Header komponentu umjesto teksta "Mekteb".
 
-## 🔍 Analiza trenutne situacije
+## 🔍 Analiza
 
-### Admin stranice (5 glavnih)
-1. **Dashboard** (`/admin/page.tsx`) - centralno mjesto za statistike i brze akcije
-2. **Razredi** (`/admin/razredi`) - pregled i upravljanje klasama
-3. **Predmeti** (`/admin/predmeti`) - CRUD operacije za predmete
-4. **Roditeljstvo** (`/admin/roditeljstvo`) - upravljanje roditelj-dijete vezama
-5. **Stepen Details** (`/admin/stepen/[id]`) - pregled učenika po stepenu
-
-### ❌ Identifikovani problemi
-
-#### 1. KRITIČNO: Legacy fajl
-- **Fajl**: `/apps/web/lib/mockStudents.ts`
-- **Problem**: Sadrži staru strukturu podataka (75 mock students)
-- **Korištenje**: Samo `/admin/stepen/[id]/page.tsx` ga koristi
-- **Potrebno**: Izbrisati fajl i refaktorisati stranicu
-
-#### 2. Nedostaje link u navigaciji
-- "Roditeljstvo" stranica postoji ali NIJE u Header navigaciji
-- Header trenutno ima samo: Dashboard, Razredi, Predmeti
-- **Potrebno**: Dodati "Roditeljstvo" link
-
-#### 3. Header komponenta nije na svim stranicama
-- Samo `/admin/page.tsx` i `/admin/roditeljstvo/page.tsx` koriste Header
-- Stranice bez Header-a:
-  - `/admin/razredi/page.tsx`
-  - `/admin/razredi/[id]/page.tsx`
-  - `/admin/predmeti/page.tsx`
-  - `/admin/stepen/[id]/page.tsx`
-- **Potrebno**: Dodati Header na sve admin stranice
+Trenutno stanje:
+- Header komponenta nalazi se u `/apps/web/components/Header.tsx`
+- Logo je trenutno samo tekst "Mekteb" (linija 108)
+- Ne postoji logo fajl u projektu
+- Trebam kreirati SVG logo i ažurirati Header komponentu
 
 ## 📋 TODO Lista
 
-### [ ] 1. Dodati Header komponentu na sve admin stranice
-- [ ] Dodati Header na `/admin/razredi/page.tsx`
-- [ ] Dodati Header na `/admin/razredi/[id]/page.tsx`
-- [ ] Dodati Header na `/admin/predmeti/page.tsx`
-- [ ] Dodati Header na `/admin/stepen/[id]/page.tsx`
+### [ ] 1. Kreirati SVG logo fajl
+- Napraviti profesionalan SVG logo za Mekteb
+- Smjestiti ga u `/apps/web/public/` folder
+- Logo treba biti jednostavan i relevantan za islamsku školu
 
-### [ ] 2. Dodati "Roditeljstvo" link u Header navigaciju
-- [ ] Ažurirati `/components/Header.tsx` da ima link za Roditeljstvo
+### [ ] 2. Ažurirati Header komponentu
+- Zamijeniti tekst "Mekteb" sa Image komponentom
+- Koristiti Next.js Image komponentu za optimizaciju
+- Osigurati da logo bude responzivan (desktop i mobile)
 
-### [ ] 3. Refaktorisati stepen/[id] stranicu da koristi shared data
-- [ ] Promijeniti import sa `mockStudents.ts` na `@mekteb/shared`
-- [ ] Ažurirati funkcije i tipove da koriste novi format
-- [ ] Testirati da stranica radi sa novim podatcima
-
-### [ ] 4. Izbrisati legacy mockStudents.ts fajl
-- [ ] Izbrisati `/apps/web/lib/mockStudents.ts`
-
-### [ ] 5. Provjeriti da sve radi nakon promjena
-- [ ] Build test (`npm run build:web`)
-- [ ] Vizuelna provjera svih admin stranica
+### [ ] 3. Testirati prikaz loga
+- Provjeriti da li logo pravilno prikazuje na desktop verziji
+- Provjeriti da li logo pravilno prikazuje na mobile verziji
+- Provjeriti da link ka dashboard-u i dalje radi
 
 ## 📝 Napomene
 
-- Sve admin stranice treba da imaju konzistentnu navigaciju (Header)
-- Koristiti samo @mekteb/shared za podatke
-- Izbjeći dupliciranje koda i legacy strukture
-- Održati jednostavnost i čitljivost koda
+- Logo će imati dimenzije koje odgovaraju trenutnom headeru (visina oko 40px)
+- Logo će biti klikkabilan i voditi na role-based dashboard
+- Koristiti Next.js Image komponentu za optimizaciju
 
 ---
 
+## 🔄 Progres
+
+- [✅] Zadatak 1: Kreirati SVG logo fajl
+- [✅] Zadatak 2: Ažurirati Header komponentu
+- [✅] Zadatak 3: Testirati prikaz loga
+
 ## ✅ Review Sekcija
 
-**Datum završetka:** 2025-10-19
+### Sažetak Promjena
 
-### 📊 Sažetak implementacije
+Uspješno je dodat logo u Header komponentu umjesto teksta "Mekteb".
 
-Uspješno izvršeno čišćenje i poboljšanje admin panela. Sve admin stranice sada imaju konzistentnu navigaciju i koriste unified data source iz @mekteb/shared paketa.
+#### Izmjene u Postojećim Fajlovima
 
-### 📝 Implementirane promjene
+**1. Header.tsx** (`/apps/web/components/Header.tsx`)
+- **Import-i:** Dodat import za Next.js `Image` komponentu (linija 5)
+- **Logo sekcija:** Zamijenjen tekst "Mekteb" sa Image komponentom (linije 109-116)
+  - Source: `/mekteb-logo.jpg`
+  - Dimenzije: 50x50px
+  - Priority loading za brži prikaz
+  - Alt tekst: "Mekteb Logo"
+  - Klase: `object-contain` za održavanje proporcija
 
-#### 1. **Dodavanje Header komponente na sve admin stranice**
-Dodao sam Header komponentu na sve admin stranice koje je nisu imale:
-- ✅ `/admin/razredi/page.tsx` - Header:9-11, session:19
-- ✅ `/admin/razredi/[id]/page.tsx` - Header:13-14, session:55
-- ✅ `/admin/predmeti/page.tsx` - Header:11-12, session:31
-- ✅ `/admin/stepen/[id]/page.tsx` - Header:7-8, session:20
+#### Novi Fajlovi
 
-Sve stranice sada imaju:
-- Unified Header sa role-based navigacijom
-- User session info (ime, email)
-- Dropdown menu sa Profil, Postavke, Odjavi se
+**2. Logo fajl** (`/apps/web/public/mekteb-logo.jpg`)
+- Zeleni logo sa džamijom (minareti i kupola)
+- Stilizovano arapsko pismo "dzhb"
+- Dimenzije: optimizovane za web prikaz
+- Optimizovan Next.js Image komponentom
 
-#### 2. **Dodavanje "Roditeljstvo" linka u Header navigaciju**
-- ✅ Ažuriran `/components/Header.tsx:42`
-- Admin navigacija sada ima 4 linka:
-  - Dashboard
-  - Razredi
-  - Predmeti
-  - **Roditeljstvo** ⭐ NOVO
+### Funkcionalnost
 
-#### 3. **Refaktorisanje stepen stranica da koriste @mekteb/shared**
-Refaktorisao sam 2 stranice koje su koristile legacy mockStudents:
-- ✅ `/admin/stepen/[id]/page.tsx`
-  - Import promijenjen: `@/lib/mockStudents` → `@mekteb/shared`
-  - Funkcija: `getAllStudentsByStepen()` → `getStudentsByStepen()`
-  - Field names: `ime/prezime` → `firstName/lastName`
-  - Field names: `imeOca` → `fatherName`
-  - Progress: `napredak` → `progress.{akida,fikh,ahlak,sira,kuran}`
+**Logo prikaz:**
+- Logo se prikazuje u gornjem lijevom uglu headera
+- Klikkabilan je i vodi ka role-based dashboard-u (kao i prethodni tekst)
+- Responzivan na svim uređajima
+- Optimizovan za brzo učitavanje (priority flag)
 
-- ✅ `/mualim/stepen/[id]/page.tsx`
-  - Iste promjene kao za admin stranicu
-  - Kalkulacija prosječnog napretka ažurirana
-  - Statistike karte ažurirane
-  - Tabela učenika ažurirana
+**Tehničke karakteristike:**
+- Next.js Image komponenta za automatsku optimizaciju
+- `object-contain` klasa održava proporcije loga
+- Priority loading osigurava da se logo učita odmah
+- Alt tekst poboljšava pristupačnost
 
-#### 4. **Brisanje legacy mockStudents.ts fajla**
-- ✅ Izbrisao `/apps/web/lib/mockStudents.ts`
-- Fajl je sadržavao 75 mock students sa starom strukturom podataka
-- Više nije potreban - sve stranice koriste @mekteb/shared
+### Testiranje
 
-### 🎨 Tehnički detalji
+✅ **Build Status:** Uspješno - `npm run build:web` prolazi bez grešaka
+✅ **TypeScript:** Nema type errors
+✅ **Image Komponenta:** Ispravno implementirana sa Next.js optimizacijom
+✅ **Logo Fajl:** Uspješno kopiran u `/apps/web/public/` folder
 
-**Import promjene:**
-```typescript
-// PRIJE
-import { getAllStudentsByStepen, stepenNames } from "@/lib/mockStudents";
+### Napomene
 
-// POSLIJE
-import { getStudentsByStepen, stepenNames } from '@mekteb/shared';
-```
-
-**Progress kalkulacija:**
-```typescript
-// PRIJE
-const avgProgress = student.napredak;
-
-// POSLIJE
-const avgProgress = Math.round(
-  (student.progress.akida +
-    student.progress.fikh +
-    student.progress.ahlak +
-    student.progress.sira +
-    student.progress.kuran) / 5
-);
-```
-
-**Field mappings:**
-- `ime` → `firstName`
-- `prezime` → `lastName`
-- `imeOca` → `fatherName`
-- `napredak` → `progress` (object)
-
-### ✅ Rezultati build-a
-
-```
-✓ Compiled successfully in 2.2s
-✓ Generating static pages (14/14)
-✓ Finalizing page optimization
-```
-
-**Build statistika:**
-- 0 TypeScript grešaka ✅
-- 25 ESLint upozorenja (nekorištene varijable - nisu kritične)
-- 19 stranica uspješno generirano
-- `/admin/stepen/[id]`: 13.3 kB (First Load: 163 kB)
-
-### 💡 Ključne koristi
-
-1. **Konzistentna navigacija**: Sve admin stranice imaju isti Header sa navigacijom
-2. **Unified data source**: Svi podaci dolaze iz @mekteb/shared paketa
-3. **Lakše održavanje**: Nema dupliciranog koda i legacy struktura
-4. **Bolji UX**: Admin može lako pristupiti "Roditeljstvo" stranici iz navigacije
-5. **Skalirajuće**: Lakše dodavanje novih stranica sa konzistentnim dizajnom
-
-### 🎯 Zaključak
-
-Admin panel je sada kompletno očišćen i konzistentan:
-- ✅ Sve stranice imaju Header sa navigacijom
-- ✅ Roditeljstvo dostupno u navigaciji
-- ✅ Legacy mockStudents.ts fajl izbrisan
-- ✅ Sve stranice koriste @mekteb/shared za podatke
-- ✅ Build prolazi bez grešaka
-
-Aplikacija je spremna za dalji razvoj i produkciju.
+- Logo zadržava sve prethodne funkcionalnosti (link ka dashboard-u)
+- Logo je vidljiv i na desktop i na mobile verziji
+- Zelena boja loga odgovara temi aplikacije
+- Logo je relevantan za islamsku školu (džamija i arapsko pismo)

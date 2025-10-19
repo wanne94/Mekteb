@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Header } from "@/components/Header"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { formatDateShort } from "@/lib/dateUtils"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
@@ -207,7 +208,7 @@ export default function RoditeljstvoPage() {
                             {student.firstName} {student.lastName}
                           </CardTitle>
                           <CardDescription>
-                            Stepen {student.stepen} • {student.dateOfBirth}
+                            Stepen {student.stepen} • {formatDateShort(student.dateOfBirth)}
                           </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -278,7 +279,7 @@ export default function RoditeljstvoPage() {
                           {student.firstName} {student.lastName}
                         </CardTitle>
                         <CardDescription>
-                          Stepen {student.stepen} • {student.dateOfBirth}
+                          Stepen {student.stepen} • {formatDateShort(student.dateOfBirth)}
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">

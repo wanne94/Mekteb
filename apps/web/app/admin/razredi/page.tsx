@@ -1,22 +1,55 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Header } from "@/components/Header";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { CreateClassForm, ClassFormData } from "@/components/CreateClassForm";
 import {
   getAllRazredi,
   getStudentById,
   getMualimById,
-  stepenNames,
+  createClass,
 } from '@mekteb/shared';
 
 export default function AdminRazrediPage() {
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
   const razredi = getAllRazredi();
   const session = getCurrentSession();
+
+  const handleCreateClass = (data: ClassFormData) => {
+    try {
+      // Kreiraj novi razred
+      const newClass = createClass(data.mualimId, data.naziv, data.stepen);
+
+      console.log("Novi razred uspješno kreiran:", newClass);
+
+      // Zatvori dialog
+      setIsDialogOpen(false);
+
+      // Pripremi mualim info
+      const mualimInfo = data.mualimId === 0
+        ? "Bez mualima (dodijeliti kasnije)"
+        : `Mualim ID: ${data.mualimId}`;
+
+      // Obavijesti korisnika
+      alert(`Razred "${data.naziv}" je uspješno kreiran!\n\nID: ${newClass.id}\nStepen: ${data.stepen}\n${mualimInfo}`);
+    } catch (error) {
+      console.error("Greška prilikom kreiranja razreda:", error);
+      alert("Došlo je do greške prilikom kreiranja razreda. Molimo pokušajte ponovo.");
+    }
+  };
 
   return (
     <>
@@ -35,9 +68,14 @@ export default function AdminRazrediPage() {
             </h1>
             <p className="text-slate-600">Pregled i upravljanje svim razredima u mektebu</p>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/admin">← Nazad</Link>
-          </Button>
+          <div className="flex gap-3">
+            <Button onClick={() => setIsDialogOpen(true)} variant="default">
+              Dodaj novi razred
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/admin">← Nazad</Link>
+            </Button>
+          </div>
         </div>
 
         {/* Statistika */}
@@ -146,10 +184,9 @@ export default function AdminRazrediPage() {
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div>
-                          <CardTitle className="text-lg mb-1">{razred.naziv}</CardTitle>
-                          <CardDescription className="text-xs">
-                            {stepenNames[razred.stepen as keyof typeof stepenNames]}
-                          </CardDescription>
+                          <CardTitle className="text-lg mb-1">
+                            {razred.naziv} (Stepen {razred.stepen})
+                          </CardTitle>
                         </div>
                         <Badge variant="outline">ID: {razred.id}</Badge>
                       </div>
@@ -200,6 +237,22 @@ export default function AdminRazrediPage() {
           )}
         </div>
       </div>
+
+      {/* Dialog za kreiranje novog razreda */}
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Kreiraj novi razred</DialogTitle>
+            <DialogDescription>
+              Popunite formu sa podacima o novom razredu koji želite kreirati.
+            </DialogDescription>
+          </DialogHeader>
+          <CreateClassForm
+            onSubmit={handleCreateClass}
+            onCancel={() => setIsDialogOpen(false)}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
     </>
   );
