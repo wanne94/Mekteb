@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,18 +7,20 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { Header } from "@/components/Header";
 import {
   getStudentById,
-  subjects,
   stepenNames,
-  getCompletedSubjectsByStudent,
   getMualimById,
   getClassById,
+  subjects,
 } from '@mekteb/shared';
 
 export default function DijetePage() {
+  const session = getCurrentSession()
   // Mock: pretpostavljamo da je učenik ID = 1 (Ahmed Mahmutović)
-  const studentId = 1;
+  const studentId = session?.userId || 1;
   const student = getStudentById(studentId);
 
   if (!student) {
@@ -35,14 +39,19 @@ export default function DijetePage() {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* SEKCIJA 1: DOBRODOŠLICA */}
-        <div className="mb-8">
-          <div className="flex justify-between items-center">
+    <>
+      <Header
+        role="student"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          {/* SEKCIJA 1: DOBRODOŠLICA */}
+          <div className="mb-8">
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                Selam alejkum, {student.firstName}! 👋
+                Selam alejkum, {student.firstName}!
               </h1>
               <p className="text-slate-600">
                 {new Date().toLocaleDateString("bs-BA", {
@@ -154,169 +163,7 @@ export default function DijetePage() {
             })}
           </div>
         </div>
-
-        {/* SEKCIJA 4: POLOŽENI PREDMETI */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">🎓 Moji položeni predmeti</h2>
-          {(() => {
-            const completedSubjects = getCompletedSubjectsByStudent(studentId);
-
-            if (completedSubjects.length === 0) {
-              return (
-                <Card>
-                  <CardContent className="py-12 text-center">
-                    <p className="text-slate-500 text-lg mb-2">
-                      Još nemaš položenih predmeta
-                    </p>
-                    <p className="text-slate-400 text-sm">
-                      Nastavi sa učenjem i uskoro ćeš dobiti prvi sertifikat! 💪
-                    </p>
-                  </CardContent>
-                </Card>
-              );
-            }
-
-            return (
-              <div className="grid md:grid-cols-2 gap-6">
-                {completedSubjects
-                  .sort(
-                    (a, b) =>
-                      new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
-                  )
-                  .map((completion) => {
-                    const subject = subjects.find((s) => s.id === completion.subjectId);
-                    const mualim = getMualimById(completion.mualimId);
-
-                    if (!subject) return null;
-
-                    return (
-                      <Card
-                        key={completion.id}
-                        className="border-2 border-green-200 bg-gradient-to-br from-green-50 to-emerald-50"
-                      >
-                        <CardHeader>
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-center gap-3">
-                              <span className="text-4xl">{subject.icon}</span>
-                              <div>
-                                <CardTitle className="text-xl">{subject.name}</CardTitle>
-                                <CardDescription className="mt-1">
-                                  Položeno:{" "}
-                                  {new Date(completion.completedAt).toLocaleDateString("bs-BA")}
-                                </CardDescription>
-                              </div>
-                            </div>
-                            {completion.certificateIssued && (
-                              <Badge className="bg-green-600">
-                                ✓ Sertifikat
-                              </Badge>
-                            )}
-                          </div>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                          {/* Ocjena */}
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm text-slate-600">Ocjena:</span>
-                            <Badge
-                              className={
-                                completion.grade === "odlican"
-                                  ? "bg-green-600 text-lg px-4 py-1"
-                                  : completion.grade === "vrlo-dobar"
-                                  ? "bg-blue-600 text-lg px-4 py-1"
-                                  : completion.grade === "dobar"
-                                  ? "bg-yellow-600 text-lg px-4 py-1"
-                                  : "bg-orange-600 text-lg px-4 py-1"
-                              }
-                            >
-                              {completion.grade === "odlican"
-                                ? "🥇 Odličan"
-                                : completion.grade === "vrlo-dobar"
-                                ? "🥈 Vrlo dobar"
-                                : completion.grade === "dobar"
-                                ? "🥉 Dobar"
-                                : "Dovoljan"}
-                            </Badge>
-                          </div>
-
-                          {/* Rezultat */}
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm text-slate-600">Konačan rezultat:</span>
-                            <span className="text-2xl font-bold text-green-600">
-                              {completion.finalScore}%
-                            </span>
-                          </div>
-
-                          {/* Mualim */}
-                          {mualim && (
-                            <div className="flex items-center justify-between">
-                              <span className="text-sm text-slate-600">Odobrio:</span>
-                              <span className="text-sm font-medium">
-                                {mualim.firstName} {mualim.lastName}
-                              </span>
-                            </div>
-                          )}
-
-                          {/* Stepen */}
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm text-slate-600">Stepen:</span>
-                            <Badge variant="outline">
-                              {stepenNames[completion.stepen as keyof typeof stepenNames]}
-                            </Badge>
-                          </div>
-
-                          {/* Oblast i razred */}
-                          {(completion.oblastNaziv || completion.classId) && (
-                            <div className="pt-2 border-t space-y-2">
-                              {completion.oblastNaziv && (
-                                <div className="flex items-center justify-between">
-                                  <span className="text-sm text-slate-600">Oblast:</span>
-                                  <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200">
-                                    {completion.oblastNaziv}
-                                  </Badge>
-                                </div>
-                              )}
-                              {completion.classId && (() => {
-                                const razred = getClassById(completion.classId);
-                                return razred ? (
-                                  <div className="flex items-center justify-between">
-                                    <span className="text-sm text-slate-600">Razred:</span>
-                                    <span className="text-sm font-medium">
-                                      {razred.naziv}
-                                    </span>
-                                  </div>
-                                ) : null;
-                              })()}
-                            </div>
-                          )}
-
-                          {/* Napomene */}
-                          {completion.notes && (
-                            <div className="pt-2 border-t">
-                              <p className="text-xs text-slate-500 italic">
-                                &ldquo;{completion.notes}&rdquo;
-                              </p>
-                            </div>
-                          )}
-
-                          {/* Dugme za sertifikat */}
-                          {completion.certificateIssued && (
-                            <Button
-                              variant="outline"
-                              className="w-full border-green-600 text-green-700 hover:bg-green-50"
-                              disabled
-                            >
-                              📄 Preuzmi sertifikat (uskoro)
-                            </Button>
-                          )}
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-              </div>
-            );
-          })()}
-        </div>
       </div>
-    </div>
+    </>
   );
 }

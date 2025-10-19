@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { Header } from "@/components/Header";
 import {
   getMualimStats,
   getStudentsByMualimId,
@@ -41,15 +43,13 @@ import {
   updateClass,
   createClass,
   getClassById,
-  subjectCompletions,
-  subjects,
-  issueCertificate,
   type Razred,
 } from '@mekteb/shared';
 
 export default function MualimPage() {
+  const session = getCurrentSession()
   // Mock: pretpostavljamo da je mualim ID = 1
-  const mualimId = 1;
+  const mualimId = session?.userId || 1;
   const stats = getMualimStats(mualimId);
   const myStudents = getStudentsByMualimId(mualimId);
   const myClasses = getClassesByMualimId(mualimId);
@@ -163,28 +163,28 @@ export default function MualimPage() {
   const unreadCount = getUnreadMessagesCount(mualimId, "mualim");
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
+    <>
+      <Header
+        role="mualim"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          {/* Page Header */}
+          <div className="mb-8">
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               Mualim Panel
             </h1>
             <p className="text-slate-600">Praćenje učenika i napretka</p>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/">← Nazad</Link>
-          </Button>
-        </div>
 
         {/* Tabs navigacija */}
         <Tabs defaultValue="dashboard" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-8">
+          <TabsList className="grid w-full grid-cols-3 mb-8">
             <TabsTrigger value="dashboard">📊 Dashboard</TabsTrigger>
             <TabsTrigger value="razredi">🏫 Moji razredi</TabsTrigger>
             <TabsTrigger value="dodaj">➕ Dodaj učenike</TabsTrigger>
-            <TabsTrigger value="polozeni">🎓 Položeni predmeti</TabsTrigger>
           </TabsList>
 
           {/* TAB 1: DASHBOARD */}
@@ -222,57 +222,6 @@ export default function MualimPage() {
                 </Card>
               </div>
             </div>
-
-            {/* BRZI LINKOVI */}
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-6">Brzi linkovi</h2>
-              <div className="grid md:grid-cols-2 gap-6">
-                <Card className="border-2 border-purple-200 hover:border-purple-400 transition-colors cursor-pointer">
-                  <Link href="/mualim/planer">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <CardTitle className="flex items-center gap-2">
-                            📅 Planer Časova
-                          </CardTitle>
-                          <CardDescription className="mt-2">
-                            Zakazivanje i praćenje časova
-                          </CardDescription>
-                        </div>
-                        <Badge className="bg-purple-600">Novo</Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-slate-600">
-                        • Zakazivanje časova sa detaljima
-                        <br />
-                        • Pregled časova po datumu
-                        <br />
-                        • Označavanje održanih časova
-                      </p>
-                    </CardContent>
-                  </Link>
-                </Card>
-                <Card className="border-2 border-blue-200 hover:border-blue-400 transition-colors cursor-pointer">
-                  <Link href="/mualim/predmet/oznaci-polozen">
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        🎓 Označi Položene
-                      </CardTitle>
-                      <CardDescription className="mt-2">
-                        Evidentiraj položene predmete učenika
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-sm text-slate-600">
-                        Brz pristup za označavanje učenika koji su položili predmete
-                      </p>
-                    </CardContent>
-                  </Link>
-                </Card>
-              </div>
-            </div>
-
 
             {/* PORUKE OD RODITELJA */}
             <div>
@@ -652,257 +601,9 @@ export default function MualimPage() {
             )}
           </TabsContent>
 
-          {/* TAB 4: POLOŽENI PREDMETI */}
-          <TabsContent value="polozeni" className="space-y-8">
-            {/* Statistika */}
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium text-gray-600">
-                    Položeno ovaj mjesec
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-blue-600">
-                    {
-                      subjectCompletions.filter((sc) => {
-                        const student = myStudents.find((s) => s.id === sc.studentId);
-                        if (!student) return false;
-                        const completedDate = new Date(sc.completedAt);
-                        const now = new Date();
-                        return (
-                          completedDate.getMonth() === now.getMonth() &&
-                          completedDate.getFullYear() === now.getFullYear()
-                        );
-                      }).length
-                    }
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">položenih predmeta</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium text-gray-600">
-                    Ukupno položenih
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-green-600">
-                    {
-                      subjectCompletions.filter((sc) => {
-                        const student = myStudents.find((s) => s.id === sc.studentId);
-                        return !!student;
-                      }).length
-                    }
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">svi predmeti</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium text-gray-600">
-                    Prosječna ocjena
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-purple-600">
-                    {(() => {
-                      const myCompletions = subjectCompletions.filter((sc) => {
-                        const student = myStudents.find((s) => s.id === sc.studentId);
-                        return !!student;
-                      });
-                      if (myCompletions.length === 0) return "N/A";
-                      const avgScore =
-                        myCompletions.reduce((sum, sc) => sum + sc.finalScore, 0) /
-                        myCompletions.length;
-                      return `${Math.round(avgScore)}%`;
-                    })()}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">svih položenih</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-sm font-medium text-gray-600">
-                    Najčešći predmet
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-lg font-bold text-orange-600">
-                    {(() => {
-                      const myCompletions = subjectCompletions.filter((sc) => {
-                        const student = myStudents.find((s) => s.id === sc.studentId);
-                        return !!student;
-                      });
-                      if (myCompletions.length === 0) return "N/A";
-
-                      const subjectCounts: Record<number, number> = {};
-                      myCompletions.forEach((sc) => {
-                        subjectCounts[sc.subjectId] = (subjectCounts[sc.subjectId] || 0) + 1;
-                      });
-
-                      const mostCommon = Object.entries(subjectCounts).sort(
-                        ([, a], [, b]) => b - a
-                      )[0];
-
-                      if (!mostCommon) return "N/A";
-
-                      const subject = subjects.find((s) => s.id === parseInt(mostCommon[0]));
-                      return subject?.name || "N/A";
-                    })()}
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">najviše položenih</p>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Brzi linkovi */}
-            <div className="flex gap-4">
-              <Button asChild className="flex-1">
-                <Link href="/mualim/predmet/oznaci-polozen">
-                  ➕ Označi nove položene predmete
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className="flex-1">
-                <Link href="/mualim/predmet/polozili">
-                  📊 Pregled po lekcijama
-                </Link>
-              </Button>
-            </div>
-
-            {/* Tabela položenih predmeta */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Svi položeni predmeti mojih učenika</CardTitle>
-                <CardDescription>
-                  Lista svih uspješno položenih predmeta
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {(() => {
-                  const myCompletions = subjectCompletions
-                    .filter((sc) => {
-                      const student = myStudents.find((s) => s.id === sc.studentId);
-                      return !!student;
-                    })
-                    .sort(
-                      (a, b) =>
-                        new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime()
-                    );
-
-                  if (myCompletions.length === 0) {
-                    return (
-                      <div className="text-center py-12">
-                        <p className="text-slate-500 text-lg mb-4">
-                          Još nema položenih predmeta
-                        </p>
-                        <Button asChild>
-                          <Link href="/mualim/predmet/oznaci-polozen">
-                            Označi prvi položeni predmet
-                          </Link>
-                        </Button>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div className="overflow-x-auto">
-                      <table className="w-full">
-                        <thead>
-                          <tr className="border-b">
-                            <th className="text-left p-3 font-semibold">Učenik</th>
-                            <th className="text-left p-3 font-semibold">Predmet</th>
-                            <th className="text-left p-3 font-semibold">Stepen</th>
-                            <th className="text-left p-3 font-semibold">Datum</th>
-                            <th className="text-left p-3 font-semibold">Ocjena</th>
-                            <th className="text-left p-3 font-semibold">Rezultat</th>
-                            <th className="text-left p-3 font-semibold">Sertifikat</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {myCompletions.map((completion) => {
-                            const student = getStudentById(completion.studentId);
-                            const subject = subjects.find((s) => s.id === completion.subjectId);
-
-                            if (!student || !subject) return null;
-
-                            return (
-                              <tr key={completion.id} className="border-b hover:bg-slate-50">
-                                <td className="p-3">
-                                  {student.firstName} {student.lastName}
-                                </td>
-                                <td className="p-3">
-                                  <span className="flex items-center gap-2">
-                                    <span>{subject.icon}</span>
-                                    <span>{subject.name}</span>
-                                  </span>
-                                </td>
-                                <td className="p-3">
-                                  <Badge variant="outline">
-                                    {stepenNames[completion.stepen as keyof typeof stepenNames]}
-                                  </Badge>
-                                </td>
-                                <td className="p-3 text-sm text-gray-600">
-                                  {new Date(completion.completedAt).toLocaleDateString("bs-BA")}
-                                </td>
-                                <td className="p-3">
-                                  <Badge
-                                    className={
-                                      completion.grade === "odlican"
-                                        ? "bg-green-600"
-                                        : completion.grade === "vrlo-dobar"
-                                        ? "bg-blue-600"
-                                        : completion.grade === "dobar"
-                                        ? "bg-yellow-600"
-                                        : "bg-orange-600"
-                                    }
-                                  >
-                                    {completion.grade === "odlican"
-                                      ? "🥇 Odličan"
-                                      : completion.grade === "vrlo-dobar"
-                                      ? "🥈 Vrlo dobar"
-                                      : completion.grade === "dobar"
-                                      ? "🥉 Dobar"
-                                      : "Dovoljan"}
-                                  </Badge>
-                                </td>
-                                <td className="p-3 font-semibold text-blue-600">
-                                  {completion.finalScore}%
-                                </td>
-                                <td className="p-3">
-                                  {completion.certificateIssued ? (
-                                    <Badge className="bg-green-600">✓ Izdat</Badge>
-                                  ) : (
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => {
-                                        issueCertificate(student.id, subject.id);
-                                        alert(
-                                          `Sertifikat za ${student.firstName} ${student.lastName} - ${subject.name} je uspješno izdat!`
-                                        );
-                                      }}
-                                    >
-                                      Izdaj sertifikat
-                                    </Button>
-                                  )}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  );
-                })()}
-              </CardContent>
-            </Card>
-          </TabsContent>
         </Tabs>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

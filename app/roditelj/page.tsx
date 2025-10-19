@@ -10,9 +10,7 @@ import {
   getUnreadMessagesCount,
   getStudentById,
   stepenNames,
-  getCompletedSubjectsByStudent,
-  subjects,
-} from "@/lib/mockData";
+} from '@mekteb/shared';
 
 export default function RoditeljPage() {
   // Mock: pretpostavljamo da je roditelj ID = 1 (Mustafa Mahmutović)
@@ -32,7 +30,7 @@ export default function RoditeljPage() {
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               Roditelj Panel
             </h1>
-            <p className="text-slate-600">Uvid u napredak i prisustvo svoje djece</p>
+            <p className="text-slate-600">Uvid u napredak svoje djece</p>
           </div>
           <Button asChild variant="outline">
             <Link href="/">← Nazad</Link>
@@ -53,16 +51,6 @@ export default function RoditeljPage() {
                   child.progress.kuran) /
                   5
               );
-
-              // Prisustvo ovaj mjesec (zadnjih 20 dana)
-              const recentAttendance = child.attendance.slice(0, 20);
-              const presentCount = recentAttendance.filter((a) => a.present).length;
-              const attendancePercentage = Math.round(
-                (presentCount / recentAttendance.length) * 100
-              );
-
-              // Položeni predmeti
-              const completedSubjects = getCompletedSubjectsByStudent(child.id);
 
               return (
                 <Card key={child.id} className="relative overflow-hidden">
@@ -86,57 +74,13 @@ export default function RoditeljPage() {
                   <CardContent className="space-y-4">
                     <div>
                       <div className="flex justify-between text-sm text-slate-600 mb-1">
-                        <span>Prisustvo ovaj mjesec</span>
-                        <span className="font-semibold text-green-600">
-                          {attendancePercentage}%
-                        </span>
-                      </div>
-                      <Progress value={attendancePercentage} className="h-2" />
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-sm text-slate-600 mb-1">
                         <span>Ukupan napredak</span>
                         <span className="font-semibold text-blue-600">{avgProgress}%</span>
                       </div>
                       <Progress value={avgProgress} className="h-2" />
                     </div>
 
-                    {/* Položeni predmeti */}
-                    {completedSubjects.length > 0 && (
-                      <div className="pt-3 border-t">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium text-slate-700">
-                            🎓 Položeni predmeti
-                          </span>
-                          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                            {completedSubjects.length}
-                          </Badge>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {completedSubjects.slice(0, 3).map((completion) => {
-                            const subject = subjects.find((s) => s.id === completion.subjectId);
-                            if (!subject) return null;
-                            return (
-                              <Badge
-                                key={completion.id}
-                                variant="outline"
-                                className="text-xs bg-emerald-50 border-emerald-200"
-                              >
-                                {subject.icon} {subject.name}
-                              </Badge>
-                            );
-                          })}
-                          {completedSubjects.length > 3 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{completedSubjects.length - 3}
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="pt-2 space-y-2 text-sm">
+                    <div className="space-y-1 text-sm">
                       <div className="flex justify-between">
                         <span className="text-slate-500">Mualim:</span>
                         <span className="font-medium">

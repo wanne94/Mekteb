@@ -14,9 +14,12 @@ import {
 } from "@/components/ui/dialog";
 import { EnrollStudentForm, StudentFormData } from "@/components/EnrollStudentForm";
 import { convertDateToISO } from "@/lib/dateUtils";
+import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { Header } from "@/components/Header";
 import {
   students,
   mualims,
+  parents,
   getTotalStats,
   getStudentsByStepen,
   stepenNames,
@@ -29,6 +32,7 @@ import {
 
 export default function AdminPage() {
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
+  const session = getCurrentSession()
   const stats = getTotalStats();
   const razredi = getAllRazredi();
 
@@ -76,25 +80,26 @@ export default function AdminPage() {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-              Admin Panel
-            </h1>
-            <p className="text-slate-600">Pregled svih učenika i statističkih podataka</p>
-          </div>
-          <div className="flex gap-3">
+    <>
+      <Header
+        role="admin"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          {/* Page Header */}
+          <div className="flex justify-between items-center mb-8">
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+                Admin Panel
+              </h1>
+              <p className="text-slate-600">Pregled svih učenika i statističkih podataka</p>
+            </div>
             <Button onClick={() => setIsDialogOpen(true)} variant="default">
-              ➕ Upiši novo dijete
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/">← Nazad</Link>
+              Upiši novo dijete
             </Button>
           </div>
-        </div>
 
         {/* SEKCIJA 1: STATISTIKA */}
         <div className="mb-12">
@@ -133,7 +138,7 @@ export default function AdminPage() {
         {/* SEKCIJA: BRZI LINKOVI - ADMIN FUNKCIONALNOSTI */}
         <div className="mb-12">
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Administratorske funkcije</h2>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Upravljanje predmetima */}
             <Card className="hover:shadow-lg transition-shadow cursor-pointer border-2 border-blue-100">
               <Link href="/admin/predmeti">
@@ -213,6 +218,36 @@ export default function AdminPage() {
                   </Button>
                 </div>
               </CardContent>
+            </Card>
+
+            {/* Roditeljstvo */}
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer border-2 border-pink-100">
+              <Link href="/admin/roditeljstvo">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2">
+                      <span className="text-3xl">👨‍👩‍👧‍👦</span>
+                      Roditeljstvo
+                    </CardTitle>
+                  </div>
+                  <CardDescription>Upravljanje vezama roditelj-dijete</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-600">Ukupno roditelja:</span>
+                      <Badge variant="secondary">{parents.length}</Badge>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-600">Ukupno djece:</span>
+                      <Badge variant="secondary">{students.length}</Badge>
+                    </div>
+                    <Button variant="outline" className="w-full mt-4">
+                      Otvori →
+                    </Button>
+                  </div>
+                </CardContent>
+              </Link>
             </Card>
           </div>
         </div>
@@ -308,6 +343,7 @@ export default function AdminPage() {
           />
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </>
   );
 }

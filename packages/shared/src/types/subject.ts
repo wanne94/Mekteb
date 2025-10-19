@@ -14,27 +14,17 @@ export interface Lesson {
   completed: boolean;
 }
 
-export interface LessonProgress {
-  id: number;
-  studentId: number;
-  subjectId: number;
-  lessonId: number;
-  completed: boolean;
-  completedAt: string;
-  mualimId: number;
-}
-
 export interface SubjectCompletion {
   id: number;
   studentId: number;
   subjectId: number;
-  stepen: 1 | 2 | 3 | 4 | 5;
+  stepen: number;
   completedAt: string;
   mualimId: number;
   grade: "odlican" | "vrlo-dobar" | "dobar" | "dovoljan";
   finalScore: number;
   certificateIssued: boolean;
   notes?: string;
-  classId?: number;
-  oblastNaziv?: string;
+  classId: number;
+  oblastNaziv: string;
 }

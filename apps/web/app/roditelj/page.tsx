@@ -1,8 +1,12 @@
+"use client"
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { Header } from "@/components/Header";
 import {
   getChildrenByParentId,
   getMualimById,
@@ -10,13 +14,12 @@ import {
   getUnreadMessagesCount,
   getStudentById,
   stepenNames,
-  getCompletedSubjectsByStudent,
-  subjects,
 } from '@mekteb/shared';
 
 export default function RoditeljPage() {
+  const session = getCurrentSession()
   // Mock: pretpostavljamo da je roditelj ID = 1 (Mustafa Mahmutović)
-  const parentId = 1;
+  const parentId = session?.userId || 1;
   const myChildren = getChildrenByParentId(parentId);
 
   // Poruke od mualima (dobijamo poruke poslane roditelju)
@@ -24,20 +27,21 @@ export default function RoditeljPage() {
   const unreadCount = getUnreadMessagesCount(parentId, "parent");
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
-          <div>
+    <>
+      <Header
+        role="parent"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          {/* Page Header */}
+          <div className="mb-8">
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               Roditelj Panel
             </h1>
             <p className="text-slate-600">Uvid u napredak svoje djece</p>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/">← Nazad</Link>
-          </Button>
-        </div>
 
         {/* SEKCIJA 1: MOJA DJECA */}
         <div className="mb-12">
@@ -53,9 +57,6 @@ export default function RoditeljPage() {
                   child.progress.kuran) /
                   5
               );
-
-              // Položeni predmeti
-              const completedSubjects = getCompletedSubjectsByStudent(child.id);
 
               return (
                 <Card key={child.id} className="relative overflow-hidden">
@@ -85,41 +86,7 @@ export default function RoditeljPage() {
                       <Progress value={avgProgress} className="h-2" />
                     </div>
 
-                    {/* Položeni predmeti */}
-                    {completedSubjects.length > 0 && (
-                      <div className="pt-3 border-t">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm font-medium text-slate-700">
-                            🎓 Položeni predmeti
-                          </span>
-                          <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                            {completedSubjects.length}
-                          </Badge>
-                        </div>
-                        <div className="flex flex-wrap gap-2">
-                          {completedSubjects.slice(0, 3).map((completion) => {
-                            const subject = subjects.find((s) => s.id === completion.subjectId);
-                            if (!subject) return null;
-                            return (
-                              <Badge
-                                key={completion.id}
-                                variant="outline"
-                                className="text-xs bg-emerald-50 border-emerald-200"
-                              >
-                                {subject.icon} {subject.name}
-                              </Badge>
-                            );
-                          })}
-                          {completedSubjects.length > 3 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{completedSubjects.length - 3}
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="pt-2 space-y-2 text-sm">
+                    <div className="space-y-1 text-sm">
                       <div className="flex justify-between">
                         <span className="text-slate-500">Mualim:</span>
                         <span className="font-medium">
@@ -212,7 +179,8 @@ export default function RoditeljPage() {
             </CardContent>
           </Card>
         </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

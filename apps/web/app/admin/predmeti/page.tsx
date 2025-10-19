@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/dialog";
 import {
   subjects,
-  subjectCompletions,
   addSubject,
   updateSubject,
   deleteSubject,
@@ -175,10 +174,6 @@ export default function AdminPredmetiPage() {
     }
   };
 
-  // Izračunaj broj učenika koji su položili svaki predmet
-  const getCompletionsCount = (subjectId: number) => {
-    return subjectCompletions.filter((sc) => sc.subjectId === subjectId).length;
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -202,7 +197,7 @@ export default function AdminPredmetiPage() {
         </div>
 
         {/* Statistika */}
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <div className="grid md:grid-cols-2 gap-6 mb-8">
           <Card>
             <CardHeader>
               <CardTitle>Ukupno predmeta</CardTitle>
@@ -220,17 +215,6 @@ export default function AdminPredmetiPage() {
             <CardContent>
               <p className="text-4xl font-bold text-blue-600">
                 {subjects.reduce((sum, s) => sum + s.lessons.length, 0)}
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Ukupno položenih</CardTitle>
-              <CardDescription>Svi predmeti</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-4xl font-bold text-green-600">
-                {subjectCompletions.length}
               </p>
             </CardContent>
           </Card>
@@ -273,12 +257,6 @@ export default function AdminPredmetiPage() {
                       <div>
                         <p className="text-slate-500">Lekcija:</p>
                         <p className="font-semibold">{subject.lessons.length}</p>
-                      </div>
-                      <div>
-                        <p className="text-slate-500">Položilo:</p>
-                        <p className="font-semibold text-green-600">
-                          {getCompletionsCount(subject.id)}
-                        </p>
                       </div>
                       <div>
                         <Badge

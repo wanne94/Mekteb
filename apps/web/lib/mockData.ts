@@ -1,153 +1,20 @@
 // Mock Data za Mekteb Aplikaciju
 // Kompletan set realističnih podataka za sve dashboarde
 
-// ==================== TYPES ====================
+import type {
+  Student,
+  Mualim,
+  Parent,
+  StudentNote,
+  Subject,
+  Lesson,
+  Razred,
+  OblastPredmet,
+  Message,
+  SubjectCompletion,
+} from '@mekteb/shared';
 
-export interface Student {
-  id: number;
-  firstName: string;
-  lastName: string;
-  fatherName: string; // Ime roditelja (bio ime oca)
-  dateOfBirth: string;
-  city?: string; // Grad (opcionalno za stare podatke)
-  phone: string;
-  stepen: 1 | 2 | 3 | 4 | 5;
-  mualimId: number; // 0 = nesvrstani (nije dodijeljen nikom)
-  parentId: number;
-  progress: {
-    akida: number;
-    fikh: number;
-    ahlak: number;
-    sira: number;
-    kuran: number;
-  };
-  attendance: AttendanceRecord[];
-  badges: string[];
-  notes?: string;
-}
-
-export interface Mualim {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  stepenIds: number[];
-  studentIds: number[];
-}
-
-export interface Parent {
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  childrenIds: number[];
-}
-
-export interface Subject {
-  id: number;
-  name: string;
-  icon: string;
-  description: string;
-  lessons: Lesson[];
-}
-
-export interface Lesson {
-  id: number;
-  title: string;
-  completed: boolean;
-}
-
-export interface AttendanceRecord {
-  date: string;
-  present: boolean;
-}
-
-export interface Message {
-  id: number;
-  senderId: number;
-  senderType: "parent" | "mualim";
-  receiverId: number;
-  receiverType: "parent" | "mualim";
-  studentId: number; // O kom djetetu se radi poruka
-  subject: string; // Naslov poruke
-  content: string; // Sadržaj poruke
-  createdAt: string;
-  read: boolean;
-}
-
-export interface LessonProgress {
-  id: number;
-  studentId: number;
-  subjectId: number;
-  lessonId: number;
-  completed: boolean;
-  completedAt: string;
-  mualimId: number; // Ko je označio
-}
-
-export interface OblastPredmet {
-  oblastNaziv: string; // Naziv oblasti (npr. "Teuhid")
-  subjectId: number; // ID predmeta koji se predaje u toj oblasti
-  opis?: string; // Opis oblasti (opcionalno)
-}
-
-export interface Razred {
-  id: number;
-  naziv: string;
-  stepen: 1 | 2 | 3 | 4 | 5;
-  mualimId: number;
-  studentIds: number[];
-  subjectIds: number[]; // Predmeti koji se predaju u ovom razredu
-  oblastiPredmeti: OblastPredmet[]; // Oblasti sa predmetima
-  createdAt: string;
-}
-
-export interface SubjectCompletion {
-  id: number;
-  studentId: number;
-  subjectId: number; // 1=Akida, 2=Fikh, 3=Ahlak, 4=Sira, 5=Kur'an
-  stepen: 1 | 2 | 3 | 4 | 5; // Na kom stepenu je položen predmet
-  completedAt: string; // ISO format datum
-  mualimId: number; // Ko je označio/odobrio
-  grade: "odlican" | "vrlo-dobar" | "dobar" | "dovoljan";
-  finalScore: number; // Konačan rezultat u procentima (0-100)
-  certificateIssued: boolean; // Da li je izdat sertifikat
-  notes?: string; // Napomene mualima
-  classId?: number; // ID razreda u kom je položen predmet
-  oblastNaziv?: string; // Naziv oblasti u kojoj je položen predmet
-}
-
-// ==================== PLANER ČASOVA ====================
-
-// Zakazani čas (događaj u kalendaru)
-export interface CalendarEvent {
-  id: number;
-  mualimId: number;
-  razredId: number;
-  oblastNaziv?: string; // Opciono - koja oblast
-  subjectId?: number; // Opciono - koji predmet
-  title: string; // Naslov časa
-  description?: string; // Opis/plan za čas
-  scheduledDate: string; // ISO format datum
-  startTime: string; // Format "HH:MM"
-  endTime: string; // Format "HH:MM"
-  status: "scheduled" | "completed" | "cancelled";
-  createdAt: string;
-}
-
-// Bilješka o održanom času
-// Individualna bilješka o učeniku
-export interface StudentNote {
-  id: number;
-  studentId: number;
-  mualimId: number;
-  category: "behavior" | "progress" | "attendance" | "general"; // Kategorija
-  content: string; // Sadržaj napomene
-  isPrivate: boolean; // Da li je privatna (samo mualim vidi)
-  createdAt: string;
-}
+// ==================== DATA ====================
 
 // ==================== MUALIMI ====================
 
@@ -324,7 +191,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 1,
     progress: { akida: 100, fikh: 100, ahlak: 80, sira: 60, kuran: 40 },
-    attendance: generateAttendance(0.95),
     badges: ["100-percent-attendance", "first-stepen-master", "akida-expert"],
     notes: "Odličan učenik, marljiv i revan.",
   },
@@ -339,7 +205,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 1,
     progress: { akida: 100, fikh: 90, ahlak: 70, sira: 50, kuran: 30 },
-    attendance: generateAttendance(0.92),
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
@@ -353,7 +218,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 2,
     progress: { akida: 100, fikh: 85, ahlak: 75, sira: 40, kuran: 25 },
-    attendance: generateAttendance(0.88),
     badges: ["akida-expert"],
   },
   {
@@ -367,7 +231,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 2,
     progress: { akida: 95, fikh: 80, ahlak: 65, sira: 30, kuran: 20 },
-    attendance: generateAttendance(0.90),
     badges: ["10-days-streak"],
   },
   {
@@ -381,7 +244,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 3,
     progress: { akida: 90, fikh: 75, ahlak: 60, sira: 25, kuran: 15 },
-    attendance: generateAttendance(0.85),
     badges: [],
   },
 
@@ -397,7 +259,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 4,
     progress: { akida: 100, fikh: 100, ahlak: 90, sira: 70, kuran: 50 },
-    attendance: generateAttendance(0.93),
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master"],
   },
   {
@@ -411,7 +272,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 4,
     progress: { akida: 100, fikh: 95, ahlak: 85, sira: 60, kuran: 45 },
-    attendance: generateAttendance(0.91),
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
@@ -425,7 +285,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 5,
     progress: { akida: 100, fikh: 90, ahlak: 80, sira: 55, kuran: 40 },
-    attendance: generateAttendance(0.89),
     badges: ["first-stepen-master"],
   },
   {
@@ -439,7 +298,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 6,
     progress: { akida: 100, fikh: 88, ahlak: 75, sira: 50, kuran: 35 },
-    attendance: generateAttendance(0.87),
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
@@ -453,7 +311,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 6,
     progress: { akida: 95, fikh: 85, ahlak: 70, sira: 45, kuran: 30 },
-    attendance: generateAttendance(0.90),
     badges: [],
   },
 
@@ -469,7 +326,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 7,
     progress: { akida: 100, fikh: 100, ahlak: 95, sira: 80, kuran: 60 },
-    attendance: generateAttendance(0.94),
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
@@ -483,7 +339,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 8,
     progress: { akida: 100, fikh: 100, ahlak: 90, sira: 75, kuran: 55 },
-    attendance: generateAttendance(0.92),
     badges: ["first-stepen-master", "second-stepen-master", "10-days-streak"],
   },
   {
@@ -497,7 +352,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 8,
     progress: { akida: 100, fikh: 95, ahlak: 85, sira: 70, kuran: 50 },
-    attendance: generateAttendance(0.90),
     badges: ["first-stepen-master", "second-stepen-master"],
   },
   {
@@ -511,7 +365,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 9,
     progress: { akida: 100, fikh: 90, ahlak: 80, sira: 65, kuran: 45 },
-    attendance: generateAttendance(0.88),
     badges: ["first-stepen-master"],
   },
   {
@@ -525,7 +378,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 10,
     progress: { akida: 100, fikh: 88, ahlak: 75, sira: 60, kuran: 40 },
-    attendance: generateAttendance(0.91),
     badges: ["first-stepen-master", "10-days-streak"],
   },
 
@@ -541,7 +393,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 10,
     progress: { akida: 100, fikh: 100, ahlak: 100, sira: 90, kuran: 70 },
-    attendance: generateAttendance(0.96),
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master"],
   },
   {
@@ -555,7 +406,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 10,
     progress: { akida: 100, fikh: 100, ahlak: 95, sira: 85, kuran: 65 },
-    attendance: generateAttendance(0.93),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "10-days-streak"],
   },
   {
@@ -569,7 +419,6 @@ export const students: Student[] = [
     mualimId: 4,
     parentId: 11,
     progress: { akida: 100, fikh: 100, ahlak: 90, sira: 80, kuran: 60 },
-    attendance: generateAttendance(0.91),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
@@ -583,7 +432,6 @@ export const students: Student[] = [
     mualimId: 4,
     parentId: 12,
     progress: { akida: 100, fikh: 95, ahlak: 88, sira: 75, kuran: 58 },
-    attendance: generateAttendance(0.89),
     badges: ["first-stepen-master", "second-stepen-master"],
   },
 
@@ -599,7 +447,6 @@ export const students: Student[] = [
     mualimId: 4,
     parentId: 13,
     progress: { akida: 100, fikh: 100, ahlak: 100, sira: 100, kuran: 85 },
-    attendance: generateAttendance(0.97),
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master", "fifth-stepen-progress"],
   },
   {
@@ -613,7 +460,6 @@ export const students: Student[] = [
     mualimId: 4,
     parentId: 14,
     progress: { akida: 100, fikh: 100, ahlak: 100, sira: 95, kuran: 80 },
-    attendance: generateAttendance(0.95),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master", "10-days-streak"],
   },
   {
@@ -627,7 +473,6 @@ export const students: Student[] = [
     mualimId: 5,
     parentId: 15,
     progress: { akida: 100, fikh: 100, ahlak: 100, sira: 92, kuran: 78 },
-    attendance: generateAttendance(0.94),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master"],
   },
   {
@@ -641,7 +486,6 @@ export const students: Student[] = [
     mualimId: 5,
     parentId: 16,
     progress: { akida: 100, fikh: 100, ahlak: 98, sira: 90, kuran: 75 },
-    attendance: generateAttendance(0.93),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "10-days-streak"],
   },
   {
@@ -655,7 +499,6 @@ export const students: Student[] = [
     mualimId: 5,
     parentId: 17,
     progress: { akida: 100, fikh: 100, ahlak: 95, sira: 88, kuran: 72 },
-    attendance: generateAttendance(0.92),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
@@ -669,7 +512,6 @@ export const students: Student[] = [
     mualimId: 5,
     parentId: 18,
     progress: { akida: 100, fikh: 100, ahlak: 93, sira: 85, kuran: 70 },
-    attendance: generateAttendance(0.90),
     badges: ["first-stepen-master", "second-stepen-master", "10-days-streak"],
   },
 
@@ -686,7 +528,6 @@ export const students: Student[] = [
     mualimId: 0, // Nesvrstani
     parentId: 19,
     progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
-    attendance: [],
     badges: [],
     notes: "Novi učenik - tek upisan",
   },
@@ -702,7 +543,6 @@ export const students: Student[] = [
     mualimId: 0, // Nesvrstani
     parentId: 20,
     progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
-    attendance: [],
     badges: [],
     notes: "Čeka dodjelu mualima",
   },
@@ -718,7 +558,6 @@ export const students: Student[] = [
     mualimId: 0, // Nesvrstani
     parentId: 21,
     progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
-    attendance: [],
     badges: [],
     notes: "Prebačen iz drugog mekteba - čeka dodjelu",
   },
@@ -976,146 +815,168 @@ export const messages: Message[] = [
 
 // ==================== AKTIVNOSTI ====================
 
-// ==================== LESSON PROGRESS ====================
+// ==================== STUDENT NOTES ====================
 
-export const lessonProgress: LessonProgress[] = [
-  // Ahmed Mahmutović (student 1) - Akida kompletna, Fikh kompletna
+export const studentNotes: StudentNote[] = [
+  {
+    id: 1,
+    studentId: 1,
+    mualimId: 1,
+    category: "progress",
+    content: "Ahmed je pokazao odličan napredak u Akidi. Potrebno je dodatno raditi na tedžvidu.",
+    isPrivate: false,
+    createdAt: "2025-10-10T10:00:00",
+  },
+  {
+    id: 2,
+    studentId: 6,
+    mualimId: 1,
+    category: "general",
+    content: "Amar je vrlo marljiv učenik. Pokazuje veliki interes za Fikh.",
+    isPrivate: false,
+    createdAt: "2025-10-12T14:30:00",
+  },
+];
+
+// ==================== SUBJECT COMPLETIONS ====================
+
+export const subjectCompletions: SubjectCompletion[] = [
+  // Ahmed Mahmutović - završio Akidu i Fikh u Razredu A
   {
     id: 1,
     studentId: 1,
     subjectId: 1, // Akida
-    lessonId: 1,
-    completed: true,
+    stepen: 1,
     completedAt: "2025-09-15T10:00:00",
     mualimId: 1,
+    grade: "odlican",
+    finalScore: 95,
+    certificateIssued: true,
+    classId: 1,
+    oblastNaziv: "Teuhid",
   },
   {
     id: 2,
     studentId: 1,
-    subjectId: 1, // Akida
-    lessonId: 2,
-    completed: true,
-    completedAt: "2025-09-22T10:00:00",
+    subjectId: 2, // Fikh
+    stepen: 1,
+    completedAt: "2025-09-20T10:00:00",
     mualimId: 1,
+    grade: "odlican",
+    finalScore: 92,
+    certificateIssued: true,
+    classId: 1,
+    oblastNaziv: "Abdest i namaz",
   },
+  // Aisha Mahmutović - završila Akidu
   {
     id: 3,
-    studentId: 1,
+    studentId: 2,
     subjectId: 1, // Akida
-    lessonId: 3,
-    completed: true,
-    completedAt: "2025-09-29T10:00:00",
+    stepen: 1,
+    completedAt: "2025-09-18T10:00:00",
     mualimId: 1,
+    grade: "odlican",
+    finalScore: 90,
+    certificateIssued: true,
+    classId: 1,
+    oblastNaziv: "Teuhid",
   },
+  // Emir Softić - završio Akidu
   {
     id: 4,
-    studentId: 1,
+    studentId: 3,
     subjectId: 1, // Akida
-    lessonId: 4,
-    completed: true,
-    completedAt: "2025-10-06T10:00:00",
+    stepen: 1,
+    completedAt: "2025-09-22T10:00:00",
     mualimId: 1,
+    grade: "vrlo-dobar",
+    finalScore: 88,
+    certificateIssued: true,
+    classId: 1,
+    oblastNaziv: "Teuhid",
   },
+  // Amar Begić - završio više predmeta u Razredu B
   {
     id: 5,
-    studentId: 1,
-    subjectId: 2, // Fikh
-    lessonId: 1,
-    completed: true,
-    completedAt: "2025-10-08T10:00:00",
+    studentId: 6,
+    subjectId: 1, // Akida
+    stepen: 2,
+    completedAt: "2025-09-25T10:00:00",
     mualimId: 1,
+    grade: "odlican",
+    finalScore: 96,
+    certificateIssued: true,
+    classId: 2,
+    oblastNaziv: "Šest temelja imana",
   },
   {
     id: 6,
-    studentId: 1,
+    studentId: 6,
     subjectId: 2, // Fikh
-    lessonId: 2,
-    completed: true,
-    completedAt: "2025-10-12T10:00:00",
+    stepen: 2,
+    completedAt: "2025-09-28T10:00:00",
     mualimId: 1,
+    grade: "odlican",
+    finalScore: 94,
+    certificateIssued: true,
+    classId: 2,
+    oblastNaziv: "Ibadet",
   },
-  // Aisha Mahmutović (student 2) - Akida kompletna
+  // Sara Begić - završila Akidu
   {
     id: 7,
-    studentId: 2,
+    studentId: 7,
     subjectId: 1, // Akida
-    lessonId: 1,
-    completed: true,
-    completedAt: "2025-09-16T10:00:00",
-    mualimId: 1,
-  },
-  {
-    id: 8,
-    studentId: 2,
-    subjectId: 1, // Akida
-    lessonId: 2,
-    completed: true,
-    completedAt: "2025-09-23T10:00:00",
-    mualimId: 1,
-  },
-  {
-    id: 9,
-    studentId: 2,
-    subjectId: 1, // Akida
-    lessonId: 3,
-    completed: true,
+    stepen: 2,
     completedAt: "2025-09-30T10:00:00",
     mualimId: 1,
+    grade: "odlican",
+    finalScore: 93,
+    certificateIssued: true,
+    classId: 2,
+    oblastNaziv: "Šest temelja imana",
+  },
+  // Tarik Hasić - Razred C
+  {
+    id: 8,
+    studentId: 8,
+    subjectId: 1, // Akida
+    stepen: 2,
+    completedAt: "2025-10-02T10:00:00",
+    mualimId: 2,
+    grade: "vrlo-dobar",
+    finalScore: 87,
+    certificateIssued: true,
+    classId: 3,
+    oblastNaziv: "Akida",
+  },
+  // Eldin Spahić - Razred D
+  {
+    id: 9,
+    studentId: 11,
+    subjectId: 1, // Akida
+    stepen: 3,
+    completedAt: "2025-10-05T10:00:00",
+    mualimId: 2,
+    grade: "odlican",
+    finalScore: 98,
+    certificateIssued: true,
+    classId: 4,
+    oblastNaziv: "Akida",
   },
   {
     id: 10,
-    studentId: 2,
-    subjectId: 1, // Akida
-    lessonId: 4,
-    completed: true,
-    completedAt: "2025-10-07T10:00:00",
-    mualimId: 1,
-  },
-  // Emir Softić (student 3) - Akida kompletna, Fikh parcijalno
-  {
-    id: 11,
-    studentId: 3,
-    subjectId: 1, // Akida
-    lessonId: 1,
-    completed: true,
-    completedAt: "2025-09-14T10:00:00",
-    mualimId: 1,
-  },
-  {
-    id: 12,
-    studentId: 3,
-    subjectId: 1, // Akida
-    lessonId: 2,
-    completed: true,
-    completedAt: "2025-09-21T10:00:00",
-    mualimId: 1,
-  },
-  {
-    id: 13,
-    studentId: 3,
-    subjectId: 1, // Akida
-    lessonId: 3,
-    completed: true,
-    completedAt: "2025-09-28T10:00:00",
-    mualimId: 1,
-  },
-  {
-    id: 14,
-    studentId: 3,
-    subjectId: 1, // Akida
-    lessonId: 4,
-    completed: true,
-    completedAt: "2025-10-05T10:00:00",
-    mualimId: 1,
-  },
-  {
-    id: 15,
-    studentId: 3,
+    studentId: 11,
     subjectId: 2, // Fikh
-    lessonId: 1,
-    completed: true,
-    completedAt: "2025-10-09T10:00:00",
-    mualimId: 1,
+    stepen: 3,
+    completedAt: "2025-10-08T10:00:00",
+    mualimId: 2,
+    grade: "odlican",
+    finalScore: 97,
+    certificateIssued: true,
+    classId: 4,
+    oblastNaziv: "Fikh",
   },
 ];
 
@@ -1188,340 +1049,7 @@ export const razredi: Razred[] = [
   },
 ];
 
-// ==================== POLOŽENI PREDMETI ====================
-
-export const subjectCompletions: SubjectCompletion[] = [
-  // Ahmed Mahmutović (student 1) - položio Akidu i Fikh u Razredu A
-  {
-    id: 1,
-    studentId: 1,
-    subjectId: 1, // Akida
-    stepen: 1,
-    completedAt: "2025-09-15T14:30:00",
-    mualimId: 1,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-    notes: "Odličan učenik, sve lekcije savladao u potpunosti.",
-    classId: 1,
-    oblastNaziv: "Teuhid",
-  },
-  {
-    id: 2,
-    studentId: 1,
-    subjectId: 2, // Fikh
-    stepen: 1,
-    completedAt: "2025-10-05T15:00:00",
-    mualimId: 1,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-    notes: "Pokazao duboko razumijevanje Fikha.",
-    classId: 1,
-    oblastNaziv: "Abdest i namaz",
-  },
-  // Aisha Mahmutović (student 2) - položila Akidu
-  {
-    id: 3,
-    studentId: 2,
-    subjectId: 1, // Akida
-    stepen: 1,
-    completedAt: "2025-09-20T14:00:00",
-    mualimId: 1,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-  // Emir Softić (student 3) - položio Akidu
-  {
-    id: 4,
-    studentId: 3,
-    subjectId: 1, // Akida
-    stepen: 1,
-    completedAt: "2025-09-18T14:30:00",
-    mualimId: 1,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: false,
-    notes: "Vrlo dobar rad, sertifikat će biti izdat uskoro.",
-  },
-  // Amar Begić (student 6) - položio Akidu, Fikh, Ahlak
-  {
-    id: 5,
-    studentId: 6,
-    subjectId: 1, // Akida
-    stepen: 2,
-    completedAt: "2025-08-10T15:00:00",
-    mualimId: 1,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-  {
-    id: 6,
-    studentId: 6,
-    subjectId: 2, // Fikh
-    stepen: 2,
-    completedAt: "2025-09-05T14:30:00",
-    mualimId: 1,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-  {
-    id: 7,
-    studentId: 6,
-    subjectId: 3, // Ahlak
-    stepen: 2,
-    completedAt: "2025-10-01T15:00:00",
-    mualimId: 1,
-    grade: "vrlo-dobar",
-    finalScore: 90,
-    certificateIssued: true,
-  },
-  // Sara Begić (student 7) - položila Akidu
-  {
-    id: 8,
-    studentId: 7,
-    subjectId: 1, // Akida
-    stepen: 2,
-    completedAt: "2025-08-15T14:00:00",
-    mualimId: 1,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-  // Eldin Spahić (student 11) - položio sve predmete
-  {
-    id: 9,
-    studentId: 11,
-    subjectId: 1, // Akida
-    stepen: 3,
-    completedAt: "2025-07-10T15:00:00",
-    mualimId: 2,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-  {
-    id: 10,
-    studentId: 11,
-    subjectId: 2, // Fikh
-    stepen: 3,
-    completedAt: "2025-08-05T14:30:00",
-    mualimId: 2,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-  {
-    id: 11,
-    studentId: 11,
-    subjectId: 3, // Ahlak
-    stepen: 3,
-    completedAt: "2025-09-01T15:00:00",
-    mualimId: 2,
-    grade: "vrlo-dobar",
-    finalScore: 95,
-    certificateIssued: true,
-  },
-  // Selma Hadžić (student 12) - položila Akidu i Fikh
-  {
-    id: 12,
-    studentId: 12,
-    subjectId: 1, // Akida
-    stepen: 3,
-    completedAt: "2025-07-20T14:00:00",
-    mualimId: 2,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-  {
-    id: 13,
-    studentId: 12,
-    subjectId: 2, // Fikh
-    stepen: 3,
-    completedAt: "2025-08-25T15:00:00",
-    mualimId: 2,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: false,
-    notes: "Sertifikat će biti izdat nakon ceremonije.",
-  },
-  // Ilhan Mujić (student 16) - položio sve predmete
-  {
-    id: 14,
-    studentId: 16,
-    subjectId: 1, // Akida
-    stepen: 4,
-    completedAt: "2025-06-15T15:00:00",
-    mualimId: 3,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-  {
-    id: 15,
-    studentId: 16,
-    subjectId: 2, // Fikh
-    stepen: 4,
-    completedAt: "2025-07-10T14:30:00",
-    mualimId: 3,
-    grade: "odlican",
-    finalScore: 100,
-    certificateIssued: true,
-  },
-];
-
-// ==================== PLANER PODATAKA ====================
-
-// Zakazani časovi
-export const calendarEvents: CalendarEvent[] = [
-  {
-    id: 1,
-    mualimId: 1,
-    razredId: 1,
-    oblastNaziv: "Teuhid",
-    subjectId: 1,
-    title: "Akida - Lekcija o Imanu",
-    description: "Planiram da obradim prvu lekciju iz Akide - osnove Imana",
-    scheduledDate: "2025-10-20",
-    startTime: "10:00",
-    endTime: "11:30",
-    status: "scheduled",
-    createdAt: "2025-10-15T09:00:00",
-  },
-  {
-    id: 2,
-    mualimId: 1,
-    razredId: 1,
-    oblastNaziv: "Fikh",
-    subjectId: 2,
-    title: "Fikh - Abdest i Namaz",
-    description: "Ponavljanje lekcija o abdestu i namazu",
-    scheduledDate: "2025-10-22",
-    startTime: "14:00",
-    endTime: "15:30",
-    status: "scheduled",
-    createdAt: "2025-10-15T10:00:00",
-  },
-  {
-    id: 3,
-    mualimId: 1,
-    razredId: 2,
-    title: "Ahlak - Lijepo ponašanje",
-    description: "Diskusija o lijepom ponašanju prema roditeljima",
-    scheduledDate: "2025-10-18",
-    startTime: "10:00",
-    endTime: "11:00",
-    status: "completed",
-    createdAt: "2025-10-12T09:00:00",
-  },
-  {
-    id: 4,
-    mualimId: 2,
-    razredId: 3,
-    subjectId: 4,
-    title: "Sira - Život Poslanika",
-    description: "Priče iz života Poslanika Muhammeda, sallallahu alejhi ve sellem",
-    scheduledDate: "2025-10-25",
-    startTime: "15:00",
-    endTime: "16:30",
-    status: "scheduled",
-    createdAt: "2025-10-16T11:00:00",
-  },
-  {
-    id: 5,
-    mualimId: 1,
-    razredId: 1,
-    title: "Priprema za ispit",
-    description: "Ponavljanje svih lekcija prije ispita",
-    scheduledDate: "2025-10-30",
-    startTime: "09:00",
-    endTime: "12:00",
-    status: "scheduled",
-    createdAt: "2025-10-17T08:00:00",
-  },
-];
-
-// Bilješke o časovima
-// Bilješke o učenicima
-export const studentNotes: StudentNote[] = [
-  {
-    id: 1,
-    studentId: 1,
-    mualimId: 1,
-    category: "progress",
-    content: "Ahmed pokazuje odličan napredak u Akidi. Preporučujem da nastavi ovim tempom.",
-    isPrivate: true,
-    createdAt: "2025-10-15T12:30:00",
-  },
-  {
-    id: 2,
-    studentId: 2,
-    mualimId: 1,
-    category: "behavior",
-    content: "Aisha je bila vrlo tiha na času. Potrebno je da je više ohrabrim da učestvuje.",
-    isPrivate: true,
-    createdAt: "2025-10-15T12:35:00",
-  },
-  {
-    id: 3,
-    studentId: 8,
-    mualimId: 2,
-    category: "attendance",
-    content: "Mejra je bila odsutna 3 puta u posljednjih 10 dana. Razgovarati sa roditeljima.",
-    isPrivate: false,
-    createdAt: "2025-10-12T10:00:00",
-  },
-  {
-    id: 4,
-    studentId: 9,
-    mualimId: 2,
-    category: "progress",
-    content: "Muhamed ima problema sa pamćenjem lekcija. Predložio sam mu da vježba kod kuće.",
-    isPrivate: true,
-    createdAt: "2025-10-18T11:45:00",
-  },
-  {
-    id: 5,
-    studentId: 1,
-    mualimId: 1,
-    category: "general",
-    content: "Ahmed je pokazao inicijativu da pomogne drugoj djeci. Odličan primjer!",
-    isPrivate: false,
-    createdAt: "2025-10-17T14:00:00",
-  },
-];
-
-// Ciljevi
 // ==================== HELPER FUNKCIJE ====================
-
-// Generiše realistične podatke o prisustvu
-function generateAttendance(attendanceRate: number): AttendanceRecord[] {
-  const records: AttendanceRecord[] = [];
-  const daysToGenerate = 30; // Posljednjih 30 dana
-
-  for (let i = 0; i < daysToGenerate; i++) {
-    const date = new Date();
-    date.setDate(date.getDate() - i);
-
-    // Preskači vikende
-    const dayOfWeek = date.getDay();
-    if (dayOfWeek === 0 || dayOfWeek === 6) continue;
-
-    // Realistično prisustvo na osnovu rate
-    const present = Math.random() < attendanceRate;
-
-    records.push({
-      date: date.toISOString().split("T")[0],
-      present,
-    });
-  }
-
-  return records;
-}
 
 // ==================== HELPER FUNKCIJE ZA DOBIJANJE PODATAKA ====================
 
@@ -1565,13 +1093,6 @@ export function getTotalStats() {
   const totalStudents = students.length;
   const totalMualims = mualims.length;
 
-  // Izračunaj današnje prisustvo
-  const today = new Date().toISOString().split("T")[0];
-  const presentToday = students.filter(s => {
-    const todayRecord = s.attendance.find(a => a.date === today);
-    return todayRecord?.present === true;
-  }).length;
-
   // Prosječan napredak
   const avgProgress = Math.round(
     students.reduce((sum, s) => {
@@ -1583,7 +1104,7 @@ export function getTotalStats() {
   return {
     totalStudents,
     totalMualims,
-    presentToday,
+    presentToday: 0,
     totalToday: totalStudents,
     avgProgress,
   };
@@ -1594,12 +1115,6 @@ export function getMualimStats(mualimId: number) {
   const myStudents = getStudentsByMualimId(mualimId);
   const totalStudents = myStudents.length;
 
-  const today = new Date().toISOString().split("T")[0];
-  const presentToday = myStudents.filter(s => {
-    const todayRecord = s.attendance.find(a => a.date === today);
-    return todayRecord?.present === true;
-  }).length;
-
   const avgProgress = Math.round(
     myStudents.reduce((sum, s) => {
       const studentAvg = (s.progress.akida + s.progress.fikh + s.progress.ahlak + s.progress.sira + s.progress.kuran) / 5;
@@ -1609,7 +1124,7 @@ export function getMualimStats(mualimId: number) {
 
   return {
     totalStudents,
-    presentToday,
+    presentToday: 0,
     avgProgress,
     classesToday: 3, // Mock data
   };
@@ -1720,7 +1235,6 @@ export function addNewStudent(
       sira: 0,
       kuran: 0,
     },
-    attendance: [],
     badges: [],
     notes: data.notes || "",
   };
@@ -1913,135 +1427,6 @@ export function getUnreadMessagesCount(userId: number, userType: "parent" | "mua
   ).length;
 }
 
-// ==================== HELPER FUNKCIJE ZA LESSON PROGRESS ====================
-
-/**
- * Označi lekciju kao položenu
- * @param studentId - ID učenika
- * @param subjectId - ID predmeta
- * @param lessonId - ID lekcije
- * @param mualimId - ID mualima koji označava
- * @returns LessonProgress - Novi lesson progress objekat
- */
-export function markLessonAsCompleted(
-  studentId: number,
-  subjectId: number,
-  lessonId: number,
-  mualimId: number
-): LessonProgress {
-  // Provjeri da li već postoji progress za ovu lekciju
-  const existing = lessonProgress.find(
-    (lp) => lp.studentId === studentId && lp.subjectId === subjectId && lp.lessonId === lessonId
-  );
-
-  if (existing) {
-    // Ako već postoji, samo ažuriraj
-    existing.completed = true;
-    existing.completedAt = new Date().toISOString();
-    existing.mualimId = mualimId;
-
-    // Ažuriraj ukupan progress učenika za ovaj predmet
-    updateStudentProgress(studentId, subjectId);
-
-    // Automatski provjeri da li učenik može položiti predmet
-    autoCheckSubjectCompletion(studentId, subjectId, mualimId);
-
-    return existing;
-  }
-
-  // Kreiraj novi progress
-  const newId = lessonProgress.length > 0 ? Math.max(...lessonProgress.map((lp) => lp.id)) + 1 : 1;
-
-  const newProgress: LessonProgress = {
-    id: newId,
-    studentId,
-    subjectId,
-    lessonId,
-    completed: true,
-    completedAt: new Date().toISOString(),
-    mualimId,
-  };
-
-  lessonProgress.push(newProgress);
-
-  // Ažuriraj ukupan progress učenika za ovaj predmet
-  updateStudentProgress(studentId, subjectId);
-
-  // Automatski provjeri da li učenik može položiti predmet
-  autoCheckSubjectCompletion(studentId, subjectId, mualimId);
-
-  return newProgress;
-}
-
-/**
- * Dobij sve položene lekcije učenika
- * @param studentId - ID učenika
- * @returns Array<LessonProgress> - Lista položenih lekcija
- */
-export function getLessonProgressByStudent(studentId: number): LessonProgress[] {
-  return lessonProgress.filter((lp) => lp.studentId === studentId && lp.completed);
-}
-
-/**
- * Dobij učenike koji su položili određenu lekciju
- * @param subjectId - ID predmeta
- * @param lessonId - ID lekcije
- * @returns Array<Student> - Lista učenika koji su položili lekciju
- */
-export function getStudentsWhoCompletedLesson(subjectId: number, lessonId: number): Student[] {
-  const completedStudentIds = lessonProgress
-    .filter((lp) => lp.subjectId === subjectId && lp.lessonId === lessonId && lp.completed)
-    .map((lp) => lp.studentId);
-
-  return students.filter((s) => completedStudentIds.includes(s.id));
-}
-
-/**
- * Ažuriraj ukupan progress učenika za predmet
- * @param studentId - ID učenika
- * @param subjectId - ID predmeta
- * @returns void
- */
-export function updateStudentProgress(studentId: number, subjectId: number): void {
-  const student = students.find((s) => s.id === studentId);
-  const subject = subjects.find((sub) => sub.id === subjectId);
-
-  if (!student || !subject) return;
-
-  // Izračunaj koliko lekcija je završeno
-  const completedLessons = lessonProgress.filter(
-    (lp) => lp.studentId === studentId && lp.subjectId === subjectId && lp.completed
-  ).length;
-
-  const totalLessons = subject.lessons.length;
-  const progressPercentage = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
-
-  // Ažuriraj progress učenika
-  const subjectKey = subject.name.toLowerCase() as keyof typeof student.progress;
-  if (subjectKey === "akida" || subjectKey === "fikh" || subjectKey === "ahlak" || subjectKey === "sira") {
-    student.progress[subjectKey] = progressPercentage;
-  } else if (subject.name.toLowerCase().includes("kur'an") || subject.name.toLowerCase().includes("kuran")) {
-    student.progress.kuran = progressPercentage;
-  }
-}
-
-/**
- * Dobij subject ID na osnovu imena predmeta
- * @param subjectName - Ime predmeta (akida, fikh, ahlak, sira, kuran)
- * @returns number | undefined - ID predmeta
- */
-export function getSubjectIdByName(subjectName: string): number | undefined {
-  const normalizedName = subjectName.toLowerCase();
-  const subject = subjects.find((s) => {
-    const subjectNameLower = s.name.toLowerCase();
-    if (normalizedName === "kuran" || normalizedName === "kur'an") {
-      return subjectNameLower.includes("kur'an") || subjectNameLower.includes("kuran");
-    }
-    return subjectNameLower === normalizedName;
-  });
-  return subject?.id;
-}
-
 // ==================== HELPER FUNKCIJE ZA RAZREDE ====================
 
 /**
@@ -2148,271 +1533,6 @@ export function createClass(
  */
 export function getClassById(classId: number): Razred | undefined {
   return razredi.find((r) => r.id === classId);
-}
-
-// ==================== HELPER FUNKCIJE ZA POLOŽENE PREDMETE ====================
-
-/**
- * Dobij sve položene predmete učenika
- * @param studentId - ID učenika
- * @returns SubjectCompletion[] - Lista položenih predmeta
- */
-export function getCompletedSubjectsByStudent(studentId: number): SubjectCompletion[] {
-  return subjectCompletions.filter((sc) => sc.studentId === studentId);
-}
-
-/**
- * Dobij sve učenike koji su položili određeni predmet
- * @param subjectId - ID predmeta
- * @returns SubjectCompletion[] - Lista učenika koji su položili predmet
- */
-export function getStudentsWhoCompletedSubject(subjectId: number): SubjectCompletion[] {
-  return subjectCompletions.filter((sc) => sc.subjectId === subjectId);
-}
-
-/**
- * Dobij detalje položenog predmeta za učenika
- * @param studentId - ID učenika
- * @param subjectId - ID predmeta
- * @returns SubjectCompletion | undefined - Detalji položenog predmeta
- */
-export function getSubjectCompletionDetails(
-  studentId: number,
-  subjectId: number
-): SubjectCompletion | undefined {
-  return subjectCompletions.find(
-    (sc) => sc.studentId === studentId && sc.subjectId === subjectId
-  );
-}
-
-/**
- * Provjerava da li učenik može položiti predmet
- * @param studentId - ID učenika
- * @param subjectId - ID predmeta
- * @returns boolean - Da li učenik može položiti predmet
- */
-export function canCompleteSubject(studentId: number, subjectId: number): boolean {
-  const student = students.find((s) => s.id === studentId);
-  if (!student) return false;
-
-  // Provjeri da li je predmet već položen
-  const alreadyCompleted = getSubjectCompletionDetails(studentId, subjectId);
-  if (alreadyCompleted) return false;
-
-  // Provjeri da li učenik ima sve lekcije završene za taj predmet
-  const subject = subjects.find((s) => s.id === subjectId);
-  if (!subject) return false;
-
-  const completedLessons = lessonProgress.filter(
-    (lp) => lp.studentId === studentId && lp.subjectId === subjectId && lp.completed
-  );
-
-  const allLessonsCompleted = completedLessons.length === subject.lessons.length;
-
-  // Provjeri progress
-  const subjectKey = subject.name.toLowerCase() as keyof typeof student.progress;
-  let progress = 0;
-  if (subjectKey === "akida" || subjectKey === "fikh" || subjectKey === "ahlak" || subjectKey === "sira") {
-    progress = student.progress[subjectKey];
-  } else if (subject.name.toLowerCase().includes("kur'an") || subject.name.toLowerCase().includes("kuran")) {
-    progress = student.progress.kuran;
-  }
-
-  return allLessonsCompleted && progress >= 100;
-}
-
-/**
- * Kalkulira ocjenu na osnovu progress-a
- * @param finalScore - Konačan rezultat u procentima
- * @returns string - Ocjena
- */
-export function calculateSubjectGrade(finalScore: number): "odlican" | "vrlo-dobar" | "dobar" | "dovoljan" {
-  if (finalScore >= 95) return "odlican";
-  if (finalScore >= 85) return "vrlo-dobar";
-  if (finalScore >= 70) return "dobar";
-  return "dovoljan";
-}
-
-/**
- * Označava predmet kao položen
- * @param studentId - ID učenika
- * @param subjectId - ID predmeta
- * @param mualimId - ID mualima
- * @param grade - Ocjena
- * @param finalScore - Konačan rezultat
- * @param notes - Napomene
- * @returns SubjectCompletion - Novi zapis o položenom predmetu
- */
-export function markSubjectAsCompleted(
-  studentId: number,
-  subjectId: number,
-  mualimId: number,
-  grade: "odlican" | "vrlo-dobar" | "dobar" | "dovoljan",
-  finalScore: number,
-  notes?: string
-): SubjectCompletion {
-  const student = students.find((s) => s.id === studentId);
-  if (!student) {
-    throw new Error("Student not found");
-  }
-
-  const newId = subjectCompletions.length > 0 ? Math.max(...subjectCompletions.map((sc) => sc.id)) + 1 : 1;
-
-  const newCompletion: SubjectCompletion = {
-    id: newId,
-    studentId,
-    subjectId,
-    stepen: student.stepen,
-    completedAt: new Date().toISOString(),
-    mualimId,
-    grade,
-    finalScore,
-    certificateIssued: false,
-    notes,
-  };
-
-  subjectCompletions.push(newCompletion);
-
-
-  // Provjeri da li je učenik završio sve predmete stepena
-  checkAndPromoteToNextStepen(studentId);
-
-  return newCompletion;
-}
-
-/**
- * Automatski provjerava i označava predmet kao položen
- * @param studentId - ID učenika
- * @param subjectId - ID predmeta
- * @param mualimId - ID mualima
- * @returns SubjectCompletion | null - Novi zapis ili null ako nije moguće
- */
-export function autoCheckSubjectCompletion(
-  studentId: number,
-  subjectId: number,
-  mualimId: number
-): SubjectCompletion | null {
-  if (!canCompleteSubject(studentId, subjectId)) {
-    return null;
-  }
-
-  const student = students.find((s) => s.id === studentId);
-  if (!student) return null;
-
-  const subject = subjects.find((s) => s.id === subjectId);
-  if (!subject) return null;
-
-  // Dobij progress za taj predmet
-  const subjectKey = subject.name.toLowerCase() as keyof typeof student.progress;
-  let progress = 0;
-  if (subjectKey === "akida" || subjectKey === "fikh" || subjectKey === "ahlak" || subjectKey === "sira") {
-    progress = student.progress[subjectKey];
-  } else if (subject.name.toLowerCase().includes("kur'an") || subject.name.toLowerCase().includes("kuran")) {
-    progress = student.progress.kuran;
-  }
-
-  const grade = calculateSubjectGrade(progress);
-
-  return markSubjectAsCompleted(studentId, subjectId, mualimId, grade, progress, "Automatski označeno nakon završetka svih lekcija.");
-}
-
-/**
- * Izdaj sertifikat za položeni predmet
- * @param studentId - ID učenika
- * @param subjectId - ID predmeta
- * @returns boolean - Da li je uspješno izdat sertifikat
- */
-export function issueCertificate(studentId: number, subjectId: number): boolean {
-  const completion = subjectCompletions.find(
-    (sc) => sc.studentId === studentId && sc.subjectId === subjectId
-  );
-
-  if (!completion) return false;
-
-  completion.certificateIssued = true;
-  return true;
-}
-
-/**
- * Dobij statistiku za određeni predmet
- * @param subjectId - ID predmeta
- * @returns Object - Statistika
- */
-export function getSubjectCompletionStats(subjectId: number): {
-  total: number;
-  byGrade: { odlican: number; "vrlo-dobar": number; dobar: number; dovoljan: number };
-  avgScore: number;
-} {
-  const completions = subjectCompletions.filter((sc) => sc.subjectId === subjectId);
-
-  const byGrade = {
-    odlican: completions.filter((sc) => sc.grade === "odlican").length,
-    "vrlo-dobar": completions.filter((sc) => sc.grade === "vrlo-dobar").length,
-    dobar: completions.filter((sc) => sc.grade === "dobar").length,
-    dovoljan: completions.filter((sc) => sc.grade === "dovoljan").length,
-  };
-
-  const avgScore = completions.length > 0
-    ? Math.round(completions.reduce((sum, sc) => sum + sc.finalScore, 0) / completions.length)
-    : 0;
-
-  return {
-    total: completions.length,
-    byGrade,
-    avgScore,
-  };
-}
-
-/**
- * Dobij obavezne predmete za određeni stepen
- * @param stepen - Stepen (1-5)
- * @returns number[] - ID-ovi obaveznih predmeta
- */
-export function getRequiredSubjectsForStepen(stepen: 1 | 2 | 3 | 4 | 5): number[] {
-  if (stepen === 1) {
-    return [1, 2, 3]; // Akida, Fikh, Ahlak
-  } else if (stepen === 2) {
-    return [1, 2, 3, 4]; // Akida, Fikh, Ahlak, Sira
-  } else {
-    return [1, 2, 3, 4, 5]; // Svi predmeti
-  }
-}
-
-/**
- * Provjerava da li je učenik završio stepen
- * @param studentId - ID učenika
- * @param stepen - Stepen
- * @returns boolean - Da li je završio stepen
- */
-export function hasCompletedStepen(studentId: number, stepen: 1 | 2 | 3 | 4 | 5): boolean {
-  const requiredSubjects = getRequiredSubjectsForStepen(stepen);
-  const completedSubjects = getCompletedSubjectsByStudent(studentId)
-    .filter((sc) => sc.stepen === stepen)
-    .map((sc) => sc.subjectId);
-
-  return requiredSubjects.every((subjectId) => completedSubjects.includes(subjectId));
-}
-
-/**
- * Provjerava i promoviše učenika na sljedeći stepen ako je završio sve predmete
- * @param studentId - ID učenika
- * @returns boolean - Da li je promovisan
- */
-export function checkAndPromoteToNextStepen(studentId: number): boolean {
-  const student = students.find((s) => s.id === studentId);
-  if (!student) return false;
-
-  // Provjeri da li je učenik završio sve predmete trenutnog stepena
-  const completedCurrentStepen = hasCompletedStepen(studentId, student.stepen);
-
-  if (completedCurrentStepen && student.stepen < 5) {
-    // Promoviši na sljedeći stepen
-    student.stepen = (student.stepen + 1) as 1 | 2 | 3 | 4 | 5;
-
-    return true;
-  }
-
-  return false;
 }
 
 // ============================================
@@ -2878,95 +1998,25 @@ export function deleteOblastFromRazred(razredId: number, oblastNaziv: string): b
   return true;
 }
 
-// ==================== PLANER - CALENDAR EVENTS FUNKCIJE ====================
+// ==================== PROMOCIJA UČENIKA ====================
 
 /**
- * Vraća sve zakazane časove za mualima
+ * Provjerava da li učenik treba biti promoviran na sljedeći stepen
+ * @param studentId - ID učenika
+ * @returns boolean - Da li je učenik promoviran
  */
-export function getEventsByMualimId(mualimId: number): CalendarEvent[] {
-  return calendarEvents.filter((e) => e.mualimId === mualimId);
+export function checkAndPromoteToNextStepen(studentId: number): boolean {
+  const student = students.find((s) => s.id === studentId);
+  if (!student) return false;
+
+  // TODO: Implementirati logiku za promociju učenika
+  // Treba provjeriti da li je učenik završio sve potrebne predmete za trenutni stepen
+  // i automatski ga promovirati na sljedeći stepen ako jeste
+
+  // Za sada, funkcija ne radi ništa - ostavlja učenika na trenutnom stepenu
+  return false;
 }
 
-/**
- * Vraća sve zakazane časove za razred
- */
-export function getEventsByRazredId(razredId: number): CalendarEvent[] {
-  return calendarEvents.filter((e) => e.razredId === razredId);
-}
-
-/**
- * Vraća zakazane časove za mualima u određenom vremenskom periodu
- */
-export function getEventsForDateRange(
-  mualimId: number,
-  startDate: string,
-  endDate: string
-): CalendarEvent[] {
-  return calendarEvents.filter(
-    (e) =>
-      e.mualimId === mualimId &&
-      e.scheduledDate >= startDate &&
-      e.scheduledDate <= endDate
-  );
-}
-
-/**
- * Kreira novi zakazani čas
- */
-export function createCalendarEvent(data: Omit<CalendarEvent, "id" | "createdAt">): CalendarEvent {
-  const newId = calendarEvents.length > 0 ? Math.max(...calendarEvents.map((e) => e.id)) + 1 : 1;
-
-  const newEvent: CalendarEvent = {
-    id: newId,
-    ...data,
-    createdAt: new Date().toISOString(),
-  };
-
-  calendarEvents.push(newEvent);
-  return newEvent;
-}
-
-/**
- * Ažurira postojeći zakazani čas
- */
-export function updateCalendarEvent(
-  eventId: number,
-  updates: Partial<Omit<CalendarEvent, "id" | "createdAt">>
-): boolean {
-  const event = calendarEvents.find((e) => e.id === eventId);
-  if (!event) return false;
-
-  Object.assign(event, updates);
-  return true;
-}
-
-/**
- * Briše zakazani čas
- */
-export function deleteCalendarEvent(eventId: number): boolean {
-  const index = calendarEvents.findIndex((e) => e.id === eventId);
-  if (index === -1) return false;
-
-  calendarEvents.splice(index, 1);
-  return true;
-}
-
-/**
- * Označava čas kao održan
- */
-export function markEventAsCompleted(eventId: number): boolean {
-  const event = calendarEvents.find((e) => e.id === eventId);
-  if (!event) return false;
-
-  event.status = "completed";
-  return true;
-}
-
-// ==================== PLANER - LESSON NOTES FUNKCIJE ====================
-
-/**
- * Vraća sve bilješke o časovima za mualima
- */
 // ==================== PLANER - STUDENT NOTES FUNKCIJE ====================
 
 /**
@@ -3022,5 +2072,120 @@ export function deleteStudentNote(noteId: number): boolean {
 
   studentNotes.splice(index, 1);
   return true;
+}
+
+// ==================== ADMIN FUNKCIJE ZA UPRAVLJANJE RODITELJSTVOM ====================
+
+/**
+ * Dodjeljuje dijete postojećem roditelju
+ * Automatski uklanja dijete od starog roditelja ako postoji
+ * @param childId - ID djeteta
+ * @param parentId - ID roditelja
+ * @returns boolean - true ako je uspješno, false ako dijete ili roditelj ne postoje
+ */
+export function assignChildToParent(childId: number, parentId: number): boolean {
+  const child = students.find(s => s.id === childId);
+  const parent = parents.find(p => p.id === parentId);
+
+  if (!child || !parent) return false;
+
+  // Provjeri da li je dijete već dodijeljeno ovom roditelju
+  if (child.parentId === parentId) return true; // Već je dodijeljen
+
+  // Ukloni dijete od starog roditelja ako ima
+  if (child.parentId > 0) {
+    const oldParent = parents.find(p => p.id === child.parentId);
+    if (oldParent) {
+      oldParent.childrenIds = oldParent.childrenIds.filter(id => id !== childId);
+    }
+  }
+
+  // Dodijeli novog roditelja djetetu
+  child.parentId = parentId;
+
+  // Dodaj dijete u listu djece novog roditelja ako već nije
+  if (!parent.childrenIds.includes(childId)) {
+    parent.childrenIds.push(childId);
+  }
+
+  return true;
+}
+
+/**
+ * Uklanja dijete od trenutnog roditelja (postavlja parentId na 0)
+ * @param childId - ID djeteta
+ * @returns boolean - true ako je uspješno, false ako dijete ne postoji
+ */
+export function removeChildFromParent(childId: number): boolean {
+  const child = students.find(s => s.id === childId);
+
+  if (!child) return false;
+
+  // Ako dijete već nema roditelja, vrati true
+  if (child.parentId === 0) return true;
+
+  // Ukloni dijete iz liste djece roditelja
+  const parent = parents.find(p => p.id === child.parentId);
+  if (parent) {
+    parent.childrenIds = parent.childrenIds.filter(id => id !== childId);
+  }
+
+  // Postavi parentId na 0 (bez roditelja)
+  child.parentId = 0;
+
+  return true;
+}
+
+/**
+ * Mijenja roditelja djetetu
+ * Ista kao assignChildToParent, ali semantički jasnija za promjenu postojećeg roditelja
+ * @param childId - ID djeteta
+ * @param newParentId - ID novog roditelja
+ * @returns boolean - true ako je uspješno
+ */
+export function changeChildParent(childId: number, newParentId: number): boolean {
+  return assignChildToParent(childId, newParentId);
+}
+
+/**
+ * Vraća sve roditelje sa njihovom djecom
+ * @returns Array objekata sa roditeljem i njihovom djecom
+ */
+export function getAllParentsWithChildren(): Array<{parent: Parent, children: Student[]}> {
+  return parents.map(parent => ({
+    parent,
+    children: students.filter(s => s.parentId === parent.id)
+  }));
+}
+
+/**
+ * Vraća svu djecu koja nemaju dodijeljenog roditelja (parentId === 0 ili nepostojeći roditelj)
+ * @returns Student[] - Lista djece bez roditelja
+ */
+export function getStudentsWithoutParent(): Student[] {
+  return students.filter(s => {
+    // Dijete nema roditelja ako je parentId 0 ili ako roditelj ne postoji
+    if (s.parentId === 0) return true;
+    const parentExists = parents.some(p => p.id === s.parentId);
+    return !parentExists;
+  });
+}
+
+/**
+ * Vraća sve roditelje (bez djece) - korisno za select dropdown
+ * @returns Parent[] - Lista svih roditelja
+ */
+export function getAllParents(): Parent[] {
+  return parents;
+}
+
+/**
+ * Vraća ukupan broj djece po roditelju
+ * @param parentId - ID roditelja
+ * @returns number - Broj djece
+ */
+export function getChildrenCountByParent(parentId: number): number {
+  const parent = parents.find(p => p.id === parentId);
+  return parent ? parent.childrenIds.length : 0;
 }
 
