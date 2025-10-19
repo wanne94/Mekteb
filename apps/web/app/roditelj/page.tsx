@@ -32,7 +32,7 @@ export default function RoditeljPage() {
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               Roditelj Panel
             </h1>
-            <p className="text-slate-600">Uvid u napredak i prisustvo svoje djece</p>
+            <p className="text-slate-600">Uvid u napredak svoje djece</p>
           </div>
           <Button asChild variant="outline">
             <Link href="/">← Nazad</Link>
@@ -52,13 +52,6 @@ export default function RoditeljPage() {
                   child.progress.sira +
                   child.progress.kuran) /
                   5
-              );
-
-              // Prisustvo ovaj mjesec (zadnjih 20 dana)
-              const recentAttendance = child.attendance.slice(0, 20);
-              const presentCount = recentAttendance.filter((a) => a.present).length;
-              const attendancePercentage = Math.round(
-                (presentCount / recentAttendance.length) * 100
               );
 
               // Položeni predmeti
@@ -84,16 +77,6 @@ export default function RoditeljPage() {
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div>
-                      <div className="flex justify-between text-sm text-slate-600 mb-1">
-                        <span>Prisustvo ovaj mjesec</span>
-                        <span className="font-semibold text-green-600">
-                          {attendancePercentage}%
-                        </span>
-                      </div>
-                      <Progress value={attendancePercentage} className="h-2" />
-                    </div>
-
                     <div>
                       <div className="flex justify-between text-sm text-slate-600 mb-1">
                         <span>Ukupan napredak</span>

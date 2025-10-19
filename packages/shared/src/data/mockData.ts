@@ -5,7 +5,6 @@ import type {
   Student,
   Mualim,
   Parent,
-  AttendanceRecord,
   StudentNote,
   Subject,
   Lesson,
@@ -194,7 +193,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 1,
     progress: { akida: 100, fikh: 100, ahlak: 80, sira: 60, kuran: 40 },
-    attendance: generateAttendance(0.95),
     badges: ["100-percent-attendance", "first-stepen-master", "akida-expert"],
     notes: "Odličan učenik, marljiv i revan.",
   },
@@ -209,7 +207,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 1,
     progress: { akida: 100, fikh: 90, ahlak: 70, sira: 50, kuran: 30 },
-    attendance: generateAttendance(0.92),
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
@@ -223,7 +220,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 2,
     progress: { akida: 100, fikh: 85, ahlak: 75, sira: 40, kuran: 25 },
-    attendance: generateAttendance(0.88),
     badges: ["akida-expert"],
   },
   {
@@ -237,7 +233,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 2,
     progress: { akida: 95, fikh: 80, ahlak: 65, sira: 30, kuran: 20 },
-    attendance: generateAttendance(0.90),
     badges: ["10-days-streak"],
   },
   {
@@ -251,7 +246,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 3,
     progress: { akida: 90, fikh: 75, ahlak: 60, sira: 25, kuran: 15 },
-    attendance: generateAttendance(0.85),
     badges: [],
   },
 
@@ -267,7 +261,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 4,
     progress: { akida: 100, fikh: 100, ahlak: 90, sira: 70, kuran: 50 },
-    attendance: generateAttendance(0.93),
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master"],
   },
   {
@@ -281,7 +274,6 @@ export const students: Student[] = [
     mualimId: 1,
     parentId: 4,
     progress: { akida: 100, fikh: 95, ahlak: 85, sira: 60, kuran: 45 },
-    attendance: generateAttendance(0.91),
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
@@ -295,7 +287,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 5,
     progress: { akida: 100, fikh: 90, ahlak: 80, sira: 55, kuran: 40 },
-    attendance: generateAttendance(0.89),
     badges: ["first-stepen-master"],
   },
   {
@@ -309,7 +300,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 6,
     progress: { akida: 100, fikh: 88, ahlak: 75, sira: 50, kuran: 35 },
-    attendance: generateAttendance(0.87),
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
@@ -323,7 +313,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 6,
     progress: { akida: 95, fikh: 85, ahlak: 70, sira: 45, kuran: 30 },
-    attendance: generateAttendance(0.90),
     badges: [],
   },
 
@@ -339,7 +328,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 7,
     progress: { akida: 100, fikh: 100, ahlak: 95, sira: 80, kuran: 60 },
-    attendance: generateAttendance(0.94),
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
@@ -353,7 +341,6 @@ export const students: Student[] = [
     mualimId: 2,
     parentId: 8,
     progress: { akida: 100, fikh: 100, ahlak: 90, sira: 75, kuran: 55 },
-    attendance: generateAttendance(0.92),
     badges: ["first-stepen-master", "second-stepen-master", "10-days-streak"],
   },
   {
@@ -367,7 +354,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 8,
     progress: { akida: 100, fikh: 95, ahlak: 85, sira: 70, kuran: 50 },
-    attendance: generateAttendance(0.90),
     badges: ["first-stepen-master", "second-stepen-master"],
   },
   {
@@ -381,7 +367,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 9,
     progress: { akida: 100, fikh: 90, ahlak: 80, sira: 65, kuran: 45 },
-    attendance: generateAttendance(0.88),
     badges: ["first-stepen-master"],
   },
   {
@@ -395,7 +380,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 10,
     progress: { akida: 100, fikh: 88, ahlak: 75, sira: 60, kuran: 40 },
-    attendance: generateAttendance(0.91),
     badges: ["first-stepen-master", "10-days-streak"],
   },
 
@@ -411,7 +395,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 10,
     progress: { akida: 100, fikh: 100, ahlak: 100, sira: 90, kuran: 70 },
-    attendance: generateAttendance(0.96),
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master"],
   },
   {
@@ -425,7 +408,6 @@ export const students: Student[] = [
     mualimId: 3,
     parentId: 10,
     progress: { akida: 100, fikh: 100, ahlak: 95, sira: 85, kuran: 65 },
-    attendance: generateAttendance(0.93),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "10-days-streak"],
   },
   {
@@ -439,7 +421,6 @@ export const students: Student[] = [
     mualimId: 4,
     parentId: 11,
     progress: { akida: 100, fikh: 100, ahlak: 90, sira: 80, kuran: 60 },
-    attendance: generateAttendance(0.91),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
@@ -453,7 +434,6 @@ export const students: Student[] = [
     mualimId: 4,
     parentId: 12,
     progress: { akida: 100, fikh: 95, ahlak: 88, sira: 75, kuran: 58 },
-    attendance: generateAttendance(0.89),
     badges: ["first-stepen-master", "second-stepen-master"],
   },
 
@@ -469,7 +449,6 @@ export const students: Student[] = [
     mualimId: 4,
     parentId: 13,
     progress: { akida: 100, fikh: 100, ahlak: 100, sira: 100, kuran: 85 },
-    attendance: generateAttendance(0.97),
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master", "fifth-stepen-progress"],
   },
   {
@@ -483,7 +462,6 @@ export const students: Student[] = [
     mualimId: 4,
     parentId: 14,
     progress: { akida: 100, fikh: 100, ahlak: 100, sira: 95, kuran: 80 },
-    attendance: generateAttendance(0.95),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master", "10-days-streak"],
   },
   {
@@ -497,7 +475,6 @@ export const students: Student[] = [
     mualimId: 5,
     parentId: 15,
     progress: { akida: 100, fikh: 100, ahlak: 100, sira: 92, kuran: 78 },
-    attendance: generateAttendance(0.94),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master"],
   },
   {
@@ -511,7 +488,6 @@ export const students: Student[] = [
     mualimId: 5,
     parentId: 16,
     progress: { akida: 100, fikh: 100, ahlak: 98, sira: 90, kuran: 75 },
-    attendance: generateAttendance(0.93),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "10-days-streak"],
   },
   {
@@ -525,7 +501,6 @@ export const students: Student[] = [
     mualimId: 5,
     parentId: 17,
     progress: { akida: 100, fikh: 100, ahlak: 95, sira: 88, kuran: 72 },
-    attendance: generateAttendance(0.92),
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
@@ -539,7 +514,6 @@ export const students: Student[] = [
     mualimId: 5,
     parentId: 18,
     progress: { akida: 100, fikh: 100, ahlak: 93, sira: 85, kuran: 70 },
-    attendance: generateAttendance(0.90),
     badges: ["first-stepen-master", "second-stepen-master", "10-days-streak"],
   },
 
@@ -556,7 +530,6 @@ export const students: Student[] = [
     mualimId: 0, // Nesvrstani
     parentId: 19,
     progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
-    attendance: [],
     badges: [],
     notes: "Novi učenik - tek upisan",
   },
@@ -572,7 +545,6 @@ export const students: Student[] = [
     mualimId: 0, // Nesvrstani
     parentId: 20,
     progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
-    attendance: [],
     badges: [],
     notes: "Čeka dodjelu mualima",
   },
@@ -588,7 +560,6 @@ export const students: Student[] = [
     mualimId: 0, // Nesvrstani
     parentId: 21,
     progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
-    attendance: [],
     badges: [],
     notes: "Prebačen iz drugog mekteba - čeka dodjelu",
   },
@@ -1340,7 +1311,7 @@ export const studentNotes: StudentNote[] = [
     id: 3,
     studentId: 8,
     mualimId: 2,
-    category: "attendance",
+    category: "general",
     content: "Mejra je bila odsutna 3 puta u posljednjih 10 dana. Razgovarati sa roditeljima.",
     isPrivate: false,
     createdAt: "2025-10-12T10:00:00",
@@ -1367,31 +1338,6 @@ export const studentNotes: StudentNote[] = [
 
 // Ciljevi
 // ==================== HELPER FUNKCIJE ====================
-
-// Generiše realistične podatke o prisustvu
-function generateAttendance(attendanceRate: number): AttendanceRecord[] {
-  const records: AttendanceRecord[] = [];
-  const daysToGenerate = 30; // Posljednjih 30 dana
-
-  for (let i = 0; i < daysToGenerate; i++) {
-    const date = new Date();
-    date.setDate(date.getDate() - i);
-
-    // Preskači vikende
-    const dayOfWeek = date.getDay();
-    if (dayOfWeek === 0 || dayOfWeek === 6) continue;
-
-    // Realistično prisustvo na osnovu rate
-    const present = Math.random() < attendanceRate;
-
-    records.push({
-      date: date.toISOString().split("T")[0],
-      present,
-    });
-  }
-
-  return records;
-}
 
 // ==================== HELPER FUNKCIJE ZA DOBIJANJE PODATAKA ====================
 
@@ -1435,13 +1381,6 @@ export function getTotalStats() {
   const totalStudents = students.length;
   const totalMualims = mualims.length;
 
-  // Izračunaj današnje prisustvo
-  const today = new Date().toISOString().split("T")[0];
-  const presentToday = students.filter(s => {
-    const todayRecord = s.attendance.find(a => a.date === today);
-    return todayRecord?.present === true;
-  }).length;
-
   // Prosječan napredak
   const avgProgress = Math.round(
     students.reduce((sum, s) => {
@@ -1453,7 +1392,7 @@ export function getTotalStats() {
   return {
     totalStudents,
     totalMualims,
-    presentToday,
+    presentToday: 0,
     totalToday: totalStudents,
     avgProgress,
   };
@@ -1464,12 +1403,6 @@ export function getMualimStats(mualimId: number) {
   const myStudents = getStudentsByMualimId(mualimId);
   const totalStudents = myStudents.length;
 
-  const today = new Date().toISOString().split("T")[0];
-  const presentToday = myStudents.filter(s => {
-    const todayRecord = s.attendance.find(a => a.date === today);
-    return todayRecord?.present === true;
-  }).length;
-
   const avgProgress = Math.round(
     myStudents.reduce((sum, s) => {
       const studentAvg = (s.progress.akida + s.progress.fikh + s.progress.ahlak + s.progress.sira + s.progress.kuran) / 5;
@@ -1479,7 +1412,7 @@ export function getMualimStats(mualimId: number) {
 
   return {
     totalStudents,
-    presentToday,
+    presentToday: 0,
     avgProgress,
     classesToday: 3, // Mock data
   };
@@ -1590,7 +1523,6 @@ export function addNewStudent(
       sira: 0,
       kuran: 0,
     },
-    attendance: [],
     badges: [],
     notes: data.notes || "",
   };

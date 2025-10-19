@@ -18,7 +18,6 @@ export interface Student {
     sira: number;
     kuran: number;
   };
-  attendance: AttendanceRecord[];
   badges: string[];
   notes?: string;
 }
@@ -42,16 +41,11 @@ export interface Parent {
   childrenIds: number[];
 }
 
-export interface AttendanceRecord {
-  date: string;
-  present: boolean;
-}
-
 export interface StudentNote {
   id: number;
   studentId: number;
   mualimId: number;
-  category: "behavior" | "progress" | "attendance" | "general";
+  category: "behavior" | "progress" | "general";
   content: string;
   isPrivate: boolean;
   createdAt: string;

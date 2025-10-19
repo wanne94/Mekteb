@@ -281,38 +281,6 @@ export default function MualimStudentDetailPage() {
           </div>
         </div>
 
-        {/* Prisustvo historija */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Historija prisustva</CardTitle>
-            <CardDescription>Posljednjih 10 časova</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Datum</TableHead>
-                  <TableHead className="text-center">Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {student.attendance.slice(0, 10).map((record, index) => (
-                  <TableRow key={index}>
-                    <TableCell className="font-medium">{record.date}</TableCell>
-                    <TableCell className="text-center text-2xl">
-                      {record.present ? (
-                        <span className="text-green-600">✓</span>
-                      ) : (
-                        <span className="text-red-600">–</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-
         {/* Napomene mualima */}
         <Card className="mb-8">
           <CardHeader>

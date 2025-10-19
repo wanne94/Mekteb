@@ -20,12 +20,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { getAllStudentsByStepen, stepenNames } from "@/lib/mockStudents";
-import {
-  getAttendanceDaysForStepen,
-  getAttendanceStats,
-  hasAttendanceForDate,
-  getAttendanceForDate,
-} from "@/lib/mockStepenAttendance";
 import { getPlansForStepen } from "@/lib/mockStepenPlans";
 
 interface PageProps {
@@ -39,12 +33,6 @@ export default function StepenPage({ params }: PageProps) {
   const [students, setStudents] = useState<ReturnType<typeof getAllStudentsByStepen>>([]);
   const [stepenName, setStepenName] = useState("");
 
-  // State za prisustvo
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
-  const [absentStudents, setAbsentStudents] = useState<Set<number>>(new Set());
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editingDate, setEditingDate] = useState("");
-  const [editingAttendance, setEditingAttendance] = useState<{ [key: number]: boolean }>({});
 
   // State za plan i program
   const [plans, setPlans] = useState<ReturnType<typeof getPlansForStepen>>([]);
@@ -82,48 +70,6 @@ export default function StepenPage({ params }: PageProps) {
     );
   }
 
-  const attendanceDays = getAttendanceDaysForStepen(stepenId);
-
-  // Handler za masovno označavanje prisustva
-  const handleToggleAbsent = (studentId: number) => {
-    const newSet = new Set(absentStudents);
-    if (newSet.has(studentId)) {
-      newSet.delete(studentId);
-    } else {
-      newSet.add(studentId);
-    }
-    setAbsentStudents(newSet);
-  };
-
-  const handleSubmitAttendance = () => {
-    const presentCount = students.length - absentStudents.size;
-    alert(
-      `Prisustvo sačuvano za ${selectedDate}!\n\nPrisutni: ${presentCount}/${students.length}\nOdsutni: ${absentStudents.size}/${students.length}`
-    );
-    // Ovdje bi bila logika za spremanje u bazu
-    setAbsentStudents(new Set());
-  };
-
-  // Handler za uređivanje prisustva
-  const handleEditAttendance = (date: string) => {
-    setEditingDate(date);
-    const attendance = getAttendanceForDate(stepenId, date);
-    if (attendance) {
-      const attendanceMap: { [key: number]: boolean } = {};
-      attendance.records.forEach((record) => {
-        attendanceMap[record.studentId] = record.present;
-      });
-      setEditingAttendance(attendanceMap);
-      setEditDialogOpen(true);
-    }
-  };
-
-  const handleSaveEditedAttendance = () => {
-    const presentCount = Object.values(editingAttendance).filter(Boolean).length;
-    alert(`Prisustvo ažurirano za ${editingDate}!\n\nPrisutni: ${presentCount}/${students.length}`);
-    setEditDialogOpen(false);
-    // Ovdje bi bila logika za spremanje u bazu
-  };
 
   // Handler za dodavanje plana
   const handleAddPlan = () => {
@@ -155,9 +101,8 @@ export default function StepenPage({ params }: PageProps) {
 
         {/* Tabs */}
         <Tabs defaultValue="pregled" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8">
+          <TabsList className="grid w-full grid-cols-2 mb-8">
             <TabsTrigger value="pregled">📊 Pregled</TabsTrigger>
-            <TabsTrigger value="prisustvo">📅 Prisustvo</TabsTrigger>
             <TabsTrigger value="plan">📝 Plan i Program</TabsTrigger>
           </TabsList>
 
@@ -247,158 +192,7 @@ export default function StepenPage({ params }: PageProps) {
             </Card>
           </TabsContent>
 
-          {/* TAB 2: PRISUSTVO */}
-          <TabsContent value="prisustvo">
-            <div className="space-y-8">
-              {/* Masovno označavanje prisustva */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>📍 Označi prisustvo za određeni datum</CardTitle>
-                  <CardDescription>
-                    Odaberi datum i označi samo ODSUTNE učenike. Ostali su automatski prisutni.
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {/* Date Picker */}
-                  <div>
-                    <Label htmlFor="attendance-date">Datum mekteba</Label>
-                    <input
-                      id="attendance-date"
-                      type="date"
-                      value={selectedDate}
-                      onChange={(e) => setSelectedDate(e.target.value)}
-                      className="mt-2 flex h-10 w-full md:w-1/2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-                      max={new Date().toISOString().split("T")[0]}
-                    />
-                  </div>
-
-                  {/* Provjera da li već postoji prisustvo za taj datum */}
-                  {hasAttendanceForDate(stepenId, selectedDate) && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                      <p className="text-sm text-amber-800">
-                        ⚠️ Prisustvo za ovaj datum već postoji. Ako nastavite, postojeće prisustvo će biti
-                        ažurirano.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Lista učenika */}
-                  <div>
-                    <Label className="text-base font-semibold">Označi odsutne učenike</Label>
-                    <p className="text-sm text-slate-500 mb-4">
-                      Svi učenici su prisutni osim označenih
-                    </p>
-                    <div className="space-y-3 max-h-96 overflow-y-auto border rounded-lg p-4">
-                      {students.map((student) => (
-                        <div
-                          key={student.id}
-                          className="flex items-center space-x-3 p-2 rounded hover:bg-slate-50"
-                        >
-                          <Checkbox
-                            id={`absent-${student.id}`}
-                            checked={absentStudents.has(student.id)}
-                            onCheckedChange={() => handleToggleAbsent(student.id)}
-                          />
-                          <label
-                            htmlFor={`absent-${student.id}`}
-                            className="flex-1 text-sm font-medium cursor-pointer"
-                          >
-                            {student.ime} {student.prezime}
-                          </label>
-                          {absentStudents.has(student.id) && (
-                            <Badge variant="destructive" className="text-xs">
-                              Odsutan
-                            </Badge>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Submit */}
-                  <div className="pt-4 border-t">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="text-sm text-slate-600">
-                        <span className="font-semibold text-green-600">
-                          Prisutni: {students.length - absentStudents.size}
-                        </span>
-                        {" / "}
-                        <span className="font-semibold text-red-600">
-                          Odsutni: {absentStudents.size}
-                        </span>
-                        {" / "}
-                        <span>Ukupno: {students.length}</span>
-                      </div>
-                    </div>
-                    <Button onClick={handleSubmitAttendance} className="w-full" size="lg">
-                      Sačuvaj prisustvo
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Lista dana mekteba */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>📅 Dani mekteba - Historija prisustva</CardTitle>
-                  <CardDescription>
-                    Lista svih prethodnih dana kada je mekteb održan sa mogućnošću uređivanja
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  {attendanceDays.length === 0 ? (
-                    <p className="text-center text-slate-500 py-8">
-                      Još nema evidentiranog prisustva za ovaj stepen.
-                    </p>
-                  ) : (
-                    <div className="space-y-3">
-                      {attendanceDays.map((day) => {
-                        const stats = getAttendanceStats(stepenId, day.date);
-                        const percentage = Math.round((stats.present / stats.total) * 100);
-                        return (
-                          <div
-                            key={day.date}
-                            className="flex items-center justify-between p-4 border rounded-lg hover:bg-slate-50"
-                          >
-                            <div className="flex-1">
-                              <p className="font-semibold text-slate-900">
-                                {new Date(day.date).toLocaleDateString("bs-BA", {
-                                  weekday: "long",
-                                  year: "numeric",
-                                  month: "long",
-                                  day: "numeric",
-                                })}
-                              </p>
-                              <p className="text-sm text-slate-600 mt-1">
-                                <span className="text-green-600 font-medium">
-                                  {stats.present} prisutnih
-                                </span>
-                                {" • "}
-                                <span className="text-red-600 font-medium">
-                                  {stats.absent} odsutnih
-                                </span>
-                                {" • "}
-                                <span>{percentage}% prisustvo</span>
-                              </p>
-                            </div>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleEditAttendance(day.date)}
-                            >
-                              Uredi
-                            </Button>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
-
-          {/* TAB 3: PLAN I PROGRAM */}
+          {/* TAB 2: PLAN I PROGRAM */}
           <TabsContent value="plan">
             <div className="space-y-8">
               {/* Forma za dodavanje plana */}
@@ -491,68 +285,6 @@ export default function StepenPage({ params }: PageProps) {
             </div>
           </TabsContent>
         </Tabs>
-
-        {/* Dialog za uređivanje prisustva */}
-        <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Uredi prisustvo</DialogTitle>
-              <DialogDescription>
-                {editingDate &&
-                  new Date(editingDate).toLocaleDateString("bs-BA", {
-                    weekday: "long",
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-3 py-4">
-              {students.map((student) => (
-                <div
-                  key={student.id}
-                  className="flex items-center justify-between p-3 border rounded-lg"
-                >
-                  <span className="font-medium">
-                    {student.ime} {student.prezime}
-                  </span>
-                  <div className="flex items-center space-x-4">
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`edit-present-${student.id}`}
-                        checked={editingAttendance[student.id] === true}
-                        onCheckedChange={() =>
-                          setEditingAttendance({ ...editingAttendance, [student.id]: true })
-                        }
-                      />
-                      <Label htmlFor={`edit-present-${student.id}`} className="text-green-600">
-                        Prisutan
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`edit-absent-${student.id}`}
-                        checked={editingAttendance[student.id] === false}
-                        onCheckedChange={() =>
-                          setEditingAttendance({ ...editingAttendance, [student.id]: false })
-                        }
-                      />
-                      <Label htmlFor={`edit-absent-${student.id}`} className="text-red-600">
-                        Odsutan
-                      </Label>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setEditDialogOpen(false)}>
-                Otkaži
-              </Button>
-              <Button onClick={handleSaveEditedAttendance}>Sačuvaj izmjene</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
       </div>
     </div>
   );

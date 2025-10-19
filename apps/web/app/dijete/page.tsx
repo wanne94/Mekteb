@@ -33,15 +33,6 @@ export default function DijetePage() {
       5
   );
 
-  // Ukupno prisustvo
-  const totalAttendance = student.attendance.length;
-  const presentCount = student.attendance.filter((a) => a.present).length;
-  const attendancePercentage = totalAttendance > 0
-    ? Math.round((presentCount / totalAttendance) * 100)
-    : 0;
-
-  // Zadnjih 10 časova za tabelu
-  const recentAttendance = student.attendance.slice(0, 10);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -80,17 +71,6 @@ export default function DijetePage() {
               <CardContent>
                 <p className="text-2xl font-bold text-slate-900">
                   {stepenNames[student.stepen as keyof typeof stepenNames]}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Ukupno prisustvo</CardTitle>
-                <CardDescription>Svi časovi</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-4xl font-bold text-green-600">
-                  {attendancePercentage}% ({presentCount}/{totalAttendance})
                 </p>
               </CardContent>
             </Card>
@@ -336,50 +316,6 @@ export default function DijetePage() {
             );
           })()}
         </div>
-
-        {/* SEKCIJA 5: MOJE PRISUSTVO */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Moje prisustvo</h2>
-          <Card>
-            <CardHeader>
-              <CardTitle>Posljednjih 10 časova</CardTitle>
-              <CardDescription>
-                Prisutan/a: {recentAttendance.filter((a) => a.present).length}/{recentAttendance.length} časova
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Datum</TableHead>
-                    <TableHead className="text-center">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recentAttendance.map((record, index) => (
-                    <TableRow key={index}>
-                      <TableCell className="font-medium">
-                        {new Date(record.date).toLocaleDateString("bs-BA", {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        })}
-                      </TableCell>
-                      <TableCell className="text-center text-2xl">
-                        {record.present ? (
-                          <span className="text-green-600">✓</span>
-                        ) : (
-                          <span className="text-red-600">–</span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </div>
-
       </div>
     </div>
   );

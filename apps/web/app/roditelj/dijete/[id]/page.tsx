@@ -41,16 +41,6 @@ export default function DijeteDetaljPage({ params }: { params: { id: string } })
       5
   );
 
-  // Prisustvo ovaj mjesec (zadnjih 20 dana)
-  const recentAttendance = child.attendance.slice(0, 20);
-  const presentCount = recentAttendance.filter((a) => a.present).length;
-  const attendancePercentage = Math.round(
-    (presentCount / recentAttendance.length) * 100
-  );
-
-  // Zadnjih 10 časova za detaljan prikaz
-  const last10 = child.attendance.slice(0, 10);
-  const presentIn10 = last10.filter((a) => a.present).length;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -82,16 +72,6 @@ export default function DijeteDetaljPage({ params }: { params: { id: string } })
                 <span className="font-medium">
                   {mualim ? `${mualim.firstName} ${mualim.lastName}` : "N/A"}
                 </span>
-              </div>
-
-              <div>
-                <div className="flex justify-between text-sm text-slate-600 mb-1">
-                  <span>Prisustvo ovaj mjesec</span>
-                  <span className="font-semibold text-green-600">
-                    {attendancePercentage}%
-                  </span>
-                </div>
-                <Progress value={attendancePercentage} className="h-2" />
               </div>
 
               <div>
@@ -284,47 +264,6 @@ export default function DijeteDetaljPage({ params }: { params: { id: string } })
               </div>
             );
           })()}
-        </div>
-
-        {/* SEKCIJA 4: PRISUSTVO - POSLJEDNJIH 10 ČASOVA */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">
-            Prisustvo - posljednjih 10 časova
-          </h2>
-          <Card>
-            <CardHeader>
-              <CardDescription>
-                Prisutan/a: {presentIn10}/10 časova ({Math.round((presentIn10 / 10) * 100)}%)
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                {last10.map((record, index) => {
-                  const formattedDate = new Date(record.date).toLocaleDateString("bs-BA", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  });
-
-                  return (
-                    <div
-                      key={index}
-                      className="flex items-center justify-between p-2 rounded border border-slate-200"
-                    >
-                      <span className="text-sm">{formattedDate}</span>
-                      <span className="text-2xl">
-                        {record.present ? (
-                          <span className="text-green-600">✓</span>
-                        ) : (
-                          <span className="text-red-600">–</span>
-                        )}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
     </div>

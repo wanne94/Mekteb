@@ -74,21 +74,6 @@ export default function AdminPage() {
     }
   }
 
-  // Danas prisutni/odsutni učenici (uzimamo prvih 8)
-  const today = new Date().toISOString().split("T")[0];
-  const presentStudents = students
-    .filter((s) => {
-      const todayRecord = s.attendance.find((a) => a.date === today);
-      return todayRecord?.present === true;
-    })
-    .slice(0, 8);
-
-  const absentStudents = students
-    .filter((s) => {
-      const todayRecord = s.attendance.find((a) => a.date === today);
-      return todayRecord?.present === false;
-    })
-    .slice(0, 5);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -131,20 +116,6 @@ export default function AdminPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-slate-900">{stats.totalMualims}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Prisustvo danas</CardTitle>
-                <CardDescription>Prisutnih učenika</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-4xl font-bold text-green-600">
-                  {stats.presentToday}/{stats.totalToday}
-                </p>
-                <p className="text-sm text-slate-500 mt-1">
-                  {Math.round((stats.presentToday / stats.totalToday) * 100)}%
-                </p>
               </CardContent>
             </Card>
             <Card>
@@ -317,60 +288,6 @@ export default function AdminPage() {
                 </CardContent>
               </Card>
             ))}
-          </div>
-        </div>
-
-        {/* SEKCIJA 4: PRISUSTVO PREGLED */}
-        <div className="mb-12">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Prisustvo danas</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            {/* Prisutni */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-green-600">Prisutni učenici</CardTitle>
-                <CardDescription>{presentStudents.length} učenika prisutno</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-2">
-                  {presentStudents.map((student) => (
-                    <li key={student.id} className="flex items-center justify-between">
-                      <span className="text-sm">
-                        {student.firstName} {student.lastName}
-                      </span>
-                      <Badge variant="outline">{stepenNames[student.stepen as keyof typeof stepenNames]}</Badge>
-                    </li>
-                  ))}
-                </ul>
-                {presentStudents.length === 0 && (
-                  <p className="text-sm text-slate-500">Nema podataka za danas</p>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Odsutni */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-red-600">Odsutni učenici</CardTitle>
-                <CardDescription>{absentStudents.length} učenika odsutno</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ul className="space-y-2">
-                  {absentStudents.map((student) => (
-                    <li key={student.id} className="flex items-center justify-between">
-                      <span className="text-sm">
-                        {student.firstName} {student.lastName}
-                      </span>
-                      <Badge variant="outline">{stepenNames[student.stepen as keyof typeof stepenNames]}</Badge>
-                    </li>
-                  ))}
-                </ul>
-                {absentStudents.length === 0 && (
-                  <p className="text-sm text-green-600 font-medium">
-                    Svi učenici prisutni! 🎉
-                  </p>
-                )}
-              </CardContent>
-            </Card>
           </div>
         </div>
 
