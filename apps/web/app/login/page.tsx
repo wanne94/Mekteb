@@ -44,6 +44,27 @@ export default function LoginPage() {
     }
   };
 
+  const handleQuickLogin = (email: string, password: string) => {
+    setError("");
+    setIsLoading(true);
+
+    // Pokušaj login
+    const session = mockLogin(email, password);
+
+    if (session) {
+      // Postavi cookie za middleware (client-side cookie)
+      document.cookie = `mekteb_auth_session=${JSON.stringify(session)}; path=/; max-age=86400`;
+
+      // Uspješan login - redirectuj na odgovarajući dashboard
+      const redirectPath = getDefaultRedirectPath(session.role);
+      router.push(redirectPath);
+    } else {
+      // Neuspješan login
+      setError("Pogrešan email ili lozinka");
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <Card className="w-full max-w-md">
@@ -93,24 +114,48 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          {/* Demo Korisnici (samo za development) */}
+          {/* Quick Login (samo za development) */}
           <div className="mt-6 pt-6 border-t">
             <p className="text-xs text-gray-500 text-center mb-3">
-              Demo korisnici za testiranje:
+              Brza prijava za testiranje:
             </p>
-            <div className="text-xs text-gray-600 space-y-1">
-              <div>
-                <strong>Admin:</strong> admin@mekteb.ba / admin123
-              </div>
-              <div>
-                <strong>Mualim:</strong> haris.softic@mekteb.ba / mualim123
-              </div>
-              <div>
-                <strong>Roditelj:</strong> mustafa.mahmutovic@email.ba / roditelj123
-              </div>
-              <div>
-                <strong>Dijete:</strong> ahmed.mahmutovic@mekteb.ba / dijete123
-              </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleQuickLogin("admin@mekteb.ba", "admin123")}
+                disabled={isLoading}
+                className="text-xs"
+              >
+                Prijavi se kao Admin
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleQuickLogin("haris.softic@mekteb.ba", "mualim123")}
+                disabled={isLoading}
+                className="text-xs"
+              >
+                Prijavi se kao Mualim
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleQuickLogin("mustafa.mahmutovic@email.ba", "roditelj123")}
+                disabled={isLoading}
+                className="text-xs"
+              >
+                Prijavi se kao Roditelj
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleQuickLogin("ahmed.mahmutovic@mekteb.ba", "dijete123")}
+                disabled={isLoading}
+                className="text-xs"
+              >
+                Prijavi se kao Dijete
+              </Button>
             </div>
           </div>
         </CardContent>

@@ -1,99 +1,121 @@
-# Plan: Dodavanje loga u Header
+# Plan: Dodavanje Quick Login Dugmadi na Login Stranici
 
-**Datum:** 2025-10-19
+**Datum:** 2025-10-20
 
 ## 🎯 Cilj
 
-Dodati logo s lijeve strane u Header komponentu umjesto teksta "Mekteb".
+Umjesto ispisanih tekstualnih kredencijala ispod forme za login, dodati dugmad koja omogućavaju brzu prijavu klikom za svaku ulogu (Admin, Mualim, Roditelj, Dijete).
 
 ## 🔍 Analiza
 
 Trenutno stanje:
-- Header komponenta nalazi se u `/apps/web/components/Header.tsx`
-- Logo je trenutno samo tekst "Mekteb" (linija 108)
-- Ne postoji logo fajl u projektu
-- Trebam kreirati SVG logo i ažurirati Header komponentu
+- Login stranica se nalazi u `/apps/web/app/login/page.tsx`
+- Kredencijali su ispisani kao tekst u demo sekciji (linije 96-115)
+- Korisnik mora ručno kucati email i lozinku
+- Potrebno je dodati dugmad koja automatski prijavljuju korisnika za odgovarajuću ulogu
 
 ## 📋 TODO Lista
 
-### [ ] 1. Kreirati SVG logo fajl
-- Napraviti profesionalan SVG logo za Mekteb
-- Smjestiti ga u `/apps/web/public/` folder
-- Logo treba biti jednostavan i relevantan za islamsku školu
+### [ ] 1. Kreirati funkciju za brzu prijavu
+- Napraviti `handleQuickLogin(email: string, password: string)` funkciju
+- Funkcija će direktno pozvati mockLogin bez potrebe za popunjavanjem polja
+- Funkcija će automatski preusmeriti korisnika na odgovarajući dashboard
 
-### [ ] 2. Ažurirati Header komponentu
-- Zamijeniti tekst "Mekteb" sa Image komponentom
-- Koristiti Next.js Image komponentu za optimizaciju
-- Osigurati da logo bude responzivan (desktop i mobile)
+### [ ] 2. Zamijeniti tekstualnu sekciju sa dugmadima
+- Ukloniti postojeću demo sekciju sa ispisanim kredencijalima (linije 96-115)
+- Dodati 4 dugmeta: "Prijavi se kao Admin", "Prijavi se kao Mualim", "Prijavi se kao Roditelj", "Prijavi se kao Dijete"
+- Stilizovati dugmad da budu jasna i lako uočljiva
+- Koristiti postojeće Button komponente
 
-### [ ] 3. Testirati prikaz loga
-- Provjeriti da li logo pravilno prikazuje na desktop verziji
-- Provjeriti da li logo pravilno prikazuje na mobile verziji
-- Provjeriti da link ka dashboard-u i dalje radi
+### [ ] 3. Testirati funkcionalnost
+- Testirati svako dugme da pravilno prijavljuje korisnika
+- Provjeriti da svaka uloga vodi na odgovarajući dashboard
+- Provjeriti da ručni login i dalje radi
 
 ## 📝 Napomene
 
-- Logo će imati dimenzije koje odgovaraju trenutnom headeru (visina oko 40px)
-- Logo će biti klikkabilan i voditi na role-based dashboard
-- Koristiti Next.js Image komponentu za optimizaciju
+**Kredencijali koji će biti korišteni:**
+- Admin: admin@mekteb.ba / admin123
+- Mualim: haris.softic@mekteb.ba / mualim123
+- Roditelj: mustafa.mahmutovic@email.ba / roditelj123
+- Dijete: ahmed.mahmutovic@mekteb.ba / dijete123
+
+**Pristup:**
+- Jednostavna promjena - minimalno uticaja na postojeći kod
+- Očuvati postojeću funkcionalnost ručnog logina
+- Dugmad će koristiti varijante Button komponente za vizuelnu razliku
 
 ---
 
 ## 🔄 Progres
 
-- [✅] Zadatak 1: Kreirati SVG logo fajl
-- [✅] Zadatak 2: Ažurirati Header komponentu
-- [✅] Zadatak 3: Testirati prikaz loga
+- [✅] Zadatak 1: Kreirati funkciju za brzu prijavu
+- [✅] Zadatak 2: Zamijeniti tekstualnu sekciju sa dugmadima
+- [✅] Zadatak 3: Testirati funkcionalnost
 
 ## ✅ Review Sekcija
 
 ### Sažetak Promjena
 
-Uspješno je dodat logo u Header komponentu umjesto teksta "Mekteb".
+Uspješno su dodati quick login dugmad na login stranici umjesto tekstualne liste kredencijala.
 
 #### Izmjene u Postojećim Fajlovima
 
-**1. Header.tsx** (`/apps/web/components/Header.tsx`)
-- **Import-i:** Dodat import za Next.js `Image` komponentu (linija 5)
-- **Logo sekcija:** Zamijenjen tekst "Mekteb" sa Image komponentom (linije 109-116)
-  - Source: `/mekteb-logo.jpg`
-  - Dimenzije: 50x50px
-  - Priority loading za brži prikaz
-  - Alt tekst: "Mekteb Logo"
-  - Klase: `object-contain` za održavanje proporcija
+**1. Login Page** (`/apps/web/app/login/page.tsx`)
 
-#### Novi Fajlovi
+**a) Nova funkcija: handleQuickLogin** (linije 47-66)
+- Kreirana funkcija koja prima email i password kao parametre
+- Direktno poziva `mockLogin()` bez potrebe za popunjavanjem input polja
+- Automatski postavlja session cookie i preusmerava korisnika na odgovarajući dashboard
+- Ima isti error handling kao i `handleSubmit` funkcija
 
-**2. Logo fajl** (`/apps/web/public/mekteb-logo.jpg`)
-- Zeleni logo sa džamijom (minareti i kupola)
-- Stilizovano arapsko pismo "dzhb"
-- Dimenzije: optimizovane za web prikaz
-- Optimizovan Next.js Image komponentom
+**b) Zamijenjena demo sekcija** (linije 117-161)
+- Uklonjena tekstualna lista sa kredencijalima
+- Dodato 4 dugmeta u grid layoutu (2x2):
+  - "Prijavi se kao Admin" - admin@mekteb.ba
+  - "Prijavi se kao Mualim" - haris.softic@mekteb.ba
+  - "Prijavi se kao Roditelj" - mustafa.mahmutovic@email.ba
+  - "Prijavi se kao Dijete" - ahmed.mahmutovic@mekteb.ba
+- Dugmad koriste `variant="outline"` za vizuelnu razliku od glavnog login dugmeta
+- Sva dugmad su disabled tokom loading stanja
+- Manji font (text-xs) za kompaktniji prikaz
 
 ### Funkcionalnost
 
-**Logo prikaz:**
-- Logo se prikazuje u gornjem lijevom uglu headera
-- Klikkabilan je i vodi ka role-based dashboard-u (kao i prethodni tekst)
-- Responzivan na svim uređajima
-- Optimizovan za brzo učitavanje (priority flag)
+**Quick Login Dugmad:**
+- Omogućavaju brzu prijavu jednim klikom bez unosa kredencijala
+- Automatski prijavljuju korisnika i preusmeravaju na role-based dashboard
+- Disabled tokom procesa prijavljivanja
+- Grid layout (2x2) za ujednačen i organizovan prikaz
 
-**Tehničke karakteristike:**
-- Next.js Image komponenta za automatsku optimizaciju
-- `object-contain` klasa održava proporcije loga
-- Priority loading osigurava da se logo učita odmah
-- Alt tekst poboljšava pristupačnost
+**Očuvana funkcionalnost:**
+- Ručni login i dalje radi potpuno normalno
+- Postojeća validacija i error handling ostaju nepromijenjeni
+- Loading stanja rade pravilno za obe metode prijave
+
+### Tehničke Karakteristike
+
+**Code Quality:**
+- Minimalne promjene postojećeg koda
+- DRY princip - zajednička logika u `handleQuickLogin`
+- Postojeće komponente (Button) korištene za konzistentnost
+- TypeScript: Nema type errors
+
+**UX Poboljšanja:**
+- Brža prijava za testiranje (1 klik umjesto kucanja)
+- Vizuelno jasnije i preglednije od tekstualne liste
+- Outline varijanta dugmadi jasno razdvaja demo login od pravog
 
 ### Testiranje
 
 ✅ **Build Status:** Uspješno - `npm run build:web` prolazi bez grešaka
-✅ **TypeScript:** Nema type errors
-✅ **Image Komponenta:** Ispravno implementirana sa Next.js optimizacijom
-✅ **Logo Fajl:** Uspješno kopiran u `/apps/web/public/` folder
+✅ **TypeScript:** Nema type errors u login page
+✅ **Kompilacija:** Login stranica uspješno kompajlirana
+✅ **Bundle Size:** Login page ostao kompaktan (3.36 kB)
 
 ### Napomene
 
-- Logo zadržava sve prethodne funkcionalnosti (link ka dashboard-u)
-- Logo je vidljiv i na desktop i na mobile verziji
-- Zelena boja loga odgovara temi aplikacije
-- Logo je relevantan za islamsku školu (džamija i arapsko pismo)
+- Quick login dugmad su namijenjena samo za development/testiranje
+- Postojeća funkcionalnost ručnog logina potpuno očuvana
+- Grid layout osigurava responsivan prikaz na svim uređajima
+- Dugmad koriste iste kredencijale koji su prije bili ispisani u tekstualnoj formi
