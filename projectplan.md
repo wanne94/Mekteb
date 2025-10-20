@@ -1,121 +1,94 @@
-# Plan: Dodavanje Quick Login Dugmadi na Login Stranici
+# Plan: Rješavanje Vercel Build Error-a
 
 **Datum:** 2025-10-20
 
-## 🎯 Cilj
+## 🎯 Problem
 
-Umjesto ispisanih tekstualnih kredencijala ispod forme za login, dodati dugmad koja omogućavaju brzu prijavu klikom za svaku ulogu (Admin, Mualim, Roditelj, Dijete).
+Vercel build pada sa greškom:
+```
+Module not found: Can't resolve '@/lib/mockStepenAttendance'
+./app/mualim/stepen/[id]/page.tsx
+```
 
 ## 🔍 Analiza
 
-Trenutno stanje:
-- Login stranica se nalazi u `/apps/web/app/login/page.tsx`
-- Kredencijali su ispisani kao tekst u demo sekciji (linije 96-115)
-- Korisnik mora ručno kucati email i lozinku
-- Potrebno je dodati dugmad koja automatski prijavljuju korisnika za odgovarajuću ulogu
+**Razlog:**
+- U root folderu postoji STARI `app/` folder (20 fajlova) sa zastarelim kodom
+- Stari `app/mualim/stepen/[id]/page.tsx` pokušava da importuje nepostojeći `@/lib/mockStepenAttendance`
+- Vercel build-uje root projekat umjesto `apps/web` workspace-a
+
+**Trenutna struktura:**
+```
+/Mekteb
+  ├── app/                    # STARI folder (zastareli kod)
+  ├── components/             # STARI folder
+  ├── lib/                    # STARI folder
+  ├── next.config.ts          # Root Next.js config
+  ├── apps/
+  │   └── web/                # FUNKCIONALNI projekat (workspace)
+  │       ├── app/            # Novi funkcionalni kod
+  │       ├── components/
+  │       ├── lib/
+  │       └── next.config.ts
+  └── packages/
+      └── shared/
+```
+
+**Problem:** Dva paralelna projekta - stari (root) i novi (apps/web)
+
+## 💡 Rješenje
+
+**Preporučeno: Obrisati stare foldere i konfigurišati Vercel za workspace**
+
+### Prednosti:
+- ✅ Čista kod struktura
+- ✅ Uklanja zastarele fajlove
+- ✅ Pravilno koristi monorepo workspace strukturu
+- ✅ Izbjegava konfuziju između starog i novog koda
+- ✅ Jedan izvor istine
 
 ## 📋 TODO Lista
 
-### [ ] 1. Kreirati funkciju za brzu prijavu
-- Napraviti `handleQuickLogin(email: string, password: string)` funkciju
-- Funkcija će direktno pozvati mockLogin bez potrebe za popunjavanjem polja
-- Funkcija će automatski preusmeriti korisnika na odgovarajući dashboard
+### [ ] Task 1: Backup pregled - Provjeriti stare foldere
+- Uporediti stari `app/mualim/stepen/[id]/page.tsx` sa novim u `apps/web`
+- Provjeriti da li postoji nešto važno u starim folderima što nedostaje u novom
 
-### [ ] 2. Zamijeniti tekstualnu sekciju sa dugmadima
-- Ukloniti postojeću demo sekciju sa ispisanim kredencijalima (linije 96-115)
-- Dodati 4 dugmeta: "Prijavi se kao Admin", "Prijavi se kao Mualim", "Prijavi se kao Roditelj", "Prijavi se kao Dijete"
-- Stilizovati dugmad da budu jasna i lako uočljiva
-- Koristiti postojeće Button komponente
+### [ ] Task 2: Očistiti root projekat
+- Obrisati stari `app/` folder (20 fajlova)
+- Obrisati stari `components/` folder
+- Obrisati stari `lib/` folder
+- Obrisati `next.config.ts` iz roota
+- Obrisati `middleware.ts` iz roota (ako postoji duplicate)
 
-### [ ] 3. Testirati funkcionalnost
-- Testirati svako dugme da pravilno prijavljuje korisnika
-- Provjeriti da svaka uloga vodi na odgovarajući dashboard
-- Provjeriti da ručni login i dalje radi
+### [ ] Task 3: Testirati build lokalno
+- Pokrenuti `npm run build:web` i provjeriti da prolazi
+
+### [ ] Task 4: Git commit i push
+- Commit promjena sa opisom
+- Push na GitHub
+- Vercel će automatski triggerovati novi build
+
+### [ ] Task 5: Verifikacija
+- Provjeriti Vercel build log
+- Verifikovati da build prolazi uspješno
 
 ## 📝 Napomene
 
-**Kredencijali koji će biti korišteni:**
-- Admin: admin@mekteb.ba / admin123
-- Mualim: haris.softic@mekteb.ba / mualim123
-- Roditelj: mustafa.mahmutovic@email.ba / roditelj123
-- Dijete: ahmed.mahmutovic@mekteb.ba / dijete123
-
-**Pristup:**
-- Jednostavna promjena - minimalno uticaja na postojeći kod
-- Očuvati postojeću funkcionalnost ručnog logina
-- Dugmad će koristiti varijante Button komponente za vizuelnu razliku
+- **VAŽNO:** Prije brisanja provjeriti da svi važni fajlovi postoje u `apps/web`
+- Svi stari fajlovi su vjerovatno duplicate novijih verzija u `apps/web`
+- Nakon čišćenja, Vercel će automatski detektovati i build-ovati `apps/web` workspace
+- **NE TREBA** `vercel-build` script jer se deploy-uje preko GitHub integracije
 
 ---
 
 ## 🔄 Progres
 
-- [✅] Zadatak 1: Kreirati funkciju za brzu prijavu
-- [✅] Zadatak 2: Zamijeniti tekstualnu sekciju sa dugmadima
-- [✅] Zadatak 3: Testirati funkcionalnost
+- [ ] Task 1: Backup pregled
+- [ ] Task 2: Očistiti root projekat
+- [ ] Task 3: Testirati build lokalno
+- [ ] Task 4: Git commit i push
+- [ ] Task 5: Verifikacija
 
 ## ✅ Review Sekcija
 
-### Sažetak Promjena
-
-Uspješno su dodati quick login dugmad na login stranici umjesto tekstualne liste kredencijala.
-
-#### Izmjene u Postojećim Fajlovima
-
-**1. Login Page** (`/apps/web/app/login/page.tsx`)
-
-**a) Nova funkcija: handleQuickLogin** (linije 47-66)
-- Kreirana funkcija koja prima email i password kao parametre
-- Direktno poziva `mockLogin()` bez potrebe za popunjavanjem input polja
-- Automatski postavlja session cookie i preusmerava korisnika na odgovarajući dashboard
-- Ima isti error handling kao i `handleSubmit` funkcija
-
-**b) Zamijenjena demo sekcija** (linije 117-161)
-- Uklonjena tekstualna lista sa kredencijalima
-- Dodato 4 dugmeta u grid layoutu (2x2):
-  - "Prijavi se kao Admin" - admin@mekteb.ba
-  - "Prijavi se kao Mualim" - haris.softic@mekteb.ba
-  - "Prijavi se kao Roditelj" - mustafa.mahmutovic@email.ba
-  - "Prijavi se kao Dijete" - ahmed.mahmutovic@mekteb.ba
-- Dugmad koriste `variant="outline"` za vizuelnu razliku od glavnog login dugmeta
-- Sva dugmad su disabled tokom loading stanja
-- Manji font (text-xs) za kompaktniji prikaz
-
-### Funkcionalnost
-
-**Quick Login Dugmad:**
-- Omogućavaju brzu prijavu jednim klikom bez unosa kredencijala
-- Automatski prijavljuju korisnika i preusmeravaju na role-based dashboard
-- Disabled tokom procesa prijavljivanja
-- Grid layout (2x2) za ujednačen i organizovan prikaz
-
-**Očuvana funkcionalnost:**
-- Ručni login i dalje radi potpuno normalno
-- Postojeća validacija i error handling ostaju nepromijenjeni
-- Loading stanja rade pravilno za obe metode prijave
-
-### Tehničke Karakteristike
-
-**Code Quality:**
-- Minimalne promjene postojećeg koda
-- DRY princip - zajednička logika u `handleQuickLogin`
-- Postojeće komponente (Button) korištene za konzistentnost
-- TypeScript: Nema type errors
-
-**UX Poboljšanja:**
-- Brža prijava za testiranje (1 klik umjesto kucanja)
-- Vizuelno jasnije i preglednije od tekstualne liste
-- Outline varijanta dugmadi jasno razdvaja demo login od pravog
-
-### Testiranje
-
-✅ **Build Status:** Uspješno - `npm run build:web` prolazi bez grešaka
-✅ **TypeScript:** Nema type errors u login page
-✅ **Kompilacija:** Login stranica uspješno kompajlirana
-✅ **Bundle Size:** Login page ostao kompaktan (3.36 kB)
-
-### Napomene
-
-- Quick login dugmad su namijenjena samo za development/testiranje
-- Postojeća funkcionalnost ručnog logina potpuno očuvana
-- Grid layout osigurava responsivan prikaz na svim uređajima
-- Dugmad koriste iste kredencijale koji su prije bili ispisani u tekstualnoj formi
+(Biće popunjeno nakon završetka zadataka)
