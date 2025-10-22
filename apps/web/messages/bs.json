@@ -1,0 +1,248 @@
+{
+  "nav": {
+    "about": "O Nama",
+    "subjects": "Predmeti",
+    "levels": "Nivoi",
+    "enroll": "Upis",
+    "login": "Prijava"
+  },
+  "hero": {
+    "title": "Mekteb",
+    "subtitle": "Moderna aplikacija za praćenje napretka učenika u mektebu",
+    "description": "Sistem omogućava pregled podataka, prisustva i napretka kroz različite nivoe učenja"
+  },
+  "about": {
+    "title": "O Mektebu",
+    "description1": "Naš mekteb je moderna obrazovna institucija koja pruža kvalitetno islamsko obrazovanje djeci svih uzrasta. Kroz strukturiran program učenja, djeca stječu temeljno znanje o islamu, razvijaju lijepe moralne vrijednosti i grade čvrst temelj za svoj duhovni rast.",
+    "description2": "Svaki učenik prolazi kroz pet stepena učenja, pri čemu svaki stepen obuhvata pet glavnih predmeta: Akida (vjera), Fikh (propisi), Ahlak (moral), Sira (životopis Poslanika) i Kur'an sa Tedžvidom. Naši iskusni mualimi prate napredak svakog djeteta i prilagođavaju nastavu individualnim potrebama.",
+    "description3": "Roditelji imaju potpun uvid u napredak svog djeteta kroz naš online sistem, mogu komunicirati sa mualimima i pratiti koje oblasti su savladane, a koje zahtijevaju dodatnu pažnju.",
+    "closingText": "Pridružite se našoj zajednici i omogućite svom djetetu da stekne vrijedna znanja i postane dio pozitivnog okruženja koje podstiče lični i duhovni razvoj.",
+    "stats": {
+      "students": "Učenika",
+      "studentsDesc": "Aktivnih učenika u mektebu",
+      "teachers": "Mualima",
+      "teachersDesc": "Iskusnih i posvećenih predavača",
+      "classes": "Razreda",
+      "classesDesc": "Organizovanih razreda",
+      "levels": "Stepena",
+      "levelsDesc": "Nivoa obrazovanja"
+    }
+  },
+  "subjects": {
+    "title": "Šta Vaše Dijete Uči",
+    "subtitle": "Naš program obuhvata pet glavnih predmeta koji zajedno čine kompletno islamsko obrazovanje",
+    "note": "Napomena:",
+    "noteText": "Svi predmeti se predaju na svakom stepenu, sa postepenim povećanjem dubine i složenosti gradiva. Svaki učenik napreduje svojim tempom uz individualnu pažnju mualima.",
+    "list": {
+      "akida": {
+        "name": "Akida",
+        "title": "Islamsko Vjerovanje",
+        "description": "Djeca uče temelje islamske vjere - šest temelja imana, svojstva Allaha dž.š., meleke i njihove dužnosti, te vjerovanje u ahiret i Dan sudnji."
+      },
+      "fikh": {
+        "name": "Fikh",
+        "title": "Propisi Ibadeta",
+        "description": "Učimo pravila ibadeta - kako se pravilno klanja namaz, abdest, post, zekat i hadždž. Dijete stiče praktična znanja za svakodnevni život muslimana."
+      },
+      "ahlak": {
+        "name": "Ahlak",
+        "title": "Moralne Vrijednosti",
+        "description": "Razvijamo lijepe osobine ličnosti - iskrenost, poštenje, ljubav prema roditeljima, dobročinstvo prema komšijama i skromnost."
+      },
+      "sira": {
+        "name": "Sira",
+        "title": "Životopis Poslanika ﷺ",
+        "description": "Djeca uče o životu Muhammeda alejhis-selam - od rođenja, kroz objavu poslanstva, Medinski period, do posljednje hutbe."
+      },
+      "kuran": {
+        "name": "Kur'an i Tedžvid",
+        "title": "Časno Čitanje Kur'ana",
+        "description": "Učimo pravilno čitanje Kur'ana sa pravilima tedžvida, hafizu odabranih sura i ajeta, te razumijevanje značenja učenog."
+      }
+    }
+  },
+  "levels": {
+    "title": "Nivoi Učenja",
+    "subtitle": "Naš program je organizovan u pet stepena - od početnog do majstorskog nivoa. Svaki stepen traje 6-18 mjeseci, zavisno od tempa napretka djeteta.",
+    "closingText": "Svaki učenik napreduje svojim tempom. Naši mualimi kontinuirano prate napredak i prilagođavaju nastavu kako bi dijete maksimalno iskoristilo svoje potencijale.",
+    "footnote": "⏱️ Trajanje je okvirno i prilagođava se napretku svakog učenika",
+    "list": {
+      "1": {
+        "level": "I",
+        "name": "Prvi Stepen",
+        "duration": "6-12 mjeseci",
+        "badge": "Početni",
+        "icon": "🌱",
+        "ageRange": "5-7 godina",
+        "title": "Ciljevi učenja:",
+        "goals": [
+          "Učenje osnovnih pravila abdesta i namaza",
+          "Upoznavanje sa osnovama islamske vjere (šest temelja imana)",
+          "Učenje kratkih sura iz Kur'ana (El-Fatiha, El-Ihlas, El-Felak, En-Nas)",
+          "Razvijanje osnovnih moralnih vrijednosti"
+        ]
+      },
+      "2": {
+        "level": "II",
+        "name": "Drugi Stepen",
+        "duration": "6-12 mjeseci",
+        "badge": "Osnovno",
+        "icon": "📚",
+        "ageRange": "7-9 godina",
+        "title": "Ciljevi učenja:",
+        "goals": [
+          "Proširivanje znanja o ibadetima (post, zekat)",
+          "Učenje o svojstvima Allaha dž.š. i melekima",
+          "Hafiz dodatnih sura iz 30. džuza",
+          "Razvijanje odgovornosti i discipline"
+        ]
+      },
+      "3": {
+        "level": "III",
+        "name": "Treći Stepen",
+        "duration": "8-12 mjeseci",
+        "badge": "Srednji",
+        "icon": "📖",
+        "ageRange": "9-11 godina",
+        "title": "Ciljevi učenja:",
+        "goals": [
+          "Detaljno proučavanje propisa namaza i posta",
+          "Upoznavanje sa životom Poslanika ﷺ (rođenje i mladost)",
+          "Učenje o Danu sudnjem i ahiretu",
+          "Vježbanje tedžvida i pravilnog čitanja Kur'ana"
+        ]
+      },
+      "4": {
+        "level": "IV",
+        "name": "Četvrti Stepen",
+        "duration": "10-14 mjeseci",
+        "badge": "Napredni",
+        "icon": "✨",
+        "ageRange": "11-13 godina",
+        "title": "Ciljevi učenja:",
+        "goals": [
+          "Proučavanje kompleksnijih propisa (hadždž, umra, transakcije)",
+          "Studiranje Medinskog perioda iz Sire",
+          "Dublje razumijevanje akide i rješavanje vjerskih nedoumica",
+          "Razvijanje sposobnosti primjene znanja u svakodnevnom životu"
+        ]
+      },
+      "5": {
+        "level": "V",
+        "name": "Peti Stepen",
+        "duration": "12-18 mjeseci",
+        "badge": "Majstorski",
+        "icon": "🏆",
+        "ageRange": "13+ godina",
+        "title": "Ciljevi učenja:",
+        "goals": [
+          "Kompletiranje svih oblasti islamskog znanja",
+          "Savladavanje naprednih pravila tedžvida",
+          "Razumijevanje cjelokupne Sire i izvlačenje pouka",
+          "Spremnost za samostalno proučavanje i primjenu znanja",
+          "Mogućnost pomaganja mlađim učenicima"
+        ]
+      }
+    }
+  },
+  "whyEnroll": {
+    "title": "Zašto Upisati Svoje Dijete u Naš Mekteb?",
+    "subtitle": "Pružamo vašem djetetu više od običnog obrazovanja - gradimo temelje za cjeloživotni duhovni rast",
+    "benefits": {
+      "1": {
+        "title": "Kvalitetna Islamska Edukacija",
+        "description": "Sveobuhvatan program koji pokriva sve aspekte islamskog obrazovanja - od akide i fikha do kur'ana i ahlaka."
+      },
+      "2": {
+        "title": "Iskusni Mualimi",
+        "description": "Naši mualimi su obrazovani, iskusni i posvećeni profesionalci koji poznaju potrebe djece i njihov razvoj."
+      },
+      "3": {
+        "title": "Individualno Praćenje Napretka",
+        "description": "Svaki učenik dobija individualnu pažnju. Pratimo napredak u svih pet predmeta i prilagođavamo nastavu."
+      },
+      "4": {
+        "title": "Strukturiran Program (5 Stepena)",
+        "description": "Jasno definisan program učenja kroz pet stepena - od početnog do majstorskog nivoa znanja."
+      },
+      "5": {
+        "title": "Roditeljski Pristup Napretku",
+        "description": "Roditelji imaju potpun uvid u napredak svog djeteta kroz online sistem i mogu pratiti svaku oblast učenja."
+      },
+      "6": {
+        "title": "Pozitivno Okruženje",
+        "description": "Stvaramo okruženje koje podstiče ljubav prema znanju, razvija samopouzdanje i gradi jake moralne temelje."
+      }
+    },
+    "cta": {
+      "title": "Spremni Da Započnete?",
+      "subtitle": "Pridružite se stotinama zadovoljnih roditelja koji su odabrali naš mekteb za obrazovanje svoje djece",
+      "feature1": "Besplatna konsultacija",
+      "feature2": "Fleksibilan raspored",
+      "feature3": "Kontinuirana podrška"
+    }
+  },
+  "howItWorks": {
+    "title": "Kako Funkcioniše?",
+    "subtitle": "Samo tri jednostavna koraka dijele vas od početka obrazovnog putovanja vašeg djeteta",
+    "steps": {
+      "1": {
+        "title": "Upišite Dijete",
+        "description": "Popunite jednostavnu formu sa osnovnim podacima o djetetu i vašim kontakt informacijama. Proces traje samo nekoliko minuta.",
+        "detailsTitle": "Šta obuhvata:",
+        "details": [
+          "Ime i prezime djeteta",
+          "Datum rođenja",
+          "Kontakt telefon i email",
+          "Dodatne napomene (opciono)"
+        ]
+      },
+      "2": {
+        "title": "Dodjeljujemo Mualima i Razred",
+        "description": "Naš tim analizira uzrast, nivo znanja i potrebe vašeg djeteta te ga dodeljuje najprikladnijem mualim i razredu.",
+        "detailsTitle": "Šta obuhvata:",
+        "details": [
+          "Procjena uzrasta i nivoa",
+          "Dodjeljivanje stepena (I-V)",
+          "Izbor mualima sa iskustvom",
+          "Formiranje razreda"
+        ]
+      },
+      "3": {
+        "title": "Pratite Napredak Kroz Roditeljski Panel",
+        "description": "Dobijate pristup online platformi gdje možete pratiti napredak djeteta u svih pet predmeta, komunicirati sa mualimom i vidjeti detaljne izvještaje.",
+        "detailsTitle": "Šta obuhvata:",
+        "details": [
+          "Praćenje napretka u realnom vremenu",
+          "Komunikacija sa mualimom",
+          "Pregled završenih lekcija",
+          "Uvid u ocjene i komentare"
+        ]
+      }
+    },
+    "closingTitle": "Jednostavno, transparentno i efikasno!",
+    "closingText": "Od upisa do praćenja napretka - sve je dizajnirano da vam olakša pristup kvalitetnom islamskom obrazovanju za vaše dijete. Budite sigurni da je vaše dijete u najboljim rukama."
+  },
+  "enrollment": {
+    "sectionTitle": "Upiši dijete u mekteb",
+    "sectionSubtitle": "Popunite formu i prijavite svoje dijete za upis u mekteb. Kontaktiraćemo vas u najkraćem roku.",
+    "cardTitle": "Prijava za upis",
+    "cardDescription": "Započnite proces upisa vašeg djeteta u mekteb",
+    "buttonText": "Popuni formu za upis →",
+    "note": "* Sva obavezna polja moraju biti popunjena",
+    "dialogTitle": "Upiši dijete u mekteb",
+    "dialogDescription": "Popunite formu sa osnovnim podacima o djetetu i kontakt informacijama. Format datuma rođenja: npr. 15.03.2010"
+  },
+  "footer": {
+    "contact": "Kontakt",
+    "quickLinks": "Brzi Linkovi",
+    "aboutUs": "O Nama",
+    "subjects": "Predmeti",
+    "levels": "Nivoi Učenja",
+    "login": "Prijava",
+    "mekteb": "Mekteb",
+    "description": "Moderna platforma za kvalitetno islamsko obrazovanje djece. Pratite napredak svog djeteta i budite dio njihovog duhovnog rasta.",
+    "copyright": "Mekteb. Sva prava zadržana.",
+    "location": "Sarajevo, Bosna i Hercegovina"
+  }
+}

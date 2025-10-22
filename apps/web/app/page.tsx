@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -19,7 +18,18 @@ import {
   type NewParentData,
 } from '@mekteb/shared';
 
-export default function Home() {
+// Import novih sekcija
+import { AboutSection } from "@/components/sections/AboutSection";
+import { SubjectsSection } from "@/components/sections/SubjectsSection";
+import { LevelsSection } from "@/components/sections/LevelsSection";
+import { WhyEnrollSection } from "@/components/sections/WhyEnrollSection";
+import { HowItWorksSection } from "@/components/sections/HowItWorksSection";
+import { HomeHeader } from "@/components/HomeHeader";
+import { LanguageProvider, useLanguage } from "@/lib/LanguageContext";
+import { messages } from "@/messages";
+
+function HomeContent() {
+  const { t } = useLanguage();
   const [isEnrollDialogOpen, setIsEnrollDialogOpen] = React.useState(false)
 
   const handleEnrollStudent = (data: StudentFormData) => {
@@ -63,36 +73,13 @@ export default function Home() {
       alert("Došlo je do greške prilikom upisa. Molimo pokušajte ponovo.")
     }
   }
-  const roles = [
-    {
-      title: "Admin",
-      description: "Pregled svih učenika i statističkih podataka",
-      href: "/admin",
-      icon: "👨‍💼",
-    },
-    {
-      title: "Mualim",
-      description: "Praćenje učenika, prisustva i napretka",
-      href: "/mualim",
-      icon: "👨‍🏫",
-    },
-    {
-      title: "Roditelj",
-      description: "Uvid u napredak i prisustvo svog djeteta",
-      href: "/roditelj",
-      icon: "👨‍👩‍👧",
-    },
-    {
-      title: "Dijete",
-      description: "Pregled vlastitog napretka i zadataka",
-      href: "/dijete",
-      icon: "👦",
-    },
-  ];
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Hero sekcija sa video pozadinom */}
+      {/* Header */}
+      <HomeHeader />
+
+        {/* Hero sekcija sa video pozadinom */}
       <div className="relative h-screen flex items-center justify-center overflow-hidden">
         {/* Video pozadina */}
         <video
@@ -129,113 +116,188 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Nove sekcije */}
+      <AboutSection />
+      <SubjectsSection />
+      <LevelsSection />
+      <WhyEnrollSection />
+      <HowItWorksSection />
+
       {/* Sekcija za upis djeteta */}
-      <div className="bg-gradient-to-b from-blue-50 to-slate-50 py-20 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-              Upiši dijete u mekteb
-            </h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-8">
-              Popunite formu i prijavite svoje dijete za upis u mekteb. Kontaktiraćemo vas u najkraćem roku.
-            </p>
-          </div>
+      <div id="upis" className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-slate-50 py-24 px-4 scroll-mt-16 overflow-hidden">
+        {/* Decorative background elements */}
+        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+        <div className="absolute bottom-0 left-1/2 w-96 h-96 bg-pink-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
 
-          <Card className="shadow-2xl">
-            <CardHeader className="text-center bg-gradient-to-r from-blue-500 to-blue-600 text-white">
-              <div className="text-5xl mb-3">📝</div>
-              <CardTitle className="text-2xl">Prijava za upis</CardTitle>
-              <CardDescription className="text-blue-50">
-                Započnite proces upisa vašeg djeteta u mekteb
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <Button
-                onClick={() => setIsEnrollDialogOpen(true)}
-                className="w-full text-lg py-6 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700"
-              >
-                Popuni formu za upis →
-              </Button>
-              <p className="text-sm text-slate-500 text-center mt-4">
-                * Sva obavezna polja moraju biti popunjena
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      {/* Sekcija za prijavu */}
-      <div className="bg-gradient-to-b from-slate-50 to-slate-100 py-20 px-4">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-7xl mx-auto relative z-10">
           {/* Naslov sekcije */}
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-              Prijavi se
+          <div className="text-center mb-16">
+            <h2 className="text-4xl md:text-6xl font-bold text-slate-900 mb-4">
+              {t("enrollment.sectionTitle")}
             </h2>
-            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-              Odaberite svoju ulogu i pristupite svom dashboard-u
+            <p className="text-xl text-slate-600 max-w-3xl mx-auto">
+              {t("enrollment.sectionSubtitle")}
             </p>
           </div>
 
-          {/* Kartice sa ulogama */}
-          <div className="grid md:grid-cols-2 gap-6">
-            {roles.map((role) => (
-              <Card key={role.title} className="hover:shadow-xl transition-all duration-300 hover:scale-105">
-                <CardHeader>
-                  <div className="text-5xl mb-3">{role.icon}</div>
-                  <CardTitle className="text-2xl">{role.title}</CardTitle>
-                  <CardDescription className="text-base">{role.description}</CardDescription>
+          {/* Split Layout: Benefits + CTA */}
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Lijeva strana: Benefits */}
+            <div className="space-y-6">
+              <h3 className="text-3xl font-bold text-slate-900 mb-8">
+                Zašto upisati dijete u mekteb?
+              </h3>
+
+              {/* Benefit 1 */}
+              <div className="flex items-start gap-4 group hover:translate-x-2 transition-transform duration-300">
+                <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-3xl shadow-lg shadow-green-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                  👨‍🏫
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-xl font-semibold text-slate-900 mb-1">Stručni Mualimi</h4>
+                  <p className="text-slate-600">Iskusni i edukovani mualimi koji su posvećeni razvoju svakog djeteta.</p>
+                </div>
+              </div>
+
+              {/* Benefit 2 */}
+              <div className="flex items-start gap-4 group hover:translate-x-2 transition-transform duration-300">
+                <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-3xl shadow-lg shadow-blue-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                  📊
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-xl font-semibold text-slate-900 mb-1">Individualno Praćenje</h4>
+                  <p className="text-slate-600">Detaljan uvid u napredak vašeg djeteta kroz sve predmete i nivoe učenja.</p>
+                </div>
+              </div>
+
+              {/* Benefit 3 */}
+              <div className="flex items-start gap-4 group hover:translate-x-2 transition-transform duration-300">
+                <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-3xl shadow-lg shadow-purple-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                  🕐
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-xl font-semibold text-slate-900 mb-1">Fleksibilni Termini</h4>
+                  <p className="text-slate-600">Prilagođeni termini nastave koji odgovaraju rasporedu vaše porodice.</p>
+                </div>
+              </div>
+
+              {/* Benefit 4 */}
+              <div className="flex items-start gap-4 group hover:translate-x-2 transition-transform duration-300">
+                <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-3xl shadow-lg shadow-pink-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                  💻
+                </div>
+                <div className="flex-1">
+                  <h4 className="text-xl font-semibold text-slate-900 mb-1">Online Pristup</h4>
+                  <p className="text-slate-600">24/7 pristup platformi za praćenje napretka i komunikaciju sa mualimima.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Desna strana: CTA Kartica */}
+            <div className="relative">
+              {/* Decorative glow */}
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-600 rounded-3xl blur-2xl opacity-20"></div>
+
+              <Card className="relative shadow-2xl border-2 border-white/50 backdrop-blur-sm bg-white/90 hover:shadow-[0_20px_60px_-15px_rgba(79,70,229,0.3)] hover:scale-[1.02] transition-all duration-500">
+                <CardHeader className="text-center bg-gradient-to-r from-blue-500 via-purple-500 to-blue-600 text-white rounded-t-xl">
+                  <div className="text-6xl mb-4 animate-bounce">📝</div>
+                  <CardTitle className="text-3xl font-bold">{t("enrollment.cardTitle")}</CardTitle>
+                  <CardDescription className="text-blue-50 text-lg mt-2">
+                    {t("enrollment.cardDescription")}
+                  </CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <Button asChild className="w-full text-lg py-6">
-                    <Link href={role.href}>Prijavi se kao {role.title}</Link>
+                <CardContent className="pt-8 pb-8 px-8">
+                  <Button
+                    onClick={() => setIsEnrollDialogOpen(true)}
+                    className="w-full text-xl py-8 bg-gradient-to-r from-blue-500 via-purple-500 to-blue-600 hover:from-blue-600 hover:via-purple-600 hover:to-blue-700 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 font-semibold"
+                  >
+                    {t("enrollment.buttonText")} ✨
                   </Button>
+                  <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                    <p className="text-sm text-slate-600 text-center flex items-center justify-center gap-2">
+                      <span className="text-lg">ℹ️</span>
+                      {t("enrollment.note")}
+                    </p>
+                  </div>
+
+                  {/* Trust indicators */}
+                  <div className="mt-6 pt-6 border-t border-slate-200">
+                    <div className="flex items-center justify-center gap-6 text-sm text-slate-600">
+                      <div className="flex items-center gap-2">
+                        <span className="text-green-500">✓</span>
+                        <span>Besplatno</span>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Features sekcija */}
-      <div className="bg-white py-20 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-4">
-              Funkcionalnosti
-            </h2>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center p-6">
-              <div className="text-4xl mb-4">📚</div>
-              <h3 className="font-semibold text-xl text-slate-900 mb-2">Profili učenika</h3>
-              <p className="text-slate-600">
-                Praćenje osnovnih podataka i kontakt informacija za svakog učenika
-              </p>
-            </div>
-            <div className="text-center p-6">
-              <div className="text-4xl mb-4">📊</div>
-              <h3 className="font-semibold text-xl text-slate-900 mb-2">Nivoi učenja</h3>
-              <p className="text-slate-600">
-                Sistematsko praćenje napretka kroz I, II i V stepen
-              </p>
-            </div>
-            <div className="text-center p-6">
-              <div className="text-4xl mb-4">✓</div>
-              <h3 className="font-semibold text-xl text-slate-900 mb-2">Prisustvo</h3>
-              <p className="text-slate-600">
-                Evidencija i pregled prisustva učenika na časovima
-              </p>
             </div>
           </div>
         </div>
       </div>
 
       {/* Footer */}
-      <footer className="bg-slate-900 text-white py-8 px-4">
-        <div className="max-w-6xl mx-auto text-center">
-          <p className="text-slate-300">Mekteb © {new Date().getFullYear()}</p>
+      <footer className="bg-slate-900 text-white py-12 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            {/* Kontakt Info */}
+            <div>
+              <h3 className="text-xl font-bold mb-4 text-white">{t("footer.contact")}</h3>
+              <div className="space-y-3 text-slate-300">
+                <p className="flex items-center gap-2">
+                  <span>📧</span>
+                  <a href="mailto:info@mekteb.ba" className="hover:text-blue-400 transition-colors">
+                    info@mekteb.ba
+                  </a>
+                </p>
+                <p className="flex items-center gap-2">
+                  <span>📱</span>
+                  <a href="tel:+38733123456" className="hover:text-blue-400 transition-colors">
+                    +387 33 123 456
+                  </a>
+                </p>
+                <p className="flex items-center gap-2">
+                  <span>📍</span>
+                  <span>{t("footer.location")}</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Quick Links */}
+            <div>
+              <h3 className="text-xl font-bold mb-4 text-white">{t("footer.quickLinks")}</h3>
+              <div className="space-y-2 text-slate-300">
+                <a href="#o-mektebu" className="block hover:text-blue-400 transition-colors">
+                  {t("footer.aboutUs")}
+                </a>
+                <a href="#predmeti" className="block hover:text-blue-400 transition-colors">
+                  {t("footer.subjects")}
+                </a>
+                <a href="#stepeni" className="block hover:text-blue-400 transition-colors">
+                  {t("footer.levels")}
+                </a>
+                <a href="/login" className="block hover:text-blue-400 transition-colors">
+                  {t("footer.login")}
+                </a>
+              </div>
+            </div>
+
+            {/* O Mektebu */}
+            <div>
+              <h3 className="text-xl font-bold mb-4 text-white">{t("footer.mekteb")}</h3>
+              <p className="text-slate-300 leading-relaxed">
+                {t("footer.description")}
+              </p>
+            </div>
+          </div>
+
+          {/* Copyright */}
+          <div className="border-t border-slate-700 pt-6 text-center">
+            <p className="text-slate-400">
+              © {new Date().getFullYear()} {t("footer.copyright")}
+            </p>
+          </div>
         </div>
       </footer>
 
@@ -243,10 +305,9 @@ export default function Home() {
       <Dialog open={isEnrollDialogOpen} onOpenChange={setIsEnrollDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Upiši dijete u mekteb</DialogTitle>
+            <DialogTitle>{t("enrollment.dialogTitle")}</DialogTitle>
             <DialogDescription>
-              Popunite formu sa osnovnim podacima o djetetu i kontakt informacijama.
-              Format datuma rođenja:npr. 15.03.2010
+              {t("enrollment.dialogDescription")}
             </DialogDescription>
           </DialogHeader>
           <EnrollStudentForm
@@ -256,5 +317,13 @@ export default function Home() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <LanguageProvider messages={messages}>
+      <HomeContent />
+    </LanguageProvider>
   );
 }

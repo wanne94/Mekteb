@@ -22,5 +22,9 @@
   "devDependencies": {
     "concurrently": "^9.2.1",
     "typescript": "^5"
+  },
+  "dependencies": {
+    "@radix-ui/react-accordion": "^1.2.12",
+    "framer-motion": "^12.23.24"
   }
 }

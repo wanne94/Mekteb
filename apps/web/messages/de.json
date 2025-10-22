@@ -1,0 +1,248 @@
+{
+  "nav": {
+    "about": "Über Uns",
+    "subjects": "Fächer",
+    "levels": "Stufen",
+    "enroll": "Anmeldung",
+    "login": "Anmelden"
+  },
+  "hero": {
+    "title": "Mekteb",
+    "subtitle": "Moderne Anwendung zur Verfolgung des Schülerfortschritts in der Mekteb",
+    "description": "Das System ermöglicht die Anzeige von Daten, Anwesenheit und Fortschritt durch verschiedene Lernstufen"
+  },
+  "about": {
+    "title": "Über Mekteb",
+    "description1": "Unsere Mekteb ist eine moderne Bildungseinrichtung, die Kindern jeden Alters qualitativ hochwertige islamische Bildung bietet. Durch ein strukturiertes Lernprogramm erwerben Kinder grundlegendes Wissen über den Islam, entwickeln schöne moralische Werte und bauen eine solide Grundlage für ihr spirituelles Wachstum auf.",
+    "description2": "Jeder Schüler durchläuft fünf Lernstufen, wobei jede Stufe fünf Hauptfächer umfasst: Akida (Glaube), Fikh (Vorschriften), Ahlak (Moral), Sira (Biographie des Propheten) und Koran mit Tedžvid. Unsere erfahrenen Lehrer verfolgen den Fortschritt jedes Kindes und passen den Unterricht an individuelle Bedürfnisse an.",
+    "description3": "Eltern haben vollen Einblick in den Fortschritt ihres Kindes über unser Online-System, können mit Lehrern kommunizieren und verfolgen, welche Bereiche gemeistert wurden und welche zusätzliche Aufmerksamkeit erfordern.",
+    "closingText": "Treten Sie unserer Gemeinschaft bei und ermöglichen Sie Ihrem Kind, wertvolles Wissen zu erwerben und Teil einer positiven Umgebung zu werden, die persönliches und spirituelles Wachstum fördert.",
+    "stats": {
+      "students": "Schüler",
+      "studentsDesc": "Aktive Schüler in der Mekteb",
+      "teachers": "Lehrer",
+      "teachersDesc": "Erfahrene und engagierte Lehrkräfte",
+      "classes": "Klassen",
+      "classesDesc": "Organisierte Klassen",
+      "levels": "Stufen",
+      "levelsDesc": "Bildungsstufen"
+    }
+  },
+  "subjects": {
+    "title": "Was Ihr Kind Lernt",
+    "subtitle": "Unser Programm umfasst fünf Hauptfächer, die zusammen eine vollständige islamische Bildung bilden",
+    "note": "Hinweis:",
+    "noteText": "Alle Fächer werden auf jeder Stufe unterrichtet, mit schrittweiser Vertiefung und Komplexität des Lehrmaterials. Jeder Schüler entwickelt sich in seinem eigenen Tempo mit individueller Aufmerksamkeit des Lehrers.",
+    "list": {
+      "akida": {
+        "name": "Akida",
+        "title": "Islamischer Glaube",
+        "description": "Kinder lernen die Grundlagen des islamischen Glaubens - die sechs Säulen des Glaubens, die Eigenschaften Allahs, Engel und ihre Pflichten sowie den Glauben an das Jenseits und den Tag des Gerichts."
+      },
+      "fikh": {
+        "name": "Fikh",
+        "title": "Vorschriften des Gottesdienstes",
+        "description": "Wir lehren die Regeln der Gottesdienste - wie man richtig betet, die Gebetswaschung, das Fasten, Zakat und Hadsch. Das Kind erwirbt praktisches Wissen für das tägliche Leben als Muslim."
+      },
+      "ahlak": {
+        "name": "Ahlak",
+        "title": "Moralische Werte",
+        "description": "Wir entwickeln schöne Charaktereigenschaften - Aufrichtigkeit, Ehrlichkeit, Liebe zu den Eltern, Wohltätigkeit gegenüber Nachbarn und Bescheidenheit."
+      },
+      "sira": {
+        "name": "Sira",
+        "title": "Biographie des Propheten ﷺ",
+        "description": "Kinder lernen über das Leben von Muhammad Friede sei mit ihm - von der Geburt, über die Offenbarung der Botschaft, die Medina-Periode bis zur letzten Predigt."
+      },
+      "kuran": {
+        "name": "Koran und Tedžvid",
+        "title": "Ehrwürdiges Lesen des Korans",
+        "description": "Wir lehren das richtige Lesen des Korans mit Tedžvid-Regeln, Auswendiglernen ausgewählter Suren und Verse sowie das Verständnis der Bedeutung des Gelernten."
+      }
+    }
+  },
+  "levels": {
+    "title": "Lernstufen",
+    "subtitle": "Unser Programm ist in fünf Stufen organisiert - von der Anfänger- bis zur Meisterstufe. Jede Stufe dauert 6-18 Monate, abhängig vom Fortschrittstempo des Kindes.",
+    "closingText": "Jeder Schüler entwickelt sich in seinem eigenen Tempo. Unsere Lehrer überwachen kontinuierlich den Fortschritt und passen den Unterricht an, damit das Kind sein Potenzial maximal ausschöpfen kann.",
+    "footnote": "⏱️ Die Dauer ist ungefähr und wird an den Fortschritt jedes Schülers angepasst",
+    "list": {
+      "1": {
+        "level": "I",
+        "name": "Erste Stufe",
+        "duration": "6-12 Monate",
+        "badge": "Anfänger",
+        "icon": "🌱",
+        "ageRange": "5-7 Jahre",
+        "title": "Lernziele:",
+        "goals": [
+          "Erlernen der Grundregeln der Gebetswaschung und des Gebets",
+          "Kennenlernen der Grundlagen des islamischen Glaubens (sechs Säulen des Glaubens)",
+          "Erlernen kurzer Suren aus dem Koran (Al-Fatiha, Al-Ihlas, Al-Falaq, An-Nas)",
+          "Entwicklung grundlegender moralischer Werte"
+        ]
+      },
+      "2": {
+        "level": "II",
+        "name": "Zweite Stufe",
+        "duration": "6-12 Monate",
+        "badge": "Grundstufe",
+        "icon": "📚",
+        "ageRange": "7-9 Jahre",
+        "title": "Lernziele:",
+        "goals": [
+          "Erweiterung des Wissens über Gottesdienste (Fasten, Zakat)",
+          "Lernen über die Eigenschaften Allahs und Engel",
+          "Auswendiglernen zusätzlicher Suren aus dem 30. Juz",
+          "Entwicklung von Verantwortung und Disziplin"
+        ]
+      },
+      "3": {
+        "level": "III",
+        "name": "Dritte Stufe",
+        "duration": "8-12 Monate",
+        "badge": "Mittelstufe",
+        "icon": "📖",
+        "ageRange": "9-11 Jahre",
+        "title": "Lernziele:",
+        "goals": [
+          "Detailliertes Studium der Gebets- und Fastenvorschriften",
+          "Kennenlernen des Lebens des Propheten ﷺ (Geburt und Jugend)",
+          "Lernen über den Tag des Gerichts und das Jenseits",
+          "Üben von Tedžvid und korrektem Koranrezitieren"
+        ]
+      },
+      "4": {
+        "level": "IV",
+        "name": "Vierte Stufe",
+        "duration": "10-14 Monate",
+        "badge": "Fortgeschritten",
+        "icon": "✨",
+        "ageRange": "11-13 Jahre",
+        "title": "Lernziele:",
+        "goals": [
+          "Studium komplexerer Vorschriften (Hadsch, Umra, Transaktionen)",
+          "Studium der Medina-Periode aus der Sira",
+          "Tieferes Verständnis der Akida und Lösung religiöser Fragen",
+          "Entwicklung der Fähigkeit, Wissen im täglichen Leben anzuwenden"
+        ]
+      },
+      "5": {
+        "level": "V",
+        "name": "Fünfte Stufe",
+        "duration": "12-18 Monate",
+        "badge": "Meister",
+        "icon": "🏆",
+        "ageRange": "13+ Jahre",
+        "title": "Lernziele:",
+        "goals": [
+          "Vervollständigung aller Bereiche des islamischen Wissens",
+          "Beherrschung fortgeschrittener Tedžvid-Regeln",
+          "Verständnis der gesamten Sira und Ableitung von Lehren",
+          "Bereitschaft für eigenständiges Studium und Wissensanwendung",
+          "Möglichkeit, jüngeren Schülern zu helfen"
+        ]
+      }
+    }
+  },
+  "whyEnroll": {
+    "title": "Warum Ihr Kind Bei Uns Anmelden?",
+    "subtitle": "Wir bieten Ihrem Kind mehr als nur Bildung - wir legen die Grundlagen für lebenslanges spirituelles Wachstum",
+    "benefits": {
+      "1": {
+        "title": "Hochwertige Islamische Bildung",
+        "description": "Umfassendes Programm, das alle Aspekte der islamischen Bildung abdeckt - von Akida und Fikh bis Koran und Ahlak."
+      },
+      "2": {
+        "title": "Erfahrene Lehrer",
+        "description": "Unsere Lehrer sind gebildet, erfahren und engagierte Fachleute, die die Bedürfnisse der Kinder und ihre Entwicklung kennen."
+      },
+      "3": {
+        "title": "Individuelle Fortschrittsverfolgung",
+        "description": "Jeder Schüler erhält individuelle Aufmerksamkeit. Wir verfolgen den Fortschritt in allen fünf Fächern und passen den Unterricht an."
+      },
+      "4": {
+        "title": "Strukturiertes Programm (5 Stufen)",
+        "description": "Klar definiertes Lernprogramm durch fünf Stufen - von der Anfänger- bis zur Meisterstufe des Wissens."
+      },
+      "5": {
+        "title": "Elternzugang zum Fortschritt",
+        "description": "Eltern haben vollen Einblick in den Fortschritt ihres Kindes über das Online-System und können jeden Lernbereich verfolgen."
+      },
+      "6": {
+        "title": "Positive Umgebung",
+        "description": "Wir schaffen eine Umgebung, die die Liebe zum Wissen fördert, Selbstvertrauen entwickelt und starke moralische Grundlagen aufbaut."
+      }
+    },
+    "cta": {
+      "title": "Bereit Anzufangen?",
+      "subtitle": "Schließen Sie sich Hunderten zufriedener Eltern an, die unsere Mekteb für die Bildung ihrer Kinder gewählt haben",
+      "feature1": "Kostenlose Beratung",
+      "feature2": "Flexibler Zeitplan",
+      "feature3": "Kontinuierliche Unterstützung"
+    }
+  },
+  "howItWorks": {
+    "title": "Wie Funktioniert Es?",
+    "subtitle": "Nur drei einfache Schritte trennen Sie vom Beginn der Bildungsreise Ihres Kindes",
+    "steps": {
+      "1": {
+        "title": "Kind Anmelden",
+        "description": "Füllen Sie ein einfaches Formular mit grundlegenden Informationen über das Kind und Ihren Kontaktinformationen aus. Der Prozess dauert nur wenige Minuten.",
+        "detailsTitle": "Was es umfasst:",
+        "details": [
+          "Vor- und Nachname des Kindes",
+          "Geburtsdatum",
+          "Kontakttelefon und E-Mail",
+          "Zusätzliche Anmerkungen (optional)"
+        ]
+      },
+      "2": {
+        "title": "Lehrer- und Klassenzuteilung",
+        "description": "Unser Team analysiert das Alter, das Wissensniveau und die Bedürfnisse Ihres Kindes und weist es dem am besten geeigneten Lehrer und der Klasse zu.",
+        "detailsTitle": "Was es umfasst:",
+        "details": [
+          "Bewertung von Alter und Niveau",
+          "Stufenzuweisung (I-V)",
+          "Auswahl eines erfahrenen Lehrers",
+          "Klassenbildung"
+        ]
+      },
+      "3": {
+        "title": "Fortschritt Über Eltern-Dashboard Verfolgen",
+        "description": "Sie erhalten Zugang zur Online-Plattform, wo Sie den Fortschritt des Kindes in allen fünf Fächern verfolgen, mit dem Lehrer kommunizieren und detaillierte Berichte einsehen können.",
+        "detailsTitle": "Was es umfasst:",
+        "details": [
+          "Fortschrittsverfolgung in Echtzeit",
+          "Kommunikation mit dem Lehrer",
+          "Übersicht abgeschlossener Lektionen",
+          "Einblick in Noten und Kommentare"
+        ]
+      }
+    },
+    "closingTitle": "Einfach, transparent und effizient!",
+    "closingText": "Von der Anmeldung bis zur Fortschrittsverfolgung - alles ist so gestaltet, dass Sie einfachen Zugang zu qualitativ hochwertiger islamischer Bildung für Ihr Kind haben. Seien Sie sicher, dass Ihr Kind in den besten Händen ist."
+  },
+  "enrollment": {
+    "sectionTitle": "Kind in Mekteb Anmelden",
+    "sectionSubtitle": "Füllen Sie das Formular aus und melden Sie Ihr Kind für die Aufnahme in die Mekteb an. Wir werden Sie so schnell wie möglich kontaktieren.",
+    "cardTitle": "Anmeldeformular",
+    "cardDescription": "Beginnen Sie den Anmeldeprozess Ihres Kindes in die Mekteb",
+    "buttonText": "Formular ausfüllen →",
+    "note": "* Alle Pflichtfelder müssen ausgefüllt werden",
+    "dialogTitle": "Kind in Mekteb Anmelden",
+    "dialogDescription": "Füllen Sie das Formular mit grundlegenden Informationen über das Kind und Kontaktinformationen aus. Geburtsdatum Format: z.B. 15.03.2010"
+  },
+  "footer": {
+    "contact": "Kontakt",
+    "quickLinks": "Schnelllinks",
+    "aboutUs": "Über Uns",
+    "subjects": "Fächer",
+    "levels": "Lernstufen",
+    "login": "Anmelden",
+    "mekteb": "Mekteb",
+    "description": "Moderne Plattform für qualitativ hochwertige islamische Bildung für Kinder. Verfolgen Sie den Fortschritt Ihres Kindes und seien Sie Teil seines spirituellen Wachstums.",
+    "copyright": "Mekteb. Alle Rechte vorbehalten.",
+    "location": "Sarajevo, Bosnien und Herzegowina"
+  }
+}

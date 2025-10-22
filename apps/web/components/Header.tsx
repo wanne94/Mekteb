@@ -105,6 +105,7 @@ export function Header({ role, userName, userEmail }: HeaderProps) {
         {/* Logo */}
         <div className="flex items-center gap-2">
           <Link href={getRoleBasePath()} className="flex items-center gap-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/mekteb-logo.jpg"
               alt="Mekteb Logo"
