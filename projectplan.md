@@ -1,390 +1,665 @@
-# Plan: Modernizovati Dizajn Sekcije "Upiši dijete u mekteb"
+# Multitenancy Frontend Arhitektura za Mekteb - Mockup Verzija
 
-**Datum:** 2025-10-22
-**Status:** U PRIPREMI
+## ANALIZA POSTOJEĆEG SISTEMA
 
----
+### 1. Trenutna Struktura Projekta
 
-## 📋 Trenutna Analiza
-
-### Šta trenutno imamo (apps/web/app/page.tsx, redovi 153-186):
-
-**Struktura:**
-- Gradient pozadina: `from-blue-50 to-slate-50`
-- Centrirana sekcija sa Card komponentom
-- Naslov i podnaslov (koristi `t()` za prijevode)
-- Card sa:
-  - Header sa gradijentom (`from-blue-500 to-blue-600`)
-  - Emoji ikona 📝
-  - Button za otvaranje dialoga
-  - Napomena tekst
-
-**Problemi:**
-1. Monoton dizajn - samo jedna kartica
-2. Nema vizuelnih elemenata koji pokazuju benefite upisa
-3. Layout je jednostavan (samo kartica sa dugmetom)
-4. Nema animacija ili hover efekata
-5. Mogla bi biti atraktivnija i informatnija
-
----
-
-## 🎯 Plan Poboljšanja
-
-### [ ] TODO 1: Dizajnirati novi layout - Split sekcija
-**Cilj:** Lijevа strana info/benefiti, desna strana CTA kartica
-- Kreirati dva-koloni layout (lg:grid-cols-2)
-- Lijeva strana: Benefiti upisa sa ikonama
-- Desna strana: Postojeća kartica sa CTA
-- Dodati responsive breakpoints
-
-### [ ] TODO 2: Dodati Benefits sa ikonama
-**Cilj:** Prikazati 3-4 ključna benefita upisa
-- Benefit 1: Stručni mualimi (ikona: 👨‍🏫)
-- Benefit 2: Individualno praćenje (ikona: 📊)
-- Benefit 3: Fleksibilni termini (ikona: 🕐)
-- Benefit 4: Online pristup (ikona: 💻)
-- Svaki benefit sa ikonom, naslovom i opisom
-- Animirati benefite (stagger efekat)
-
-### [ ] TODO 3: Poboljšati CTA karticu
-**Cilj:** Moderniji i atraktivniji dizajn kartice
-- Dodati decorative elementi (patterns, shapes)
-- Poboljšati button dizajn (hover efekti, animacije)
-- Dodati ilustraciju ili sliku
-- Dodati subtle shadow i border efekte
-
-### [ ] TODO 4: Dodati Framer Motion animacije
-**Cilj:** Smooth entrance animacije na scroll
-- Fade-in + slide za naslov
-- Stagger animacija za benefite
-- Slide-in za CTA karticu
-- Hover animacije na sve elemente
-
-### [ ] TODO 5: Dodati vizuelne poboljšanja
-**Cilj:** Moderniji i profesionalniji izgled
-- Moderniji gradijenti (multi-color)
-- Dodati glow efekte
-- Decorative background elements
-- Pulse animacija na ikone
-
-### [ ] TODO 6: Testirati responzivnost
-**Cilj:** Osigurati da dobro izgleda na svim uređajima
-- Desktop: Split layout
-- Tablet: Prilagoditi spacing
-- Mobile: Stack layout (1 kolona)
-
----
-
-## 🎨 Dizajnerski Koncept
-
-### Novi Layout (Desktop):
+**Mono-repo arhitektura:**
 ```
-+--------------------------------------------------+
-|           Upiši dijete u mekteb                  |
-|                                                  |
-+------------------------+------------------------+
-| LIJEVO                 | DESNO                 |
-|                        |                       |
-| Zašto upisati dijete:  | [CTA KARTICA]        |
-| ✅ Benefit 1           | 📝 Emoji             |
-| ✅ Benefit 2           | Naslov               |
-| ✅ Benefit 3           | Opis                 |
-| ✅ Benefit 4           | [DUGME]              |
-|                        | Napomena             |
-+------------------------+------------------------+
+/Mekteb
+├── apps/
+│   ├── web/              # Next.js 15.5 aplikacija
+│   │   ├── app/         # App Router stranice
+│   │   │   ├── admin/   # Admin dashboard
+│   │   │   ├── mualim/  # Mualim dashboard
+│   │   │   ├── roditelj/# Parent dashboard
+│   │   │   ├── dijete/  # Student dashboard
+│   │   │   └── login/   # Login stranica
+│   │   ├── components/  # React komponente
+│   │   ├── lib/         # Web utils
+│   │   └── middleware.ts# Auth middleware
+│   └── mobile/          # React Native app
+├── packages/
+│   └── shared/          # Zajednicki kod
+│       ├── types/       # TypeScript tipovi
+│       └── data/        # Mock data
+└── package.json         # Root workspace
 ```
 
-### Boje i Stilovi:
-- **Pozadina:** Moderniji gradijent (from-blue-50 via-purple-50 to-slate-50)
-- **Benefiti:** Ikone u color-coded circles (green/blue/purple)
-- **CTA kartica:** White sa shadow-2xl i border glow
-- **Button:** Gradient sa hover lift efekat
+**Trenutne role korisnika:**
+- Admin - Upravljanje sistemom
+- Mualim - Upravljanje ucenicima i nastavom
+- Parent (Roditelj) - Pracenje djece
+- Student (Dijete) - Lični napredak
 
-### Animacije:
-- Naslov: fade-in + slide-down (0.3s)
-- Benefiti: stagger fade-in (0.2s između)
-- Kartica: slide-in from right (0.5s)
-- Hover: scale + shadow na sve elemente
-
----
-
-## 📝 Fajlovi Koje Treba Izmijeniti
-
-### 1. `/apps/web/app/page.tsx`
-**Promjene:**
-- Redizajnirati sekciju upisa (redovi 153-186)
-- Dodati benefits komponentu/sekciju
-- Implementirati split layout
-- Dodati Framer Motion animacije
-- Poboljšati stilove
+**Identifikovani problemi:**
+1. Nema tenant koncepta - sve organizacije dijele iste podatke
+2. Nema "Moderator" (Org Admin) uloge
+3. Nema organizacione izolacije podataka
 
 ---
 
-## 📊 Očekivani Rezultat
+## PREDLOŽENA MULTITENANCY ARHITEKTURA (MOCKUP VERZIJA)
 
-**PRIJE:**
-- ❌ Jednostavna kartica sa dugmetom
-- ❌ Nema vizuelnih elemenata
-- ❌ Nema animacija
-- ❌ Monoton dizajn
+### 1. Nova Organizaciona Struktura
 
-**POSLIJE:**
-- ✅ Split layout sa benefitima i CTA
-- ✅ Vizuelni benefiti sa ikonama
-- ✅ Smooth animacije
-- ✅ Moderniji, atraktivniji dizajn
-- ✅ Profesionalan izgled
-- ✅ Responzivan na svim uređajima
+```
+Super Admin (Globalni)
+    |
+    ├── Mekteb 1 (Organizacija/Tenant)
+    │   ├── Moderator (Org Admin)
+    │   ├── Mualimi
+    │   ├── Roditelji
+    │   └── Djeca
+    |
+    ├── Mekteb 2 (Organizacija/Tenant)
+    │   ├── Moderator (Org Admin)
+    │   ├── Mualimi
+    │   ├── Roditelji
+    │   └── Djeca
+    |
+    └── ...
+```
 
----
+### 2. Role Hijerarhija
 
-## ✅ REVIEW SEKCIJA - IMPLEMENTACIJA ZAVRŠENA
+**1. SUPER ADMIN** (role: "super_admin")
+- Kontroliše SVE mektebe u sistemu
+- Kreira nove organizacije (mektebe)
+- Dodjeljuje Moderatore mektebima
+- Vidi globalne statistike
+- Pristup: `/super-admin/*`
 
-**Status:** ✅ USPJEŠNO ZAVRŠENO
-**Datum:** 2025-10-22
+**2. MODERATOR** (role: "moderator")
+- Glavni admin JEDNOG mekteba
+- Upravlja svojim mektebom
+- Dodaje mualime, roditelje, djecu
+- Postavlja predmete i razrede
+- Pristup: `/org/{slug}/moderator/*`
 
----
+**3. MUALIM** (role: "mualim")
+- Predaje u JEDNOM mektebu
+- Upravlja svojim razredima
+- Ocjenjuje učenike
+- Pristup: `/org/{slug}/mualim/*`
 
-### 📊 Šta Je Implementirano
+**4. RODITELJ** (role: "parent")
+- Prati SVOJU djecu u JEDNOM mektebu
+- Prima obavještenja
+- Komunicira sa mualimima
+- Pristup: `/org/{slug}/roditelj/*`
 
-Sekcija **"Upiši dijete u mekteb"** je potpuno redizajnirana sa sledećim poboljšanjima:
-
-#### 1. **Split Layout** ✅
-**Implementacija:**
-- Desktop: Grid sa 2 kolone (lg:grid-cols-2)
-- Lijeva strana: Benefits sekcija sa 4 benefita
-- Desna strana: CTA kartica sa dugmetom za upis
-- Gap između kolona: 3rem (gap-12)
-- Mobile: Automatski stack u 1 kolonu
-
-#### 2. **Benefits sa Ikonama** ✅
-**Implementirane 4 benefita:**
-
-**Benefit 1: Stručni Mualimi**
-- Ikona: 👨‍🏫 u zelenom circle (from-green-400 to-green-600)
-- Opis: Iskusni i edukovani mualimi koji su posvećeni razvoju svakog djeteta
-- Shadow: shadow-lg sa shadow-green-500/30
-
-**Benefit 2: Individualno Praćenje**
-- Ikona: 📊 u plavom circle (from-blue-400 to-blue-600)
-- Opis: Detaljan uvid u napredak vašeg djeteta kroz sve predmete i nivoe učenja
-- Shadow: shadow-lg sa shadow-blue-500/30
-
-**Benefit 3: Fleksibilni Termini**
-- Ikona: 🕐 u ljubičastom circle (from-purple-400 to-purple-600)
-- Opis: Prilagođeni termini nastave koji odgovaraju rasporedu vaše porodice
-- Shadow: shadow-lg sa shadow-purple-500/30
-
-**Benefit 4: Online Pristup**
-- Ikona: 💻 u roze circle (from-pink-400 to-pink-600)
-- Opis: 24/7 pristup platformi za praćenje napretka i komunikaciju sa mualimima
-- Shadow: shadow-lg sa shadow-pink-500/30
-
-**Hover efekti na benefite:**
-- TranslateX: 0 → 8px (hover:translate-x-2)
-- Icon scale: 1 → 1.1 (group-hover:scale-110)
-- Icon rotate: 0° → 3° (group-hover:rotate-3)
-- Transition: 300ms
-
-#### 3. **Poboljšana CTA Kartica** ✅
-**Dizajnerske promjene:**
-
-**Decorative glow:**
-- Absolute positioned gradient glow (from-blue-400 to-purple-600)
-- Blur-2xl za soft efekat
-- Opacity 20%
-
-**Kartica:**
-- Border: 2px sa border-white/50
-- Backdrop blur: backdrop-blur-sm
-- Background: bg-white/90 (translucent)
-- Shadow: shadow-2xl
-- Hover shadow: 0_20px_60px_-15px_rgba(79,70,229,0.3)
-- Hover scale: 1.02
-- Transition: 500ms
-
-**Header:**
-- Gradient: from-blue-500 via-purple-500 to-blue-600
-- Emoji: 📝 sa animate-bounce
-- Title: text-3xl
-- Description: text-blue-50, text-lg
-
-**Button:**
-- Veličina: text-xl, py-8
-- Gradient: from-blue-500 via-purple-500 to-blue-600
-- Hover gradient: from-blue-600 via-purple-600 to-blue-700
-- Emoji: ✨ na kraju teksta
-- Hover scale: 1.05
-- Shadow: shadow-lg → shadow-xl
-- Font: semibold
-
-**Info box:**
-- Background: bg-blue-50
-- Border: border-blue-100
-- Icon: ℹ️
-- Text: centiran sa flex layout
-
-**Trust indicators:**
-- 3 trust signala: "Besplatno", "Brz odgovor", "Sigurno"
-- Zeleni checkmark (✓) za svaki
-- Border-top separator
-- Flex layout sa gap-6
-
-#### 4. **Animacije i Hover Efekti** ✅
-**CSS animacije:**
-- Benefits hover: translate-x-2 (8px slide desno)
-- Icon hover: scale-110 + rotate-3
-- Kartica hover: scale-[1.02]
-- Button hover: scale-105
-- Emoji bounce: animate-bounce
-
-**Transition durations:**
-- Benefits: 300ms
-- Kartica: 500ms
-- Button: 300ms
-
-#### 5. **Vizuelna Poboljšanja** ✅
-**Pozadina:**
-- Multi-color gradient: from-blue-50 via-purple-50 to-slate-50
-- Direction: bg-gradient-to-br (bottom right)
-- Padding: py-24 (više nego prije)
-
-**Decorative background blobs:**
-- 3 animated blobs (blue, purple, pink)
-- Blur-3xl za soft efekat
-- Mix-blend-multiply za overlay efekat
-- Opacity: 20%
-- Animate-blob sa animation delays (0s, 2s, 4s)
-
-**Color scheme:**
-- 🟢 Zelena: Benefit 1 (green-400/600)
-- 🔵 Plava: Benefit 2 (blue-400/600)
-- 🟣 Ljubičasta: Benefit 3 (purple-400/600)
-- 🩷 Roze: Benefit 4 (pink-400/600)
-
-**Typography:**
-- Naslov sekcije: text-4xl md:text-6xl
-- Podnaslov: text-xl
-- Benefits naslov: text-3xl
-- Benefit title: text-xl font-semibold
-- Benefit description: text-slate-600
-
-#### 6. **Responzivnost** ✅
-**Desktop (lg+):**
-- Split layout: 2 kolone
-- Benefits lijevo, CTA desno
-- Gap: 3rem
-
-**Tablet (md):**
-- Naslov: text-6xl
-- Sve isto kao desktop
-
-**Mobile (<lg):**
-- Stack layout: 1 kolona
-- Benefits prvo, CTA ispod
-- Naslov: text-4xl
-- Sve spacing prilagođeno
+**5. DIJETE** (role: "student")
+- Pristupa svojim lekcijama u JEDNOM mektebu
+- Vidi svoj napredak
+- Pristup: `/org/{slug}/dijete/*`
 
 ---
 
-### 📝 Izmijenjeni Fajlovi
+## MOCKUP DATA MODEL
 
-**1. `/apps/web/app/page.tsx`**
-- **Redovi:** 153-273 (prije: 153-186)
-- **Povećanje:** ~87 redova
-- **Ključne promjene:**
-  - Dodati decorative background blobs (3 kom)
-  - Implementiran split layout (lg:grid-cols-2)
-  - Dodati 4 benefita sa ikonama i opisima
-  - Poboljšana CTA kartica sa glow efektom
-  - Dodati trust indicators
-  - Dodati hover efekti
+### 1. Organization (Mekteb/Tenant)
+
+```typescript
+interface Organization {
+  id: string;                    // "org_1", "org_2"
+  name: string;                  // "Mekteb Gazi Husrev-beg"
+  slug: string;                  // "gazi-husrev-beg" (za routing)
+  city: string;                  // "Sarajevo"
+  country: string;               // "Bosnia and Herzegovina"
+  address?: string;
+  phone?: string;
+  email?: string;
+  logo?: string;                 // URL logo slike
+  website?: string;
+  status: "active" | "suspended" | "inactive";
+  settings: {
+    language: string;            // "bs" | "de" | "en"
+    timezone: string;
+    academic_year_start?: string;
+  };
+  created_at: string;
+  updated_at: string;
+}
+```
+
+### 2. UserAccount (Unified User)
+
+```typescript
+interface UserAccount {
+  id: string;                    // "user_1", "user_2"
+  email: string;                 // UNIQUE globalno
+  password: string;              // Za mockup - plain text
+  first_name: string;
+  last_name: string;
+  phone?: string;
+  avatar_url?: string;
+  global_role: "super_admin" | "user";
+  status: "active" | "suspended";
+  created_at: string;
+  updated_at: string;
+}
+```
+
+### 3. OrganizationMembership (User <-> Organization)
+
+```typescript
+interface OrganizationMembership {
+  id: string;                    // "membership_1"
+  user_id: string;               // FK -> UserAccount.id
+  organization_id: string;       // FK -> Organization.id
+  role: "moderator" | "mualim" | "parent" | "student";
+  status: "active" | "suspended";
+  joined_at: string;
+
+  // Role-specific metadata
+  metadata?: {
+    // Za mualima
+    stepenIds?: number[];
+
+    // Za roditelja
+    childrenIds?: string[];
+
+    // Za studenta
+    parentId?: string;
+    stepen?: 1 | 2 | 3 | 4 | 5;
+    dateOfBirth?: string;
+    progress?: {
+      akida: number;
+      fikh: number;
+      ahlak: number;
+      sira: number;
+      kuran: number;
+    };
+    badges?: string[];
+  };
+}
+```
+
+### 4. Izmijenjeni Postojeći Entiteti (dodaje se organization_id)
+
+**Student**
+```typescript
+interface Student {
+  id: string;
+  organization_id: string;       // TENANT_ID
+  user_id: string;               // FK -> UserAccount.id
+  first_name: string;
+  last_name: string;
+  father_name: string;
+  date_of_birth: string;
+  city?: string;
+  phone: string;
+  stepen: 1 | 2 | 3 | 4 | 5;
+  mualim_id: string;
+  parent_id: string;
+  progress: {...};
+  badges: string[];
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+```
+
+**Ostali entiteti (Mualim, Parent, Razred, Message, StudentNote) također dobijaju `organization_id` polje.**
 
 ---
 
-### 🎨 Vizuelne Promjene
+## ROUTING STRATEGIJA
 
-**PRIJE:**
-- ❌ Jednostavna kartica sa dugmetom
-- ❌ Nema vizuelnih elemenata
-- ❌ Nema animacija
-- ❌ Monoton plavi dizajn
-- ❌ Nema informacija o benefitima
+**Format: `/org/{organization_slug}/*`**
 
-**POSLIJE:**
-- ✅ Split layout sa benefitima i CTA karticom
-- ✅ 4 vizuelna benefita sa color-coded ikonama
-- ✅ Smooth hover animacije
-- ✅ Multi-color gradijenti (zelena, plava, ljubičasta, roze)
-- ✅ Decorative background elements (animated blobs)
-- ✅ Glow efekti i shadows
-- ✅ Trust indicators za povjerenje
-- ✅ Profesionalan, moderan dizajn
-- ✅ Responzivan na svim uređajima
+Primjeri:
+- `/org/gazi-husrev-beg/mualim/dashboard`
+- `/org/bosna-sema-sarajevo/roditelj/djeca`
+- `/org/mekteb-tuzla/moderator/settings`
+- `/super-admin/organizations` - Super Admin dashboard
 
 ---
 
-### 🚀 Performance
+## IMPLEMENTACIONI PLAN - TODO LISTA
 
-**Optimizacije:**
-- CSS transitions umjesto JavaScript animacija
-- Tailwind utility classes za brz render
-- Minimal DOM elements
-- Smooth 60fps animacije
+### FAZA 1: Mockup Data Struktura (2-3 dana) ✅ ZAVRŠENO
+- [x] Kreirati novi folder `packages/shared/data/multitenancy/`
+- [x] Kreirati mockup podatke za 3 test organizacije (Džemat Kosovskih Bošnjaka, Mekteb A, Mekteb B)
+- [x] Kreirati mock UserAccount-e sa global_role i tenant membership (45 korisnika)
+- [x] Kreirati mock OrganizationMembership relacije (44 membership veze)
+- [x] Proširiti postojeće entitete (Student, Mualim, Parent, Razred) sa `organization_id`
+- [x] Kreirati helper funkcije za filtriranje po tenant-u (15+ helper funkcija)
+
+### FAZA 2: Middleware i Tenant Context (1-2 dana) ✅ ZAVRŠENO
+- [x] Refaktorisati middleware.ts za tenant resolution iz URL-a
+- [x] Dodati validaciju da li korisnik ima pristup toj organizaciji
+- [x] Kreirati TenantContext koji se prosljeđuje kroz aplikaciju
+- [x] Implementirati organization switcher logiku (multi-org support)
+
+### FAZA 3: Super Admin Dashboard (2-3 dana) ✅ ZAVRŠENO
+- [x] Kreirati `/app/super-admin/` folder strukturu
+- [x] Kreirati stranicu za pregled svih organizacija
+- [x] Kreirati formu za dodavanje nove organizacije
+- [x] Kreirati stranicu za globalne statistike (integrisano u main dashboard)
+- [x] Kreirati stranicu za upravljanje globalnim korisnicima
+
+### FAZA 4: Moderator Dashboard (3-4 dana)
+- [ ] Kreirati `/app/org/[slug]/moderator/` folder strukturu
+- [ ] Dashboard sa statistikama mekteba
+- [ ] Stranica za upravljanje mualimima (dodaj, uređuj, obriši)
+- [ ] Stranica za upravljanje roditeljima
+- [ ] Stranica za upravljanje djecom
+- [ ] Stranica za upravljanje razredima
+- [ ] Stranica za postavke organizacije
+
+### FAZA 5: Refaktor Postojećih Dashboarda (3-4 dana)
+- [ ] Premjestiti `/app/mualim/*` u `/app/org/[slug]/mualim/*`
+- [ ] Premjestiti `/app/roditelj/*` u `/app/org/[slug]/roditelj/*`
+- [ ] Premjestiti `/app/dijete/*` u `/app/org/[slug]/dijete/*`
+- [ ] Ažurirati sve API pozive da koriste tenant context
+- [ ] Ažurirati sve mock data fetch funkcije da filtriraju po `organization_id`
+- [ ] Testirati svaki dashboard da pokazuje samo podatke iz aktivne organizacije
+
+### FAZA 6: Organization Picker/Switcher (1-2 dana)
+- [ ] Kreirati komponentu za prikaz trenutne organizacije u header-u
+- [ ] Kreirati dropdown za prebacivanje između organizacija
+- [ ] Implementirati logiku za promjenu aktivne organizacije
+- [ ] Ažurirati session storage za čuvanje aktivne organizacije
+- [ ] Dodati animacije i smooth transitions
+
+### FAZA 7: Login Flow Refaktor (1-2 dana)
+- [ ] Ažurirati login stranicu da provjerava tenant membership
+- [ ] Nakon logina, prikazati organizacije korisnika
+- [ ] Automatski redirect na zadnju aktivnu organizaciju
+- [ ] Implementirati "Choose Organization" ekran ako korisnik ima više org
+
+### FAZA 8: Testing i Poliranje (2-3 dana)
+- [ ] Testirati sve role (super_admin, moderator, mualim, parent, student)
+- [ ] Provjeriti tenant isolation - korisnik ne smije vidjeti podatke druge org
+- [ ] Testirati organization switching
+- [ ] Provjeriti responsive design na svim ekranima
+- [ ] Dodati error handling i loading states
 
 ---
 
-### 📊 Statistika Poboljšanja
+## FOLDER STRUKTURA NAKON IMPLEMENTACIJE
 
-**Kod:**
-- +87 linija u page.tsx
-- 0 novih dependencies
-- 0 izmjena u prijevodima (koriste se postojeće t() funkcije)
-
-**Vizuelni elementi:**
-- 4 color-coded benefita
-- 3 animated background blobs
-- 10+ hover efekti
-- 5 različitih gradijenta
-- Trust indicators
+```
+/Mekteb
+├── apps/
+│   └── web/
+│       ├── app/
+│       │   ├── super-admin/           # NOVO - Super Admin dashboard
+│       │   │   ├── page.tsx           # Dashboard overview
+│       │   │   ├── organizations/     # Sve organizacije
+│       │   │   │   ├── page.tsx       # Lista
+│       │   │   │   ├── [id]/          # Detalji org
+│       │   │   │   └── new/           # Nova org
+│       │   │   ├── users/             # Globalni korisnici
+│       │   │   └── settings/          # Globalni settings
+│       │   │
+│       │   ├── org/                   # NOVO - Tenant routes
+│       │   │   └── [slug]/            # Dynamic org slug
+│       │   │       ├── moderator/     # NOVO - Moderator dashboard
+│       │   │       │   ├── page.tsx
+│       │   │       │   ├── mualimi/
+│       │   │       │   ├── roditelji/
+│       │   │       │   ├── djeca/
+│       │   │       │   ├── razredi/
+│       │   │       │   └── settings/
+│       │   │       │
+│       │   │       ├── mualim/        # PREMJEŠTENO - tenant-aware
+│       │   │       ├── roditelj/      # PREMJEŠTENO - tenant-aware
+│       │   │       └── dijete/        # PREMJEŠTENO - tenant-aware
+│       │   │
+│       │   ├── choose-organization/   # NOVO - Org picker
+│       │   ├── login/                 # Postojeće
+│       │   └── page.tsx               # Landing page
+│       │
+│       ├── components/
+│       │   ├── organization-picker.tsx # NOVO
+│       │   ├── tenant-guard.tsx        # NOVO
+│       │   └── ...postojeće...
+│       │
+│       ├── lib/
+│       │   ├── tenant/                 # NOVO
+│       │   │   ├── context.tsx         # TenantContext provider
+│       │   │   ├── hooks.ts            # useTenant() hook
+│       │   │   └── utils.ts            # Helper funkcije
+│       │   └── utils/
+│       │
+│       └── middleware.ts               # AŽURIRANO - tenant resolution
+│
+└── packages/
+    └── shared/
+        ├── types/
+        │   ├── organization.ts         # NOVO
+        │   ├── membership.ts           # NOVO
+        │   ├── tenant.ts               # NOVO
+        │   └── ...postojeće...
+        │
+        └── data/
+            ├── multitenancy/           # NOVO - Mockup data
+            │   ├── organizations.ts    # Mock organizacije
+            │   ├── users.ts            # Mock korisnici
+            │   ├── memberships.ts      # Mock membership veze
+            │   ├── students.ts         # Ažurirani sa org_id
+            │   ├── mualimi.ts          # Ažurirani sa org_id
+            │   ├── parents.ts          # Ažurirani sa org_id
+            │   ├── razredi.ts          # Ažurirani sa org_id
+            │   └── index.ts            # Export all
+            │
+            └── mockData.ts             # LEGAT - možda obrisati ili zadržati
+```
 
 ---
 
-### ✅ Testiranje
+## PRIMJER MOCKUP PODATAKA
 
-**Dev Server:**
-- ✅ Stranica se učitava na http://localhost:3001
-- ✅ Nema TypeScript errors
-- ✅ Hot reload radi
+### 3 Test Organizacije:
 
-**Funkcionalnost:**
-- ✅ Split layout radi na desktop-u
-- ✅ Stack layout radi na mobile-u
-- ✅ Hover efekti rade na svim elementima
-- ✅ Dialog se otvara kada se klikne dugme
-- ✅ Svi prijevodi rade (t() funkcije)
-- ✅ Responzivnost (desktop, tablet, mobile)
+1. **Dzemat Kosovskih Bošnjaka**
+   - Slug: `dzemat-kosovskih-bosnjaka`
+   - Logo: `/images/organizations/dzemat-kosovskih-bosnjaka.jpg`
+   - 2 mualima, 5 roditelja, 10 djece
+
+2. **Mekteb A**
+   - Slug: `mekteb-a`
+   - 2 mualima, 4 roditelja, 8 djece
+
+3. **Mekteb B**
+   - Slug: `mekteb-b`
+   - 1 mualim, 3 roditelja, 6 djece
+
+### Test Korisnici:
+
+1. **Super Admin**
+   - Email: `admin@mekteb.app`
+   - Password: `admin123`
+   - Pristup: Sve organizacije
+
+2. **Moderator** (Dzemat Kosovskih Bošnjaka)
+   - Email: `moderator.dzemat@mekteb.app`
+   - Password: `moderator123`
+
+3. **Mualim Ahmed** (Dzemat Kosovskih Bošnjaka)
+   - Email: `ahmed.mualim@mekteb.app`
+   - Password: `mualim123`
+
+4. **Roditelj Fatima** (Mekteb A)
+   - Email: `fatima.roditelj@mekteb.app`
+   - Password: `roditelj123`
+
+5. **Student Amir** (Mekteb B)
+   - Email: `amir.student@mekteb.app`
+   - Password: `student123`
 
 ---
 
-### 💡 Ključna Poboljšanja
+## SECURITY CONSIDERATIONS (Frontend Only)
 
-1. **Informativnost** - Korisnici sada vide zašto bi trebali upisati dijete (4 benefita)
-2. **Vizuelna Privlačnost** - Moderniji dizajn sa gradijentima i animacijama
-3. **Trust Building** - Trust indicators povećavaju povjerenje
-4. **Better UX** - Split layout čini sekciju čitljivijom i pristupačnijom
-5. **Branding** - Color-coded ikone kreiraju vizuelni identitet
-6. **Engagement** - Hover efekti podstiču interakciju
+### 1. Tenant Isolation
+- Middleware provjerava da li korisnik ima membership u toj org
+- Svi mock data filteri po `organization_id`
+- UI ne prikazuje podatke druge organizacije
+
+### 2. Role Permissions
+- Super Admin vidi sve
+- Moderator vidi samo svoju org
+- Mualim vidi samo svoje razrede/studente
+- Parent vidi samo svoju djecu
+- Student vidi samo svoj profil
+
+### 3. Routing Guard
+- Protected routes sa role check
+- Automatski redirect ako korisnik nema pristup
 
 ---
 
-## 🎉 FINALNI ZAKLJUČAK
+## ESTIMATED TIME
 
-**Sekcija "Upiši dijete u mekteb" je USPJEŠNO TRANSFORMISANA** iz jednostavne kartice sa dugmetom u **moderan, informativan i vizuelno atraktivan prikaz** sa benefitima, hover efektima i profesionalnim dizajnom.
+**Total: 15-21 dana** (3-4 sedmice)
 
-**Sve planirane funkcionalnosti su implementirane i testirane!** ✅
+- Faza 1: 2-3 dana
+- Faza 2: 1-2 dana
+- Faza 3: 2-3 dana
+- Faza 4: 3-4 dana
+- Faza 5: 3-4 dana
+- Faza 6: 1-2 dana
+- Faza 7: 1-2 dana
+- Faza 8: 2-3 dana
 
 ---
 
-**Datum završetka:** 2025-10-22
-**Status:** READY FOR USE 🚀
+## NEXT STEPS
+
+1. ✅ Pregledati ovaj plan sa korisnikom i dobiti approval
+2. Početi sa Fazom 1 - kreiranje mockup data strukture
+3. Jedna po jedna faza, označavajući svaki task kao completed
+
+---
+
+## REVIEW SECTION
+
+### FAZA 1 - Mockup Data Struktura ✅
+
+**Datum završetka:** 26. Oktober 2024
+
+**Šta je urađeno:**
+
+1. **Kreirana folder struktura:**
+   - `/packages/shared/src/data/multitenancy/` - glavni folder za multitenancy mock podatke
+   - `/packages/shared/src/types/organization.ts` - novi tipovi
+
+2. **Kreirani TypeScript tipovi:**
+   - `Organization` - entitet za mektebe/organizacije
+   - `UserAccount` - unified user model sa global_role
+   - `OrganizationMembership` - veza između korisnika i organizacija sa rolama
+   - `TenantContext` - context za tenant informacije
+   - Ažurirani postojeći tipovi: `Student`, `Mualim`, `Parent`, `Razred`, `Message`, `StudentNote` sa `organization_id` poljem
+
+3. **Kreirani mock podaci:**
+   - **3 organizacije:**
+     - Džemat Kosovskih Bošnjaka (org_1) - logo uključen
+     - Mekteb A (org_2)
+     - Mekteb B (org_3)
+
+   - **45 korisnika:**
+     - 1 Super Admin (globalni pristup)
+     - 3 Moderatora (po jedan za svaku organizaciju)
+     - 5 Mualima
+     - 12 Roditelja
+     - 24 Djece/Studenata
+
+   - **44 membership veze** sa metadata (stepen, progress, children, parent relationships)
+
+4. **Kreirane helper funkcije (15+):**
+   - `getUserAccountsByOrganization()` - korisnici po organizaciji
+   - `getOrganizationsForUser()` - organizacije za korisnika
+   - `userHasAccessToOrg()` - provjera pristupa
+   - `userHasRole()` - provjera role
+   - `userIsModerator()` - provjera moderator privilegija
+   - `userIsSuperAdmin()` - provjera super admin
+   - `getUserRoleInOrg()` - dohvat role u org
+   - `getChildrenForParent()` - djeca roditelja
+   - `getParentForStudent()` - roditelj studenta
+   - `getStudentsForMualim()` - studenti za mualima (filtrirano po stepenu)
+   - `getOrganizationStats()` - statistika organizacije
+
+5. **Logo fajl:**
+   - Kopiran logo Džemata Kosovskih Bošnjaka u `/apps/web/public/images/organizations/`
+
+**Fajlovi kreirani/ažurirani:**
+- ✅ `/packages/shared/src/types/organization.ts` (NEW)
+- ✅ `/packages/shared/src/data/multitenancy/organizations.ts` (NEW)
+- ✅ `/packages/shared/src/data/multitenancy/users.ts` (NEW)
+- ✅ `/packages/shared/src/data/multitenancy/memberships.ts` (NEW)
+- ✅ `/packages/shared/src/data/multitenancy/index.ts` (NEW)
+- ✅ `/packages/shared/src/types/user.ts` (UPDATED)
+- ✅ `/packages/shared/src/types/razred.ts` (UPDATED)
+- ✅ `/packages/shared/src/types/message.ts` (UPDATED)
+- ✅ `/packages/shared/src/types/index.ts` (UPDATED)
+- ✅ `/apps/web/public/images/organizations/dzemat-kosovskih-bosnjaka.jpg` (NEW)
+
+**Sljedeći koraci:** FAZA 2 - Middleware i Tenant Context
+
+---
+
+### FAZA 2 - Middleware i Tenant Context ✅
+
+**Datum završetka:** 26. Oktober 2024
+
+**Šta je urađeno:**
+
+1. **Kreirana tenant infrastructure:**
+   - `/apps/web/lib/tenant/` - glavni folder za tenant utilities
+   - `context.tsx` - TenantContext provider sa localStorage persistence
+   - `hooks.ts` - 8+ custom hooks za tenant operacije
+   - `utils.ts` - 15+ utility funkcije za tenant validation i routing
+   - `index.ts` - barrel export
+
+2. **TenantContext Provider (`context.tsx`):**
+   - `TenantProvider` - main provider komponenta
+   - `useTenantContext()` - base hook za pristup kontekstu
+   - `useCurrentOrganization()` - trenutna organizacija
+   - `useCurrentUserRole()` - trenutna rola korisnika
+   - `useIsModerator()`, `useIsMualim()`, `useIsParent()`, `useIsStudent()` - role check hooks
+   - Automatski localStorage sync za persistence
+
+3. **Custom Hooks (`hooks.ts`):**
+   - `useTenant()` - re-export glavnog hooka
+   - `useOrganizationSwitcher()` - prebacivanje između organizacija
+   - `useUserOrganizations()` - organizacije korisnika
+   - `useTenantAccess()` - validacija pristupa
+   - `useOrganizationSlugFromPath()` - ekstraktovanje slug-a iz URL-a
+   - `useSyncTenantWithUrl()` - automatska sinhronizacija sa URL-om
+   - `useRoleCheck()` - role-based rendering
+
+4. **Utility Functions (`utils.ts`):**
+   - `extractOrgSlugFromPath()` - izvlačenje org slug iz pathname
+   - `extractRoleFromPath()` - izvlačenje role iz pathname
+   - `buildOrgPath()` - kreiranje org putanje
+   - `isOrganizationRoute()` - provjera org rute
+   - `isSuperAdminRoute()` - provjera super admin rute
+   - `isPublicRoute()` - provjera javne rute
+   - `validateTenantAccess()` - validacija pristupa organizaciji
+   - `createTenantContext()` - kreiranje tenant context objekta
+   - `getDefaultPathForRole()` - default redirect za rolu
+   - `parseSession()` - parsing session cookie-a
+   - `formatOrganizationName()`, `formatRoleName()` - formatiranje imena
+
+5. **Refaktorisan Middleware (`middleware.ts`):**
+   - ✅ Prepoznavanje javnih ruta (/, /login, /choose-organization)
+   - ✅ Prepoznavanje super-admin ruta (/super-admin/*)
+   - ✅ Prepoznavanje organization ruta (/org/{slug}/*)
+   - ✅ Ekstraktovanje org slug i role iz URL-a
+   - ✅ Session validacija
+   - ✅ Tenant access validacija (provjera membership-a)
+   - ✅ Role-based access control
+   - ✅ Legacy routes redirect (backward compatibility)
+   - ✅ Tenant context injection u request headers (x-tenant-org-slug, x-tenant-user-id, x-tenant-role)
+
+**Fajlovi kreirani/ažurirani:**
+- ✅ `/apps/web/lib/tenant/context.tsx` (NEW)
+- ✅ `/apps/web/lib/tenant/hooks.ts` (NEW)
+- ✅ `/apps/web/lib/tenant/utils.ts` (NEW)
+- ✅ `/apps/web/lib/tenant/index.ts` (NEW)
+- ✅ `/apps/web/middleware.ts` (UPDATED - potpuno refaktorisan)
+
+**Ključne funkcionalnosti:**
+- Tenant isolation na middleware nivou
+- Automatska validacija pristupa organizaciji
+- Multi-organization support
+- Role-based routing protection
+- Session-based authentication
+- Backward compatibility sa legacy rutama
+
+**Sljedeći koraci:** FAZA 3 - Super Admin Dashboard
+
+---
+
+### FAZA 3 - Super Admin Dashboard ✅
+
+**Datum završetka:** 26. Oktober 2024
+
+**Šta je urađeno:**
+
+1. **Kreirana folder struktura:**
+   - `/apps/web/app/super-admin/` - root folder za Super Admin
+   - `/organizations/` - upravljanje organizacijama
+   - `/organizations/new/` - forma za novu organizaciju
+   - `/organizations/[id]/` - detalji organizacije (folder kreiran)
+   - `/users/` - upravljanje korisnicima
+   - `/settings/` - sistemske postavke
+
+2. **Super Admin Dashboard (page.tsx):**
+   - Overview dashboard sa globalnim statistikama
+   - 4 stats cards: Organizacije, Korisnici, Učenici, Mualimi
+   - Quick actions links (Organizacije, Korisnici, Postavke)
+   - Pregled svih organizacija sa statistikama
+   - Role distribution prikaz (Moderatori, Mualimi, Roditelji, Učenici)
+   - Responzivan design sa Tailwind CSS
+
+3. **Organizations List Page (`/organizations/page.tsx`):**
+   - Lista svih organizacija sa detaljnim podacima
+   - Status badge-ovi (Aktivan, Suspendovan, Neaktivan)
+   - Contact informacije (adresa, telefon, email, website)
+   - Statistike po organizaciji (učenici, mualimi, roditelji, ukupno članova)
+   - Logo prikaz za organizacije
+   - Summary stats: ukupno, aktivne, suspendovane, neaktivne
+   - Empty state za slučaj da nema organizacija
+
+4. **New Organization Form (`/organizations/new/page.tsx`):**
+   - Client-side forma za kreiranje nove organizacije
+   - Polja: naziv, slug, grad, država, adresa, telefon, email, website
+   - Settings: jezik, vremenska zona
+   - Auto-generisanje slug-a iz naziva
+   - Form validation
+   - Preview URL-a (/org/{slug})
+   - Loading state tokom submita
+
+5. **Users Management Page (`/users/page.tsx`):**
+   - Lista svih korisnika u sistemu
+   - Status badge-ovi (Aktivan, Suspendovan)
+   - Global role badge (Super Admin)
+   - Contact info (email, telefon)
+   - Pregled svih organizacija gdje je korisnik član
+   - Role badge-ovi po organizaciji (Moderator, Mualim, Roditelj, Učenik)
+   - Summary stats: ukupno, aktivni, suspendovani, super admini
+   - Search box (UI only - funkcionalnost za kasnije)
+
+6. **Settings Page (`/settings/page.tsx`):**
+   - Placeholder stranica sa 4 sekcije
+   - Baza podataka (backup/restore)
+   - Sigurnost (auth/permissions)
+   - Notifikacije (email/push)
+   - Branding (logo/boje)
+   - Status sistema info
+
+**UI/UX Features:**
+- Konzistentni layout sa Tailwind CSS
+- Gradient backgrounds (slate-50 to slate-100)
+- Hover effects na cards
+- Lucide icons za vizuelnu identifikaciju
+- Badge komponente za status i role
+- Responsive grid layouts
+- Back navigation buttons
+- Empty states
+
+**Fajlovi kreirani:**
+- ✅ `/apps/web/app/super-admin/page.tsx` (NEW)
+- ✅ `/apps/web/app/super-admin/organizations/page.tsx` (NEW)
+- ✅ `/apps/web/app/super-admin/organizations/new/page.tsx` (NEW)
+- ✅ `/apps/web/app/super-admin/users/page.tsx` (NEW)
+- ✅ `/apps/web/app/super-admin/settings/page.tsx` (NEW)
+
+**Komponente korištene:**
+- Card, CardHeader, CardTitle, CardDescription, CardContent
+- Button (variants: default, outline)
+- Badge (custom colors)
+- Input, Label, Textarea
+- Select, SelectTrigger, SelectValue, SelectContent, SelectItem
+- Lucide React icons
+
+**Sljedeći koraci:** FAZA 4 - Moderator Dashboard
+
+---
+
+_Ostale faze će biti dokumentovane ovdje nakon završetka..._

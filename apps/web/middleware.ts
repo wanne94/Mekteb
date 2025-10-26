@@ -1,58 +1,106 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-
-// Lista javnih ruta koje ne zahtijevaju autentifikaciju
-const publicRoutes = ["/login", "/"];
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import {
+  extractOrgSlugFromPath,
+  extractRoleFromPath,
+  isPublicRoute,
+  isSuperAdminRoute,
+  isOrganizationRoute,
+  validateTenantAccess,
+  parseSession,
+  getDefaultPathForRole,
+  getSuperAdminDefaultPath,
+} from './lib/tenant/utils';
+import { userIsSuperAdmin } from '@mekteb/shared/data/multitenancy';
 
 // Middleware funkcija
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Provjeri da li je ruta javna
-  if (publicRoutes.includes(pathname)) {
+  // ==================== PUBLIC ROUTES ====================
+  // Dozvoli pristup javnim rutama bez provjere
+  if (isPublicRoute(pathname)) {
     return NextResponse.next();
   }
 
-  // Provjeri da li postoji sesija u cookies/localStorage
-  // NAPOMENA: localStorage nije dostupan u middleware-u na serveru,
-  // pa ćemo koristiti cookies za zaštitu ruta
-  const sessionCookie = request.cookies.get("mekteb_auth_session");
+  // ==================== SESSION CHECK ====================
+  // Provjeri da li postoji sesija u cookies
+  const sessionCookie = request.cookies.get('mekteb_auth_session');
 
-  // Ako nema sesije, redirectuj na login
   if (!sessionCookie) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('redirect', pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Provjeri da li korisnik ima pristup datoj ruti na osnovu uloge
+  // Parse session
+  const session = parseSession(sessionCookie.value);
+  if (!session || !session.userId) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('redirect', pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
   try {
-    const session = JSON.parse(sessionCookie.value);
-    const role = session.role;
+    // ==================== SUPER ADMIN ROUTES ====================
+    if (isSuperAdminRoute(pathname)) {
+      // Only super admins can access /super-admin/* routes
+      if (!userIsSuperAdmin(session.userId)) {
+        // Redirect to their default organization
+        return NextResponse.redirect(new URL('/choose-organization', request.url));
+      }
 
-    // Provjeri pristup na osnovu rute
-    if (pathname.startsWith("/admin") && role !== "admin") {
-      return NextResponse.redirect(new URL("/login", request.url));
+      // Super admin has access - continue
+      return NextResponse.next();
     }
 
-    if (pathname.startsWith("/mualim") && role !== "mualim") {
-      return NextResponse.redirect(new URL("/login", request.url));
+    // ==================== ORGANIZATION ROUTES ====================
+    if (isOrganizationRoute(pathname)) {
+      // Extract organization slug and role from path
+      const orgSlug = extractOrgSlugFromPath(pathname);
+      const routeRole = extractRoleFromPath(pathname);
+
+      if (!orgSlug) {
+        return NextResponse.redirect(new URL('/choose-organization', request.url));
+      }
+
+      // Validate tenant access
+      const accessError = validateTenantAccess(session.userId, orgSlug, routeRole || undefined);
+
+      if (accessError) {
+        console.error(`Tenant access denied: ${accessError}`);
+        // Redirect to choose organization page
+        return NextResponse.redirect(new URL('/choose-organization', request.url));
+      }
+
+      // Access granted - continue
+      // Add tenant context to headers for server components
+      const response = NextResponse.next();
+      response.headers.set('x-tenant-org-slug', orgSlug);
+      response.headers.set('x-tenant-user-id', session.userId);
+      if (routeRole) {
+        response.headers.set('x-tenant-role', routeRole);
+      }
+
+      return response;
     }
 
-    if (pathname.startsWith("/roditelj") && role !== "parent") {
-      return NextResponse.redirect(new URL("/login", request.url));
+    // ==================== LEGACY ROUTES (BACKWARD COMPATIBILITY) ====================
+    // Handle old routes like /admin, /mualim, /roditelj, /dijete
+    // Redirect them to choose organization page
+    const legacyRoutes = ['/admin', '/mualim', '/roditelj', '/dijete'];
+    if (legacyRoutes.some(route => pathname.startsWith(route))) {
+      return NextResponse.redirect(new URL('/choose-organization', request.url));
     }
 
-    if (pathname.startsWith("/dijete") && role !== "student") {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-
-    // Ako sve provjere prođu, dozvoli pristup
+    // ==================== DEFAULT ====================
+    // Unknown route - allow but warn
+    console.warn(`Unknown route pattern: ${pathname}`);
     return NextResponse.next();
   } catch (error) {
-    // Ako postoji greška u parsiranju sesije, redirectuj na login
-    console.error("Middleware error:", error);
-    return NextResponse.redirect(new URL("/login", request.url));
+    // Ako postoji greška, redirectuj na login
+    console.error('Middleware error:', error);
+    return NextResponse.redirect(new URL('/login', request.url));
   }
 }
 
@@ -62,6 +110,6 @@ export const config = {
     /*
      * Match all request paths except for static files and API routes
      */
-    "/((?!api|_next/static|_next/image|favicon\\.ico|.*\\.(?:jpg|jpeg|png|gif|svg|ico|webp|mov|mp4|webm|txt)).*)",
+    '/((?!api|_next/static|_next/image|images|favicon\\.ico|.*\\.(?:jpg|jpeg|png|gif|svg|ico|webp|mov|mp4|webm|txt)).*)',
   ],
 };

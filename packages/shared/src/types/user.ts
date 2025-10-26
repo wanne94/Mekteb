@@ -2,6 +2,7 @@
 
 export interface Student {
   id: number;
+  organization_id?: string;    // ADDED: Tenant isolation
   firstName: string;
   lastName: string;
   fatherName: string;
@@ -24,6 +25,7 @@ export interface Student {
 
 export interface Mualim {
   id: number;
+  organization_id?: string;    // ADDED: Tenant isolation
   firstName: string;
   lastName: string;
   email: string;
@@ -34,6 +36,7 @@ export interface Mualim {
 
 export interface Parent {
   id: number;
+  organization_id?: string;    // ADDED: Tenant isolation
   firstName: string;
   lastName: string;
   email: string;
@@ -43,6 +46,7 @@ export interface Parent {
 
 export interface StudentNote {
   id: number;
+  organization_id?: string;    // ADDED: Tenant isolation
   studentId: number;
   mualimId: number;
   category: "behavior" | "progress" | "general";

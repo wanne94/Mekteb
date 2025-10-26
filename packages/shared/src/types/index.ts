@@ -4,3 +4,4 @@ export * from './user';
 export * from './razred';
 export * from './subject';
 export * from './message';
+export * from './organization';
