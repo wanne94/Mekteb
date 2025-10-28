@@ -4,7 +4,7 @@ import {
   getUserById,
   userIsSuperAdmin,
   type TenantContext,
-} from '@mekteb/shared/data/multitenancy';
+} from '@mekteb/shared';
 
 /**
  * Extract organization slug from pathname

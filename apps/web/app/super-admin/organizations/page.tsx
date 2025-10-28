@@ -19,7 +19,7 @@ import {
 import {
   organizations,
   getOrganizationStats
-} from '@mekteb/shared/data/multitenancy';
+} from '@mekteb/shared';
 
 export default function OrganizationsPage() {
   const orgStats = organizations.map(org => ({

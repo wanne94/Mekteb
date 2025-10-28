@@ -11,7 +11,7 @@ import {
   getUserById,
   type Organization,
   type OrganizationMembership,
-} from '@mekteb/shared/data/multitenancy';
+} from '@mekteb/shared';
 
 /**
  * Main hook for accessing tenant context

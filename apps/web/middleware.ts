@@ -11,7 +11,7 @@ import {
   getDefaultPathForRole,
   getSuperAdminDefaultPath,
 } from './lib/tenant/utils';
-import { userIsSuperAdmin } from '@mekteb/shared/data/multitenancy';
+import { userIsSuperAdmin } from '@mekteb/shared';
 
 // Middleware funkcija
 export function middleware(request: NextRequest) {

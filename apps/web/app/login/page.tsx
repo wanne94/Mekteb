@@ -2,23 +2,49 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { mockLogin, getDefaultRedirectPath } from "@/lib/auth/mockAuth";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { OrganizationCard } from "@/components/OrganizationCard";
+import { organizations, authenticateUser, getMembershipByUserAndOrg, type Organization } from "@mekteb/shared";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [selectedOrg, setSelectedOrg] = useState<Organization | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // Samo Džemat Kosovskih Bošnjaka je enabled
+  const enabledOrgSlug = "dzemat-kosovskih-bosnjaka";
+
+  const handleOrgSelect = (org: Organization) => {
+    // Samo dozvoljavamo odabir Džemat Kosovskih Bošnjaka
+    if (org.slug === enabledOrgSlug) {
+      setSelectedOrg(org);
+      setError("");
+    }
+  };
+
+  const handleBack = () => {
+    setSelectedOrg(null);
+    setEmail("");
+    setPassword("");
+    setError("");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
+
+    if (!selectedOrg) {
+      setError("Molimo odaberite organizaciju");
+      setIsLoading(false);
+      return;
+    }
 
     // Validacija
     if (!email || !password) {
@@ -27,50 +53,97 @@ export default function LoginPage() {
       return;
     }
 
-    // Pokušaj login
-    const session = mockLogin(email, password);
+    // Autentifikacija korisnika
+    const user = authenticateUser(email, password);
 
-    if (session) {
-      // Postavi cookie za middleware (client-side cookie)
-      document.cookie = `mekteb_auth_session=${JSON.stringify(session)}; path=/; max-age=86400`;
-
-      // Uspješan login - redirectuj na odgovarajući dashboard
-      const redirectPath = getDefaultRedirectPath(session.role);
-      router.push(redirectPath);
-    } else {
-      // Neuspješan login
+    if (!user) {
       setError("Pogrešan email ili lozinka");
       setIsLoading(false);
+      return;
     }
-  };
 
-  const handleQuickLogin = (email: string, password: string) => {
-    setError("");
-    setIsLoading(true);
+    // Provjeri da li korisnik ima pristup ovoj organizaciji
+    const membership = getMembershipByUserAndOrg(user.id, selectedOrg.id);
 
-    // Pokušaj login
-    const session = mockLogin(email, password);
-
-    if (session) {
-      // Postavi cookie za middleware (client-side cookie)
-      document.cookie = `mekteb_auth_session=${JSON.stringify(session)}; path=/; max-age=86400`;
-
-      // Uspješan login - redirectuj na odgovarajući dashboard
-      const redirectPath = getDefaultRedirectPath(session.role);
-      router.push(redirectPath);
-    } else {
-      // Neuspješan login
-      setError("Pogrešan email ili lozinka");
+    if (!membership) {
+      setError("Nemate pristup ovoj organizaciji");
       setIsLoading(false);
+      return;
     }
+
+    // Postavi cookie za middleware
+    const sessionData = {
+      userId: user.id,
+      organizationId: selectedOrg.id,
+      organizationSlug: selectedOrg.slug,
+      role: membership.role,
+    };
+
+    document.cookie = `mekteb_auth_session=${JSON.stringify(sessionData)}; path=/; max-age=86400`;
+
+    // Redirect na organization dashboard
+    router.push(`/org/${selectedOrg.slug}/${membership.role}`);
   };
 
+  const handleQuickLogin = (userEmail: string, userPassword: string) => {
+    setEmail(userEmail);
+    setPassword(userPassword);
+
+    // Simuliraj klik na submit button
+    setTimeout(() => {
+      const form = document.querySelector('form');
+      if (form) {
+        form.requestSubmit();
+      }
+    }, 100);
+  };
+
+  // Prikaz odabira organizacije
+  if (!selectedOrg) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+        <div className="w-full max-w-5xl">
+          <div className="text-center mb-8">
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">
+              Mekteb Portal
+            </h1>
+            <p className="text-lg text-gray-600">
+              Odaberite vašu organizaciju za pristup
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {organizations.map((org) => (
+              <OrganizationCard
+                key={org.id}
+                organization={org}
+                isEnabled={org.slug === enabledOrgSlug}
+                onSelect={() => handleOrgSelect(org)}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Prikaz login forme za odabranu organizaciju
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
+          <div className="flex items-center justify-between mb-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleBack}
+              className="text-gray-600"
+            >
+              ← Nazad
+            </Button>
+          </div>
           <CardTitle className="text-3xl font-bold text-center">
-            Mekteb Portal
+            {selectedOrg.name}
           </CardTitle>
           <CardDescription className="text-center">
             Prijavite se na vaš nalog
@@ -123,38 +196,38 @@ export default function LoginPage() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => handleQuickLogin("admin@mekteb.ba", "admin123")}
+                onClick={() => handleQuickLogin("moderator.dzemat@mekteb.app", "moderator123")}
                 disabled={isLoading}
                 className="text-xs"
               >
-                Prijavi se kao Admin
+                Moderator
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => handleQuickLogin("haris.softic@mekteb.ba", "mualim123")}
+                onClick={() => handleQuickLogin("ahmed.mualim@mekteb.app", "mualim123")}
                 disabled={isLoading}
                 className="text-xs"
               >
-                Prijavi se kao Mualim
+                Mualim
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => handleQuickLogin("mustafa.mahmutovic@email.ba", "roditelj123")}
+                onClick={() => handleQuickLogin("mustafa.parent@mekteb.app", "roditelj123")}
                 disabled={isLoading}
                 className="text-xs"
               >
-                Prijavi se kao Roditelj
+                Roditelj
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => handleQuickLogin("ahmed.mahmutovic@mekteb.ba", "dijete123")}
+                onClick={() => handleQuickLogin("amir.student@mekteb.app", "student123")}
                 disabled={isLoading}
                 className="text-xs"
               >
-                Prijavi se kao Dijete
+                Student
               </Button>
             </div>
           </div>

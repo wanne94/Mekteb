@@ -15,7 +15,7 @@ import {
   userAccounts,
   organizationMemberships,
   getOrganizationStats
-} from '@mekteb/shared/data/multitenancy';
+} from '@mekteb/shared';
 
 export default function SuperAdminDashboard() {
   // Calculate global statistics

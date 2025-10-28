@@ -18,7 +18,7 @@ import {
   userAccounts,
   getMembershipsByUserId,
   getOrganizationById,
-} from '@mekteb/shared/data/multitenancy';
+} from '@mekteb/shared';
 
 export default function UsersPage() {
   const users = userAccounts.map(user => {

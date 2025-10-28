@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { TenantContext as TenantContextType, OrganizationRole } from '@mekteb/shared/types';
+import type { TenantContext as TenantContextType, OrganizationRole } from '@mekteb/shared';
 
 interface TenantProviderProps {
   children: React.ReactNode;
