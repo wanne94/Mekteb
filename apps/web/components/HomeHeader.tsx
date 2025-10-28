@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { LanguageSwitcher, type Locale } from "@/components/LanguageSwitcher"
 import { useLanguage } from "@/lib/LanguageContext"
@@ -15,11 +16,13 @@ export function HomeHeader() {
         {/* Logo */}
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/mekteb-logo.jpg"
               alt="Mekteb Logo"
-              className="h-12 w-12 object-contain"
+              width={48}
+              height={48}
+              className="object-contain rounded-md"
+              priority
             />
             <span className="hidden sm:inline-block text-xl font-bold text-slate-900">
               Mekteb
