@@ -9,7 +9,6 @@ import { formatDateFull } from "@/lib/dateUtils";
 import { ProgressByStepen } from "@/components/ProgressByStepen";
 import {
   getStudentById,
-  calculateProgressPercentage,
 } from '@mekteb/shared';
 
 export default function DijetePage({ params }: { params: Promise<{ orgSlug: string }> }) {
