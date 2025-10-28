@@ -3,7 +3,9 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,6 +34,7 @@ interface HeaderProps {
   role: UserRole
   userName?: string
   userEmail?: string
+  unreadMessagesCount?: number
 }
 
 const navigationByRole: Record<UserRole, NavLink[]> = {
@@ -53,7 +56,7 @@ const navigationByRole: Record<UserRole, NavLink[]> = {
   ],
 }
 
-export function Header({ role, userName, userEmail }: HeaderProps) {
+export function Header({ role, userName, userEmail, unreadMessagesCount = 0 }: HeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
@@ -74,6 +77,14 @@ export function Header({ role, userName, userEmail }: HeaderProps) {
         return "/"
     }
   }
+
+  const getMessagesPath = () => {
+    if (role === "mualim") return "/mualim/poruke"
+    if (role === "parent") return "/roditelj/poruke"
+    return "#"
+  }
+
+  const showMessagesIcon = role === "mualim" || role === "parent"
 
   const handleLogout = () => {
     // Obriši session cookie i localStorage
@@ -133,6 +144,27 @@ export function Header({ role, userName, userEmail }: HeaderProps) {
 
         {/* Desktop User Menu */}
         <div className="hidden md:flex items-center gap-4">
+          {/* Messages Notification Icon */}
+          {showMessagesIcon && (
+            <Link href={getMessagesPath()} className="relative">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative"
+              >
+                <Bell className="h-5 w-5" />
+                {unreadMessagesCount > 0 && (
+                  <Badge
+                    variant="destructive"
+                    className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs"
+                  >
+                    {unreadMessagesCount > 9 ? "9+" : unreadMessagesCount}
+                  </Badge>
+                )}
+              </Button>
+            </Link>
+          )}
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -177,6 +209,27 @@ export function Header({ role, userName, userEmail }: HeaderProps) {
 
         {/* Mobile Menu */}
         <div className="flex md:hidden items-center gap-2">
+          {/* Messages Notification Icon - Mobile */}
+          {showMessagesIcon && (
+            <Link href={getMessagesPath()} className="relative">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative h-8 w-8"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadMessagesCount > 0 && (
+                  <Badge
+                    variant="destructive"
+                    className="absolute -top-1 -right-1 h-4 w-4 rounded-full p-0 flex items-center justify-center text-[10px]"
+                  >
+                    {unreadMessagesCount > 9 ? "9+" : unreadMessagesCount}
+                  </Badge>
+                )}
+              </Button>
+            </Link>
+          )}
+
           {/* User Avatar for Mobile */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

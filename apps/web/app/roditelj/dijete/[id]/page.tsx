@@ -1,8 +1,11 @@
+"use client"
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { use } from "react";
 import {
   getStudentById,
   getMualimById,
@@ -11,8 +14,9 @@ import {
   subjects,
 } from '@mekteb/shared';
 
-export default function DijeteDetaljPage({ params }: { params: { id: string } }) {
-  const childId = parseInt(params.id);
+export default function DijeteDetaljPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const childId = parseInt(id);
   const child = getStudentById(childId);
 
   if (!child) {
@@ -32,12 +36,7 @@ export default function DijeteDetaljPage({ params }: { params: { id: string } })
 
   const mualim = getMualimById(child.mualimId);
   const avgProgress = Math.round(
-    (child.progress.akida +
-      child.progress.fikh +
-      child.progress.ahlak +
-      child.progress.sira +
-      child.progress.kuran) /
-      5
+    calculateProgressPercentage(child.stepen, child.progress)
   );
 
 
@@ -54,9 +53,16 @@ export default function DijeteDetaljPage({ params }: { params: { id: string } })
               {stepenNames[child.stepen as keyof typeof stepenNames]}
             </p>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/roditelj">← Nazad</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild variant="outline">
+              <Link href={`/roditelj/dijete/${childId}/uredi`}>
+                ✏️ Uredi
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/roditelj">← Nazad</Link>
+            </Button>
+          </div>
         </div>
 
         {/* SEKCIJA 1: OSNOVNE INFORMACIJE */}

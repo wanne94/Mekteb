@@ -5,6 +5,7 @@ import type {
   Student,
   Mualim,
   Parent,
+  Admin,
   StudentNote,
   Subject,
   Lesson,
@@ -217,6 +218,23 @@ export const parents: Parent[] = [
   },
 ];
 
+// ==================== ADMINI ====================
+
+export const admins: Admin[] = [
+  {
+    id: 1,
+    firstName: "Omer",
+    lastName: "Administratorović",
+    email: "admin@mekteb.ba",
+  },
+  {
+    id: 2,
+    firstName: "Amina",
+    lastName: "Adminić",
+    email: "amina.admin@mekteb.ba",
+  },
+];
+
 // ==================== UČENICI ====================
 
 export const students: Student[] = [
@@ -225,13 +243,37 @@ export const students: Student[] = [
     id: 1,
     firstName: "Ahmed",
     lastName: "Mahmutović",
-    fatherName: "Mustafa",
+    parentName: "Mustafa",
     dateOfBirth: "2010-03-15",
     phone: "+387 61 111 222",
     stepen: 1,
     mualimId: 1,
     parentId: 1,
-    progress: { akida: 100, fikh: 100, ahlak: 80, sira: 60, kuran: 40 },
+    progress: {
+      sehadet: true,
+      fatiha: true,
+      sura_ihlas: true,
+      sura_felek: false,
+      sura_nas: true,
+      sura_leheb: false,
+      sura_ennasr: false,
+      sura_kevser: false,
+      sura_el_asr: true,
+      sura_fil: false,
+      sura_kurejs: true,
+      sura_maun: true,
+      islamski_ruknovi: true,
+      imanski_ruknovi: true,
+      abdest_farzovi: true,
+      abdest_sunneti: false,
+      ezan: true,
+      ikamet: false,
+      namaz_sabah: false,
+      namaz_podne: true,
+      namaz_ikindija: false,
+      namaz_aksam: true,
+      namaz_jacija: true,
+    },
     badges: ["100-percent-attendance", "first-stepen-master", "akida-expert"],
     notes: "Odličan učenik, marljiv i revan.",
   },
@@ -239,52 +281,148 @@ export const students: Student[] = [
     id: 2,
     firstName: "Aisha",
     lastName: "Mahmutović",
-    fatherName: "Mustafa",
+    parentName: "Mustafa",
     dateOfBirth: "2012-07-22",
     phone: "+387 61 111 222",
     stepen: 1,
     mualimId: 1,
     parentId: 1,
-    progress: { akida: 100, fikh: 90, ahlak: 70, sira: 50, kuran: 30 },
+    progress: {
+      sehadet: true,
+      fatiha: true,
+      sura_ihlas: false,
+      sura_felek: true,
+      sura_nas: true,
+      sura_leheb: true,
+      sura_ennasr: true,
+      sura_kevser: false,
+      sura_el_asr: true,
+      sura_fil: false,
+      sura_kurejs: true,
+      sura_maun: true,
+      islamski_ruknovi: true,
+      imanski_ruknovi: true,
+      abdest_farzovi: true,
+      abdest_sunneti: true,
+      ezan: true,
+      ikamet: true,
+      namaz_sabah: true,
+      namaz_podne: false,
+      namaz_ikindija: false,
+      namaz_aksam: true,
+      namaz_jacija: false,
+    },
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
     id: 3,
     firstName: "Emir",
     lastName: "Softić",
-    fatherName: "Hasan",
+    parentName: "Hasan",
     dateOfBirth: "2011-05-10",
     phone: "+387 62 222 333",
     stepen: 1,
     mualimId: 1,
     parentId: 2,
-    progress: { akida: 100, fikh: 85, ahlak: 75, sira: 40, kuran: 25 },
+    progress: {
+      sehadet: true,
+      fatiha: true,
+      sura_ihlas: true,
+      sura_felek: false,
+      sura_nas: true,
+      sura_leheb: true,
+      sura_ennasr: true,
+      sura_kevser: false,
+      sura_el_asr: false,
+      sura_fil: true,
+      sura_kurejs: false,
+      sura_maun: true,
+      islamski_ruknovi: true,
+      imanski_ruknovi: true,
+      abdest_farzovi: false,
+      abdest_sunneti: true,
+      ezan: false,
+      ikamet: true,
+      namaz_sabah: true,
+      namaz_podne: true,
+      namaz_ikindija: false,
+      namaz_aksam: false,
+      namaz_jacija: true,
+    },
     badges: ["akida-expert"],
   },
   {
     id: 4,
     firstName: "Amina",
     lastName: "Softić",
-    fatherName: "Hasan",
+    parentName: "Hasan",
     dateOfBirth: "2013-09-18",
     phone: "+387 62 222 333",
     stepen: 1,
     mualimId: 1,
     parentId: 2,
-    progress: { akida: 95, fikh: 80, ahlak: 65, sira: 30, kuran: 20 },
+    progress: {
+      sehadet: true,
+      fatiha: true,
+      sura_ihlas: true,
+      sura_felek: true,
+      sura_nas: true,
+      sura_leheb: false,
+      sura_ennasr: true,
+      sura_kevser: true,
+      sura_el_asr: true,
+      sura_fil: false,
+      sura_kurejs: true,
+      sura_maun: false,
+      islamski_ruknovi: true,
+      imanski_ruknovi: true,
+      abdest_farzovi: true,
+      abdest_sunneti: true,
+      ezan: false,
+      ikamet: false,
+      namaz_sabah: false,
+      namaz_podne: true,
+      namaz_ikindija: false,
+      namaz_aksam: false,
+      namaz_jacija: false,
+    },
     badges: ["10-days-streak"],
   },
   {
     id: 5,
     firstName: "Lejla",
     lastName: "Hodžić",
-    fatherName: "Kemal",
+    parentName: "Kemal",
     dateOfBirth: "2012-11-25",
     phone: "+387 63 333 444",
     stepen: 1,
     mualimId: 1,
     parentId: 3,
-    progress: { akida: 90, fikh: 75, ahlak: 60, sira: 25, kuran: 15 },
+    progress: {
+      sehadet: true,
+      fatiha: true,
+      sura_ihlas: true,
+      sura_felek: false,
+      sura_nas: false,
+      sura_leheb: true,
+      sura_ennasr: true,
+      sura_kevser: true,
+      sura_el_asr: true,
+      sura_fil: true,
+      sura_kurejs: true,
+      sura_maun: false,
+      islamski_ruknovi: false,
+      imanski_ruknovi: true,
+      abdest_farzovi: true,
+      abdest_sunneti: true,
+      ezan: false,
+      ikamet: true,
+      namaz_sabah: false,
+      namaz_podne: false,
+      namaz_ikindija: false,
+      namaz_aksam: true,
+      namaz_jacija: false,
+    },
     badges: [],
   },
 
@@ -293,65 +431,210 @@ export const students: Student[] = [
     id: 6,
     firstName: "Amar",
     lastName: "Begić",
-    fatherName: "Adnan",
+    parentName: "Adnan",
     dateOfBirth: "2010-04-14",
     phone: "+387 61 444 555",
     stepen: 2,
     mualimId: 1,
     parentId: 4,
-    progress: { akida: 100, fikh: 100, ahlak: 90, sira: 70, kuran: 50 },
+    progress: {
+      harf_elif: false,
+      harf_ba: true,
+      harf_ta: true,
+      harf_tha: true,
+      harf_dzim: false,
+      harf_ha: true,
+      harf_kha: false,
+      harf_dal: true,
+      harf_zal: true,
+      harf_ra: false,
+      harf_za: true,
+      harf_sin: false,
+      harf_sin_shin: true,
+      harf_sad: false,
+      harf_dad: true,
+      harf_ta_emphatic: false,
+      harf_za_emphatic: false,
+      harf_ain: true,
+      harf_ghain: false,
+      harf_fa: true,
+      harf_kaf: true,
+      harf_kef: true,
+      harf_lam: true,
+      harf_mim: true,
+      harf_nun: true,
+      harf_vav: true,
+      harf_ha_end: false,
+      harf_hemze: false,
+    },
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master"],
   },
   {
     id: 7,
     firstName: "Sara",
     lastName: "Begić",
-    fatherName: "Adnan",
+    parentName: "Adnan",
     dateOfBirth: "2012-08-30",
     phone: "+387 61 444 555",
     stepen: 2,
     mualimId: 1,
     parentId: 4,
-    progress: { akida: 100, fikh: 95, ahlak: 85, sira: 60, kuran: 45 },
+    progress: {
+      harf_elif: true,
+      harf_ba: true,
+      harf_ta: true,
+      harf_tha: true,
+      harf_dzim: false,
+      harf_ha: true,
+      harf_kha: true,
+      harf_dal: true,
+      harf_zal: true,
+      harf_ra: true,
+      harf_za: true,
+      harf_sin: false,
+      harf_sin_shin: false,
+      harf_sad: false,
+      harf_dad: false,
+      harf_ta_emphatic: true,
+      harf_za_emphatic: true,
+      harf_ain: false,
+      harf_ghain: false,
+      harf_fa: false,
+      harf_kaf: false,
+      harf_kef: true,
+      harf_lam: false,
+      harf_mim: true,
+      harf_nun: true,
+      harf_vav: false,
+      harf_ha_end: true,
+      harf_hemze: false,
+    },
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
     id: 8,
     firstName: "Tarik",
     lastName: "Hasić",
-    fatherName: "Faruk",
+    parentName: "Faruk",
     dateOfBirth: "2011-02-20",
     phone: "+387 62 555 666",
     stepen: 2,
     mualimId: 2,
     parentId: 5,
-    progress: { akida: 100, fikh: 90, ahlak: 80, sira: 55, kuran: 40 },
+    progress: {
+      harf_elif: false,
+      harf_ba: true,
+      harf_ta: true,
+      harf_tha: true,
+      harf_dzim: true,
+      harf_ha: false,
+      harf_kha: true,
+      harf_dal: false,
+      harf_zal: false,
+      harf_ra: true,
+      harf_za: true,
+      harf_sin: false,
+      harf_sin_shin: true,
+      harf_sad: true,
+      harf_dad: true,
+      harf_ta_emphatic: true,
+      harf_za_emphatic: true,
+      harf_ain: true,
+      harf_ghain: false,
+      harf_fa: false,
+      harf_kaf: false,
+      harf_kef: false,
+      harf_lam: false,
+      harf_mim: true,
+      harf_nun: false,
+      harf_vav: true,
+      harf_ha_end: true,
+      harf_hemze: true,
+    },
     badges: ["first-stepen-master"],
   },
   {
     id: 9,
     firstName: "Hana",
     lastName: "Kurtović",
-    fatherName: "Esad",
+    parentName: "Esad",
     dateOfBirth: "2012-06-12",
     phone: "+387 63 666 777",
     stepen: 2,
     mualimId: 2,
     parentId: 6,
-    progress: { akida: 100, fikh: 88, ahlak: 75, sira: 50, kuran: 35 },
+    progress: {
+      harf_elif: false,
+      harf_ba: true,
+      harf_ta: false,
+      harf_tha: true,
+      harf_dzim: true,
+      harf_ha: false,
+      harf_kha: true,
+      harf_dal: true,
+      harf_zal: false,
+      harf_ra: true,
+      harf_za: true,
+      harf_sin: false,
+      harf_sin_shin: false,
+      harf_sad: false,
+      harf_dad: true,
+      harf_ta_emphatic: true,
+      harf_za_emphatic: false,
+      harf_ain: false,
+      harf_ghain: true,
+      harf_fa: true,
+      harf_kaf: true,
+      harf_kef: true,
+      harf_lam: false,
+      harf_mim: true,
+      harf_nun: false,
+      harf_vav: false,
+      harf_ha_end: false,
+      harf_hemze: true,
+    },
     badges: ["first-stepen-master", "10-days-streak"],
   },
   {
     id: 10,
     firstName: "Dina",
     lastName: "Kurtović",
-    fatherName: "Esad",
+    parentName: "Esad",
     dateOfBirth: "2013-10-05",
     phone: "+387 63 666 777",
     stepen: 2,
     mualimId: 2,
     parentId: 6,
-    progress: { akida: 95, fikh: 85, ahlak: 70, sira: 45, kuran: 30 },
+    progress: {
+      harf_elif: false,
+      harf_ba: false,
+      harf_ta: false,
+      harf_tha: true,
+      harf_dzim: true,
+      harf_ha: false,
+      harf_kha: true,
+      harf_dal: true,
+      harf_zal: false,
+      harf_ra: false,
+      harf_za: true,
+      harf_sin: true,
+      harf_sin_shin: true,
+      harf_sad: true,
+      harf_dad: true,
+      harf_ta_emphatic: true,
+      harf_za_emphatic: false,
+      harf_ain: false,
+      harf_ghain: true,
+      harf_fa: true,
+      harf_kaf: false,
+      harf_kef: true,
+      harf_lam: false,
+      harf_mim: false,
+      harf_nun: true,
+      harf_vav: false,
+      harf_ha_end: true,
+      harf_hemze: true,
+    },
     badges: [],
   },
 
@@ -360,65 +643,320 @@ export const students: Student[] = [
     id: 11,
     firstName: "Eldin",
     lastName: "Spahić",
-    fatherName: "Nedžad",
+    parentName: "Nedžad",
     dateOfBirth: "2010-01-18",
     phone: "+387 61 777 888",
     stepen: 3,
     mualimId: 2,
     parentId: 7,
-    progress: { akida: 100, fikh: 100, ahlak: 95, sira: 80, kuran: 60 },
+    progress: {
+      stranica_1: true,
+      stranica_2: true,
+      stranica_3: true,
+      stranica_4: false,
+      stranica_5: true,
+      stranica_6: true,
+      stranica_7: true,
+      stranica_8: false,
+      stranica_9: false,
+      stranica_10: true,
+      stranica_11: true,
+      stranica_12: true,
+      stranica_13: true,
+      stranica_14: true,
+      stranica_15: false,
+      stranica_16: true,
+      stranica_17: true,
+      stranica_18: true,
+      stranica_19: false,
+      stranica_20: true,
+      stranica_21: true,
+      stranica_22: true,
+      stranica_23: true,
+      stranica_24: true,
+      stranica_25: false,
+      stranica_26: false,
+      stranica_27: false,
+      stranica_28: true,
+      stranica_29: false,
+      stranica_30: true,
+      stranica_31: false,
+      stranica_32: true,
+      stranica_33: true,
+      stranica_34: true,
+      stranica_35: true,
+      stranica_36: true,
+      stranica_37: false,
+      stranica_38: true,
+      stranica_39: true,
+      stranica_40: false,
+      stranica_41: true,
+      stranica_42: true,
+      stranica_43: false,
+      stranica_44: false,
+      stranica_45: true,
+      stranica_46: true,
+      stranica_47: true,
+      stranica_48: true,
+      stranica_49: false,
+      stranica_50: false,
+    },
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
     id: 12,
     firstName: "Selma",
     lastName: "Hadžić",
-    fatherName: "Senad",
+    parentName: "Senad",
     dateOfBirth: "2011-03-28",
     phone: "+387 62 888 999",
     stepen: 3,
     mualimId: 2,
     parentId: 8,
-    progress: { akida: 100, fikh: 100, ahlak: 90, sira: 75, kuran: 55 },
+    progress: {
+      stranica_1: false,
+      stranica_2: true,
+      stranica_3: false,
+      stranica_4: true,
+      stranica_5: false,
+      stranica_6: false,
+      stranica_7: true,
+      stranica_8: false,
+      stranica_9: true,
+      stranica_10: true,
+      stranica_11: true,
+      stranica_12: true,
+      stranica_13: true,
+      stranica_14: true,
+      stranica_15: false,
+      stranica_16: true,
+      stranica_17: true,
+      stranica_18: false,
+      stranica_19: true,
+      stranica_20: true,
+      stranica_21: false,
+      stranica_22: true,
+      stranica_23: false,
+      stranica_24: true,
+      stranica_25: true,
+      stranica_26: true,
+      stranica_27: false,
+      stranica_28: false,
+      stranica_29: true,
+      stranica_30: true,
+      stranica_31: true,
+      stranica_32: true,
+      stranica_33: false,
+      stranica_34: true,
+      stranica_35: true,
+      stranica_36: true,
+      stranica_37: true,
+      stranica_38: false,
+      stranica_39: true,
+      stranica_40: true,
+      stranica_41: false,
+      stranica_42: true,
+      stranica_43: true,
+      stranica_44: true,
+      stranica_45: true,
+      stranica_46: false,
+      stranica_47: true,
+      stranica_48: true,
+      stranica_49: true,
+      stranica_50: true,
+    },
     badges: ["first-stepen-master", "second-stepen-master", "10-days-streak"],
   },
   {
     id: 13,
     firstName: "Nejra",
     lastName: "Hadžić",
-    fatherName: "Senad",
+    parentName: "Senad",
     dateOfBirth: "2012-11-15",
     phone: "+387 62 888 999",
     stepen: 3,
     mualimId: 3,
     parentId: 8,
-    progress: { akida: 100, fikh: 95, ahlak: 85, sira: 70, kuran: 50 },
+    progress: {
+      stranica_1: false,
+      stranica_2: true,
+      stranica_3: true,
+      stranica_4: true,
+      stranica_5: true,
+      stranica_6: false,
+      stranica_7: true,
+      stranica_8: false,
+      stranica_9: false,
+      stranica_10: true,
+      stranica_11: false,
+      stranica_12: false,
+      stranica_13: true,
+      stranica_14: false,
+      stranica_15: false,
+      stranica_16: false,
+      stranica_17: true,
+      stranica_18: true,
+      stranica_19: false,
+      stranica_20: true,
+      stranica_21: true,
+      stranica_22: false,
+      stranica_23: false,
+      stranica_24: false,
+      stranica_25: false,
+      stranica_26: true,
+      stranica_27: false,
+      stranica_28: true,
+      stranica_29: true,
+      stranica_30: false,
+      stranica_31: true,
+      stranica_32: true,
+      stranica_33: true,
+      stranica_34: true,
+      stranica_35: true,
+      stranica_36: true,
+      stranica_37: false,
+      stranica_38: false,
+      stranica_39: true,
+      stranica_40: true,
+      stranica_41: true,
+      stranica_42: true,
+      stranica_43: false,
+      stranica_44: true,
+      stranica_45: false,
+      stranica_46: true,
+      stranica_47: true,
+      stranica_48: false,
+      stranica_49: true,
+      stranica_50: false,
+    },
     badges: ["first-stepen-master", "second-stepen-master"],
   },
   {
     id: 14,
     firstName: "Ajla",
     lastName: "Čolić",
-    fatherName: "Nihad",
+    parentName: "Nihad",
     dateOfBirth: "2011-07-09",
     phone: "+387 63 999 000",
     stepen: 3,
     mualimId: 3,
     parentId: 9,
-    progress: { akida: 100, fikh: 90, ahlak: 80, sira: 65, kuran: 45 },
+    progress: {
+      stranica_1: false,
+      stranica_2: true,
+      stranica_3: true,
+      stranica_4: true,
+      stranica_5: true,
+      stranica_6: true,
+      stranica_7: true,
+      stranica_8: false,
+      stranica_9: true,
+      stranica_10: true,
+      stranica_11: true,
+      stranica_12: false,
+      stranica_13: false,
+      stranica_14: false,
+      stranica_15: true,
+      stranica_16: false,
+      stranica_17: true,
+      stranica_18: false,
+      stranica_19: false,
+      stranica_20: false,
+      stranica_21: true,
+      stranica_22: false,
+      stranica_23: true,
+      stranica_24: false,
+      stranica_25: true,
+      stranica_26: false,
+      stranica_27: false,
+      stranica_28: false,
+      stranica_29: true,
+      stranica_30: false,
+      stranica_31: false,
+      stranica_32: false,
+      stranica_33: true,
+      stranica_34: true,
+      stranica_35: false,
+      stranica_36: false,
+      stranica_37: false,
+      stranica_38: true,
+      stranica_39: true,
+      stranica_40: true,
+      stranica_41: true,
+      stranica_42: true,
+      stranica_43: false,
+      stranica_44: true,
+      stranica_45: false,
+      stranica_46: true,
+      stranica_47: false,
+      stranica_48: false,
+      stranica_49: true,
+      stranica_50: false,
+    },
     badges: ["first-stepen-master"],
   },
   {
     id: 15,
     firstName: "Zerina",
     lastName: "Mujić",
-    fatherName: "Damir",
+    parentName: "Damir",
     dateOfBirth: "2012-04-22",
     phone: "+387 61 000 111",
     stepen: 3,
     mualimId: 3,
     parentId: 10,
-    progress: { akida: 100, fikh: 88, ahlak: 75, sira: 60, kuran: 40 },
+    progress: {
+      stranica_1: true,
+      stranica_2: true,
+      stranica_3: true,
+      stranica_4: true,
+      stranica_5: false,
+      stranica_6: true,
+      stranica_7: true,
+      stranica_8: false,
+      stranica_9: false,
+      stranica_10: true,
+      stranica_11: true,
+      stranica_12: true,
+      stranica_13: true,
+      stranica_14: false,
+      stranica_15: true,
+      stranica_16: true,
+      stranica_17: false,
+      stranica_18: true,
+      stranica_19: false,
+      stranica_20: true,
+      stranica_21: true,
+      stranica_22: true,
+      stranica_23: true,
+      stranica_24: true,
+      stranica_25: true,
+      stranica_26: false,
+      stranica_27: false,
+      stranica_28: true,
+      stranica_29: true,
+      stranica_30: false,
+      stranica_31: true,
+      stranica_32: true,
+      stranica_33: true,
+      stranica_34: false,
+      stranica_35: false,
+      stranica_36: true,
+      stranica_37: true,
+      stranica_38: true,
+      stranica_39: true,
+      stranica_40: true,
+      stranica_41: true,
+      stranica_42: false,
+      stranica_43: false,
+      stranica_44: true,
+      stranica_45: false,
+      stranica_46: true,
+      stranica_47: true,
+      stranica_48: true,
+      stranica_49: false,
+      stranica_50: true,
+    },
     badges: ["first-stepen-master", "10-days-streak"],
   },
 
@@ -427,52 +965,112 @@ export const students: Student[] = [
     id: 16,
     firstName: "Ilhan",
     lastName: "Mujić",
-    fatherName: "Damir",
+    parentName: "Damir",
     dateOfBirth: "2010-09-13",
     phone: "+387 61 000 111",
     stepen: 4,
     mualimId: 3,
     parentId: 10,
-    progress: { akida: 100, fikh: 100, ahlak: 100, sira: 90, kuran: 70 },
+    progress: {
+      makharidz: false,
+      sifati_harfova: true,
+      gunna: true,
+      idgham: true,
+      ikhfa: true,
+      iqlab: false,
+      izhar: true,
+      medovi: true,
+      vukuf_ibtida: true,
+      pravila_tenvina_nun_sakina: true,
+      pravila_mim_sakina: false,
+      teska_laka_slova: true,
+      pravila_ra_lam: false,
+      pravila_vakf_ibtida: false,
+    },
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master"],
   },
   {
     id: 17,
     firstName: "Lamija",
     lastName: "Mujić",
-    fatherName: "Damir",
+    parentName: "Damir",
     dateOfBirth: "2011-12-07",
     phone: "+387 61 000 111",
     stepen: 4,
     mualimId: 3,
     parentId: 10,
-    progress: { akida: 100, fikh: 100, ahlak: 95, sira: 85, kuran: 65 },
+    progress: {
+      makharidz: true,
+      sifati_harfova: true,
+      gunna: false,
+      idgham: true,
+      ikhfa: false,
+      iqlab: false,
+      izhar: false,
+      medovi: false,
+      vukuf_ibtida: false,
+      pravila_tenvina_nun_sakina: false,
+      pravila_mim_sakina: true,
+      teska_laka_slova: true,
+      pravila_ra_lam: false,
+      pravila_vakf_ibtida: false,
+    },
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "10-days-streak"],
   },
   {
     id: 18,
     firstName: "Suad",
     lastName: "Avdić",
-    fatherName: "Samir",
+    parentName: "Samir",
     dateOfBirth: "2010-05-25",
     phone: "+387 62 111 333",
     stepen: 4,
     mualimId: 4,
     parentId: 11,
-    progress: { akida: 100, fikh: 100, ahlak: 90, sira: 80, kuran: 60 },
+    progress: {
+      makharidz: true,
+      sifati_harfova: false,
+      gunna: false,
+      idgham: true,
+      ikhfa: false,
+      iqlab: true,
+      izhar: false,
+      medovi: true,
+      vukuf_ibtida: true,
+      pravila_tenvina_nun_sakina: true,
+      pravila_mim_sakina: false,
+      teska_laka_slova: false,
+      pravila_ra_lam: true,
+      pravila_vakf_ibtida: true,
+    },
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
     id: 19,
     firstName: "Merjem",
     lastName: "Softić",
-    fatherName: "Aldin",
+    parentName: "Aldin",
     dateOfBirth: "2011-08-17",
     phone: "+387 63 222 444",
     stepen: 4,
     mualimId: 4,
     parentId: 12,
-    progress: { akida: 100, fikh: 95, ahlak: 88, sira: 75, kuran: 58 },
+    progress: {
+      makharidz: false,
+      sifati_harfova: false,
+      gunna: false,
+      idgham: true,
+      ikhfa: true,
+      iqlab: true,
+      izhar: true,
+      medovi: true,
+      vukuf_ibtida: true,
+      pravila_tenvina_nun_sakina: true,
+      pravila_mim_sakina: true,
+      teska_laka_slova: true,
+      pravila_ra_lam: false,
+      pravila_vakf_ibtida: false,
+    },
     badges: ["first-stepen-master", "second-stepen-master"],
   },
 
@@ -481,78 +1079,78 @@ export const students: Student[] = [
     id: 20,
     firstName: "Muhamed",
     lastName: "Begić",
-    fatherName: "Mehmed",
+    parentName: "Mehmed",
     dateOfBirth: "2009-10-30",
     phone: "+387 61 333 555",
     stepen: 5,
     mualimId: 4,
     parentId: 13,
-    progress: { akida: 100, fikh: 100, ahlak: 100, sira: 100, kuran: 85 },
+    progress: {},
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master", "fifth-stepen-progress"],
   },
   {
     id: 21,
     firstName: "Sumeja",
     lastName: "Hodžić",
-    fatherName: "Enes",
+    parentName: "Enes",
     dateOfBirth: "2010-02-14",
     phone: "+387 62 444 666",
     stepen: 5,
     mualimId: 4,
     parentId: 14,
-    progress: { akida: 100, fikh: 100, ahlak: 100, sira: 95, kuran: 80 },
+    progress: {},
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master", "10-days-streak"],
   },
   {
     id: 22,
     firstName: "Malik",
     lastName: "Čolić",
-    fatherName: "Harun",
+    parentName: "Harun",
     dateOfBirth: "2009-06-08",
     phone: "+387 63 555 777",
     stepen: 5,
     mualimId: 5,
     parentId: 15,
-    progress: { akida: 100, fikh: 100, ahlak: 100, sira: 92, kuran: 78 },
+    progress: {},
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master"],
   },
   {
     id: 23,
     firstName: "Iman",
     lastName: "Hasić",
-    fatherName: "Irfan",
+    parentName: "Irfan",
     dateOfBirth: "2010-11-20",
     phone: "+387 61 666 888",
     stepen: 5,
     mualimId: 5,
     parentId: 16,
-    progress: { akida: 100, fikh: 100, ahlak: 98, sira: 90, kuran: 75 },
+    progress: {},
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "10-days-streak"],
   },
   {
     id: 24,
     firstName: "Jasmina",
     lastName: "Mujić",
-    fatherName: "Jasmin",
+    parentName: "Jasmin",
     dateOfBirth: "2010-03-03",
     phone: "+387 62 777 999",
     stepen: 5,
     mualimId: 5,
     parentId: 17,
-    progress: { akida: 100, fikh: 100, ahlak: 95, sira: 88, kuran: 72 },
+    progress: {},
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
     id: 25,
     firstName: "Dženan",
     lastName: "Avdić",
-    fatherName: "Džemal",
+    parentName: "Džemal",
     dateOfBirth: "2011-07-16",
     phone: "+387 63 888 000",
     stepen: 5,
     mualimId: 5,
     parentId: 18,
-    progress: { akida: 100, fikh: 100, ahlak: 93, sira: 85, kuran: 70 },
+    progress: {},
     badges: ["first-stepen-master", "second-stepen-master", "10-days-streak"],
   },
 
@@ -561,14 +1159,38 @@ export const students: Student[] = [
     id: 26,
     firstName: "Faruk",
     lastName: "Jusić",
-    fatherName: "Fahrudin",
+    parentName: "Fahrudin",
     dateOfBirth: "2013-04-12",
     city: "Sarajevo",
     phone: "+387 61 123 789",
     stepen: 1,
     mualimId: 0, // Nesvrstani
     parentId: 19,
-    progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
+    progress: {
+      sehadet: false,
+      fatiha: true,
+      sura_ihlas: false,
+      sura_felek: false,
+      sura_nas: false,
+      sura_leheb: true,
+      sura_ennasr: true,
+      sura_kevser: false,
+      sura_el_asr: true,
+      sura_fil: false,
+      sura_kurejs: false,
+      sura_maun: true,
+      islamski_ruknovi: false,
+      imanski_ruknovi: true,
+      abdest_farzovi: false,
+      abdest_sunneti: true,
+      ezan: true,
+      ikamet: true,
+      namaz_sabah: false,
+      namaz_podne: true,
+      namaz_ikindija: true,
+      namaz_aksam: false,
+      namaz_jacija: true,
+    },
     badges: [],
     notes: "Novi učenik - tek upisan",
   },
@@ -576,14 +1198,38 @@ export const students: Student[] = [
     id: 27,
     firstName: "Emina",
     lastName: "Halilović",
-    fatherName: "Emin",
+    parentName: "Emin",
     dateOfBirth: "2012-08-25",
     city: "Zenica",
     phone: "+387 62 456 123",
     stepen: 1,
     mualimId: 0, // Nesvrstani
     parentId: 20,
-    progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
+    progress: {
+      sehadet: false,
+      fatiha: false,
+      sura_ihlas: true,
+      sura_felek: true,
+      sura_nas: true,
+      sura_leheb: false,
+      sura_ennasr: true,
+      sura_kevser: true,
+      sura_el_asr: false,
+      sura_fil: false,
+      sura_kurejs: true,
+      sura_maun: true,
+      islamski_ruknovi: false,
+      imanski_ruknovi: true,
+      abdest_farzovi: true,
+      abdest_sunneti: true,
+      ezan: true,
+      ikamet: false,
+      namaz_sabah: true,
+      namaz_podne: false,
+      namaz_ikindija: true,
+      namaz_aksam: true,
+      namaz_jacija: false,
+    },
     badges: [],
     notes: "Čeka dodjelu mualima",
   },
@@ -591,14 +1237,43 @@ export const students: Student[] = [
     id: 28,
     firstName: "Salih",
     lastName: "Kurtanić",
-    fatherName: "Samir",
+    parentName: "Samir",
     dateOfBirth: "2011-11-30",
     city: "Tuzla",
     phone: "+387 63 789 456",
     stepen: 2,
     mualimId: 0, // Nesvrstani
     parentId: 21,
-    progress: { akida: 0, fikh: 0, ahlak: 0, sira: 0, kuran: 0 },
+    progress: {
+      harf_elif: true,
+      harf_ba: false,
+      harf_ta: true,
+      harf_tha: false,
+      harf_dzim: true,
+      harf_ha: true,
+      harf_kha: false,
+      harf_dal: false,
+      harf_zal: true,
+      harf_ra: false,
+      harf_za: true,
+      harf_sin: true,
+      harf_sin_shin: true,
+      harf_sad: true,
+      harf_dad: true,
+      harf_ta_emphatic: false,
+      harf_za_emphatic: false,
+      harf_ain: true,
+      harf_ghain: false,
+      harf_fa: true,
+      harf_kaf: false,
+      harf_kef: true,
+      harf_lam: true,
+      harf_mim: false,
+      harf_nun: true,
+      harf_vav: false,
+      harf_ha_end: false,
+      harf_hemze: true,
+    },
     badges: [],
     notes: "Prebačen iz drugog mekteba - čeka dodjelu",
   },
@@ -1110,6 +1785,10 @@ export function getParentById(id: number): Parent | undefined {
   return parents.find((p) => p.id === id);
 }
 
+export function getAdminById(id: number): Admin | undefined {
+  return admins.find((a) => a.id === id);
+}
+
 export function getStudentsByMualimId(mualimId: number): Student[] {
   return students.filter((s) => s.mualimId === mualimId);
 }
@@ -1220,7 +1899,7 @@ export function addNewStudent(
     id: newStudentId,
     firstName: data.firstName,
     lastName: data.lastName,
-    fatherName: data.parentName, // Map parentName to fatherName (ime roditelja)
+    parentName: data.parentName, // Map parentName to fatherName (ime roditelja)
     dateOfBirth: data.dateOfBirth,
     city: data.city, // Grad
     phone: data.phone,
@@ -2194,5 +2873,187 @@ export function getParentsWithoutChildren(): Parent[] {
 export function getChildrenCountByParent(parentId: number): number {
   const parent = parents.find(p => p.id === parentId);
   return parent ? parent.childrenIds.length : 0;
+}
+
+// ==================== FUNKCIJE ZA AŽURIRANJE PROFILA ====================
+
+/**
+ * Ažurira podatke roditelja
+ * @param parentId - ID roditelja
+ * @param updates - Parcijalni podaci za ažuriranje (firstName, lastName, email, phone)
+ * @returns boolean - true ako je uspješno, false ako roditelj ne postoji
+ */
+export function updateParent(
+  parentId: number,
+  updates: Partial<Pick<Parent, "firstName" | "lastName" | "email" | "phone">>
+): boolean {
+  const parent = parents.find(p => p.id === parentId);
+  if (!parent) return false;
+
+  if (updates.firstName !== undefined) parent.firstName = updates.firstName;
+  if (updates.lastName !== undefined) parent.lastName = updates.lastName;
+  if (updates.email !== undefined) parent.email = updates.email;
+  if (updates.phone !== undefined) parent.phone = updates.phone;
+
+  return true;
+}
+
+/**
+ * Ažurira podatke učenika/djeteta
+ * @param studentId - ID učenika
+ * @param updates - Parcijalni podaci za ažuriranje (firstName, lastName, fatherName, dateOfBirth, city, phone)
+ * @returns boolean - true ako je uspješno, false ako učenik ne postoji
+ */
+export function updateStudent(
+  studentId: number,
+  updates: Partial<Pick<Student, "firstName" | "lastName" | "fatherName" | "dateOfBirth" | "city" | "phone">>
+): boolean {
+  const student = students.find(s => s.id === studentId);
+  if (!student) return false;
+
+  if (updates.firstName !== undefined) student.firstName = updates.firstName;
+  if (updates.lastName !== undefined) student.lastName = updates.lastName;
+  if (updates.fatherName !== undefined) student.fatherName = updates.fatherName;
+  if (updates.dateOfBirth !== undefined) student.dateOfBirth = updates.dateOfBirth;
+  if (updates.city !== undefined) student.city = updates.city;
+  if (updates.phone !== undefined) student.phone = updates.phone;
+
+  return true;
+}
+
+/**
+ * Ažurira profilnu sliku učenika
+ * @param studentId - ID učenika
+ * @param imageUrl - URL profilne slike
+ * @returns boolean - true ako je uspješno, false ako učenik ne postoji
+ */
+export function updateStudentProfileImage(studentId: number, imageUrl: string): boolean {
+  const student = students.find(s => s.id === studentId);
+  if (!student) return false;
+
+  student.profileImage = imageUrl;
+  return true;
+}
+
+/**
+ * Ažurira napredak učenika po predmetima
+ * @param studentId - ID učenika
+ * @param progress - Objekat sa napretkom po predmetima (0-100)
+ * @returns boolean - true ako je uspješno, false ako učenik ne postoji
+ */
+export function updateStudentProgress(
+  studentId: number,
+  progress: Partial<{
+    akida: number;
+    fikh: number;
+    ahlak: number;
+    sira: number;
+    kuran: number;
+  }>
+): boolean {
+  const student = students.find(s => s.id === studentId);
+  if (!student) return false;
+
+  // Ažuriraj samo proslijeđene progrese
+  if (progress.akida !== undefined) {
+    student.progress.akida = Math.max(0, Math.min(100, progress.akida));
+  }
+  if (progress.fikh !== undefined) {
+    student.progress.fikh = Math.max(0, Math.min(100, progress.fikh));
+  }
+  if (progress.ahlak !== undefined) {
+    student.progress.ahlak = Math.max(0, Math.min(100, progress.ahlak));
+  }
+  if (progress.sira !== undefined) {
+    student.progress.sira = Math.max(0, Math.min(100, progress.sira));
+  }
+  if (progress.kuran !== undefined) {
+    student.progress.kuran = Math.max(0, Math.min(100, progress.kuran));
+  }
+
+  return true;
+}
+
+/**
+ * Ažurira profilnu sliku roditelja
+ * @param parentId - ID roditelja
+ * @param imageUrl - URL profilne slike
+ * @returns boolean - true ako je uspješno, false ako roditelj ne postoji
+ */
+export function updateParentProfileImage(parentId: number, imageUrl: string): boolean {
+  const parent = parents.find(p => p.id === parentId);
+  if (!parent) return false;
+
+  parent.profileImage = imageUrl;
+  return true;
+}
+
+/**
+ * Ažurira podatke mualima
+ * @param mualimId - ID mualima
+ * @param updates - Parcijalni podaci za ažuriranje (firstName, lastName, email, phone)
+ * @returns boolean - true ako je uspješno, false ako mualim ne postoji
+ */
+export function updateMualim(
+  mualimId: number,
+  updates: Partial<Pick<Mualim, "firstName" | "lastName" | "email" | "phone">>
+): boolean {
+  const mualim = mualims.find(m => m.id === mualimId);
+  if (!mualim) return false;
+
+  if (updates.firstName !== undefined) mualim.firstName = updates.firstName;
+  if (updates.lastName !== undefined) mualim.lastName = updates.lastName;
+  if (updates.email !== undefined) mualim.email = updates.email;
+  if (updates.phone !== undefined) mualim.phone = updates.phone;
+
+  return true;
+}
+
+/**
+ * Ažurira profilnu sliku mualima
+ * @param mualimId - ID mualima
+ * @param imageUrl - URL profilne slike
+ * @returns boolean - true ako je uspješno, false ako mualim ne postoji
+ */
+export function updateMualimProfileImage(mualimId: number, imageUrl: string): boolean {
+  const mualim = mualims.find(m => m.id === mualimId);
+  if (!mualim) return false;
+
+  mualim.profileImage = imageUrl;
+  return true;
+}
+
+/**
+ * Ažurira podatke admina
+ * @param adminId - ID admina
+ * @param updates - Parcijalni podaci za ažuriranje (firstName, lastName, email)
+ * @returns boolean - true ako je uspješno, false ako admin ne postoji
+ */
+export function updateAdmin(
+  adminId: number,
+  updates: Partial<Pick<Admin, "firstName" | "lastName" | "email">>
+): boolean {
+  const admin = admins.find(a => a.id === adminId);
+  if (!admin) return false;
+
+  if (updates.firstName !== undefined) admin.firstName = updates.firstName;
+  if (updates.lastName !== undefined) admin.lastName = updates.lastName;
+  if (updates.email !== undefined) admin.email = updates.email;
+
+  return true;
+}
+
+/**
+ * Ažurira profilnu sliku admina
+ * @param adminId - ID admina
+ * @param imageUrl - URL profilne slike
+ * @returns boolean - true ako je uspješno, false ako admin ne postoji
+ */
+export function updateAdminProfileImage(adminId: number, imageUrl: string): boolean {
+  const admin = admins.find(a => a.id === adminId);
+  if (!admin) return false;
+
+  admin.profileImage = imageUrl;
+  return true;
 }
 

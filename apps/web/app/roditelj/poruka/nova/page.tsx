@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -15,40 +15,82 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Header } from "@/components/Header";
+import { getCurrentSession, AuthSession } from "@/lib/auth/mockAuth";
 import {
   getChildrenByParentId,
   getMualimById,
   addNewMessage,
+  getUnreadMessagesCount,
+  Student,
 } from '@mekteb/shared';
 
 export default function NovaPoruka() {
   const router = useRouter();
-
-  // Mock: pretpostavljamo da je roditelj ID = 1 (Mustafa Mahmutović)
-  const parentId = 1;
-  const myChildren = getChildrenByParentId(parentId);
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [myChildren, setMyChildren] = useState<Student[]>([]);
 
   const [selectedChildId, setSelectedChildId] = useState<string>("");
   const [subject, setSubject] = useState("");
   const [content, setContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [errors, setErrors] = useState<{
+    childId?: string;
+    subject?: string;
+    content?: string;
+  }>({});
+
+  // Učitaj session i djecu
+  useEffect(() => {
+    const currentSession = getCurrentSession();
+    if (!currentSession || currentSession.role !== "parent") {
+      router.push("/login");
+      return;
+    }
+    setSession(currentSession);
+    const children = getChildrenByParentId(currentSession.userId);
+    setMyChildren(children);
+  }, [router]);
 
   // Pronađi mualima izabranog djeteta
   const selectedChild = myChildren.find((c) => c.id === Number(selectedChildId));
   const mualim = selectedChild ? getMualimById(selectedChild.mualimId) : null;
 
+  const validateForm = (): boolean => {
+    const newErrors: typeof errors = {};
+
+    if (!selectedChildId) {
+      newErrors.childId = "Morate izabrati dijete";
+    }
+    if (!subject.trim()) {
+      newErrors.subject = "Naslov poruke je obavezan";
+    } else if (subject.trim().length < 3) {
+      newErrors.subject = "Naslov mora imati najmanje 3 karaktera";
+    }
+    if (!content.trim()) {
+      newErrors.content = "Sadržaj poruke je obavezan";
+    } else if (content.trim().length < 10) {
+      newErrors.content = "Poruka mora imati najmanje 10 karaktera";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validacija
-    if (!selectedChildId || !subject.trim() || !content.trim()) {
-      alert("Molimo popunite sva polja!");
+    if (!session) {
+      return;
+    }
+
+    if (!validateForm()) {
       return;
     }
 
     if (!selectedChild || !mualim) {
-      alert("Greška: Dijete ili mualim nisu pronađeni!");
+      setErrors({ childId: "Dijete ili mualim nisu pronađeni" });
       return;
     }
 
@@ -57,7 +99,7 @@ export default function NovaPoruka() {
     // Simuliraj slanje poruke
     setTimeout(() => {
       addNewMessage({
-        senderId: parentId,
+        senderId: session.userId,
         senderType: "parent",
         receiverId: mualim.id,
         receiverType: "mualim",
@@ -71,40 +113,61 @@ export default function NovaPoruka() {
 
       // Redirect nakon 2 sekunde
       setTimeout(() => {
-        router.push("/roditelj");
+        router.push("/roditelj/poruke");
       }, 2000);
     }, 500);
   };
 
+  if (!session) {
+    return null;
+  }
+
+  const unreadCount = getUnreadMessagesCount(session.userId, "parent");
+
   if (showSuccess) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
-        <Card className="max-w-md w-full">
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <div className="text-6xl mb-4">✅</div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">
-                Poruka uspješno poslana!
-              </h2>
-              <p className="text-slate-600">
-                Vaša poruka je poslana mualimom{" "}
-                <span className="font-semibold">
-                  {mualim?.firstName} {mualim?.lastName}
-                </span>
-                .
-              </p>
-              <p className="text-sm text-slate-500 mt-4">
-                Preusmeravanje na početnu stranicu...
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <>
+        <Header
+          role="parent"
+          userName={`${session.firstName} ${session.lastName}`}
+          userEmail={session.email}
+          unreadMessagesCount={unreadCount}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <Card className="max-w-md w-full">
+            <CardContent className="pt-6">
+              <div className="text-center">
+                <div className="text-6xl mb-4">✅</div>
+                <h2 className="text-2xl font-bold text-slate-900 mb-2">
+                  Poruka uspješno poslana!
+                </h2>
+                <p className="text-slate-600">
+                  Vaša poruka je poslana mualimom{" "}
+                  <span className="font-semibold">
+                    {mualim?.firstName} {mualim?.lastName}
+                  </span>
+                  .
+                </p>
+                <p className="text-sm text-slate-500 mt-4">
+                  Preusmeravanje na stranicu sa porukama...
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+    <>
+      <Header
+        role="parent"
+        userName={`${session.firstName} ${session.lastName}`}
+        userEmail={session.email}
+        unreadMessagesCount={unreadCount}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
       <div className="max-w-3xl mx-auto">
         {/* Header */}
         <div className="flex justify-between items-center mb-8">
@@ -132,7 +195,12 @@ export default function NovaPoruka() {
               {/* Izbor djeteta */}
               <div className="space-y-2">
                 <Label htmlFor="child">Izaberite dijete *</Label>
-                <Select value={selectedChildId} onValueChange={setSelectedChildId}>
+                <Select value={selectedChildId} onValueChange={(value) => {
+                  setSelectedChildId(value);
+                  if (errors.childId) {
+                    setErrors(prev => ({ ...prev, childId: undefined }));
+                  }
+                }}>
                   <SelectTrigger id="child">
                     <SelectValue placeholder="Izaberite dijete..." />
                   </SelectTrigger>
@@ -148,6 +216,9 @@ export default function NovaPoruka() {
                   <p className="text-sm text-red-600">
                     Nemate registrovanu djecu u sistemu
                   </p>
+                )}
+                {errors.childId && (
+                  <p className="text-sm text-red-600">{errors.childId}</p>
                 )}
               </div>
 
@@ -170,10 +241,18 @@ export default function NovaPoruka() {
                   type="text"
                   placeholder="Npr: Pitanje o napretku u Akidi"
                   value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  onChange={(e) => {
+                    setSubject(e.target.value);
+                    if (errors.subject) {
+                      setErrors(prev => ({ ...prev, subject: undefined }));
+                    }
+                  }}
                   maxLength={100}
                   disabled={!selectedChildId}
                 />
+                {errors.subject && (
+                  <p className="text-sm text-red-600">{errors.subject}</p>
+                )}
                 <p className="text-xs text-slate-500">
                   {subject.length}/100 karaktera
                 </p>
@@ -186,11 +265,19 @@ export default function NovaPoruka() {
                   id="content"
                   placeholder="Selam alejkum, mualime..."
                   value={content}
-                  onChange={(e) => setContent(e.target.value)}
+                  onChange={(e) => {
+                    setContent(e.target.value);
+                    if (errors.content) {
+                      setErrors(prev => ({ ...prev, content: undefined }));
+                    }
+                  }}
                   rows={8}
                   maxLength={1000}
                   disabled={!selectedChildId}
                 />
+                {errors.content && (
+                  <p className="text-sm text-red-600">{errors.content}</p>
+                )}
                 <p className="text-xs text-slate-500">
                   {content.length}/1000 karaktera
                 </p>
@@ -221,5 +308,6 @@ export default function NovaPoruka() {
         </Card>
       </div>
     </div>
+    </>
   );
 }

@@ -22,6 +22,7 @@ import {
   stepenNames,
   subjects,
   getStudentsWhoCompletedInOblast,
+  calculateProgressPercentage,
 } from '@mekteb/shared';
 import { formatDate } from "@/lib/dateUtils";
 
@@ -115,12 +116,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
             if (!s) return sum;
             return (
               sum +
-              (s.progress.akida +
-                s.progress.fikh +
-                s.progress.ahlak +
-                s.progress.sira +
-                s.progress.kuran) /
-                5
+              calculateProgressPercentage(s.stepen, s.progress)
             );
           }, 0) / students.length
         )
@@ -326,7 +322,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
                   <TableRow>
                     <TableHead className="w-[60px]">#</TableHead>
                     <TableHead>Ime i prezime</TableHead>
-                    <TableHead>Ime oca</TableHead>
+                    <TableHead>Ime roditelja</TableHead>
                     <TableHead>Grad</TableHead>
                     <TableHead className="text-right">Napredak</TableHead>
                     <TableHead className="w-[200px]"></TableHead>
@@ -338,12 +334,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
                     if (!student) return null;
 
                     const studentAvgProgress = Math.round(
-                      (student.progress.akida +
-                        student.progress.fikh +
-                        student.progress.ahlak +
-                        student.progress.sira +
-                        student.progress.kuran) /
-                        5
+                      calculateProgressPercentage(student.stepen, student.progress)
                     );
 
                     return (
@@ -354,7 +345,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
                         <TableCell className="font-semibold text-slate-900">
                           {student.firstName} {student.lastName}
                         </TableCell>
-                        <TableCell className="text-slate-600">{student.fatherName}</TableCell>
+                        <TableCell className="text-slate-600">{student.parentName}</TableCell>
                         <TableCell className="text-slate-600">{student.city || "N/A"}</TableCell>
                         <TableCell className="text-right">
                           <Badge

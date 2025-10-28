@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +44,7 @@ import {
   stepenNames,
   subjects,
   getStudentsWhoCompletedInOblast,
+  calculateProgressPercentage,
 } from '@mekteb/shared';
 
 interface PageProps {
@@ -64,6 +66,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
   const [isEditOblastDialogOpen, setIsEditOblastDialogOpen] = useState(false);
   const [isDeleteOblastDialogOpen, setIsDeleteOblastDialogOpen] = useState(false);
   const [isAddStudentsDialogOpen, setIsAddStudentsDialogOpen] = useState(false);
+  const [isRemoveStudentDialogOpen, setIsRemoveStudentDialogOpen] = useState(false);
 
   // State za forme
   const [razredNaziv, setRazredNaziv] = useState("");
@@ -78,6 +81,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
   const [deletingOblastNaziv, setDeletingOblastNaziv] = useState("");
 
   const [selectedStudentsToAdd, setSelectedStudentsToAdd] = useState<number[]>([]);
+  const [studentToRemove, setStudentToRemove] = useState<{ id: number; name: string } | null>(null);
 
   // Učitaj podatke
   useEffect(() => {
@@ -130,15 +134,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
       ? Math.round(
           students.reduce((sum, s) => {
             if (!s) return sum;
-            return (
-              sum +
-              (s.progress.akida +
-                s.progress.fikh +
-                s.progress.ahlak +
-                s.progress.sira +
-                s.progress.kuran) /
-                5
-            );
+            return sum + calculateProgressPercentage(s.stepen, s.progress);
           }, 0) / students.length
         )
       : 0;
@@ -285,17 +281,29 @@ export default function RazredDetailsPage({ params }: PageProps) {
   };
 
   const handleRemoveStudent = (studentId: number, studentName: string) => {
-    if (confirm(`Da li ste sigurni da želite ukloniti učenika "${studentName}" iz razreda?`)) {
-      const success = removeStudentFromRazred(studentId, razredId);
+    setStudentToRemove({ id: studentId, name: studentName });
+    setIsRemoveStudentDialogOpen(true);
+  };
 
-      if (success) {
-        alert(`Učenik "${studentName}" uspješno uklonjen iz razreda!`);
-        // Reload
-        setStudents((prev) => prev.filter((s) => s?.id !== studentId));
-      } else {
-        alert("Greška pri uklanjanju učenika!");
-      }
+  const confirmRemoveStudent = () => {
+    if (!studentToRemove || !razredId) return;
+
+    const success = removeStudentFromRazred(studentToRemove.id, razredId);
+
+    if (success) {
+      toast.success("Učenik uspješno uklonjen iz razreda!", {
+        description: `${studentToRemove.name} više nije u razredu`,
+      });
+      // Reload
+      setStudents((prev) => prev.filter((s) => s?.id !== studentToRemove.id));
+    } else {
+      toast.error("Greška pri uklanjanju učenika!", {
+        description: "Molimo pokušajte ponovo",
+      });
     }
+
+    setIsRemoveStudentDialogOpen(false);
+    setStudentToRemove(null);
   };
 
   const handleToggleSubject = (subjectId: number) => {
@@ -496,7 +504,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
                   <TableRow>
                     <TableHead className="w-[60px]">#</TableHead>
                     <TableHead>Ime i prezime</TableHead>
-                    <TableHead>Ime oca</TableHead>
+                    <TableHead>Ime roditelja</TableHead>
                     <TableHead>Grad</TableHead>
                     <TableHead className="text-right">Napredak</TableHead>
                     <TableHead className="w-[200px]"></TableHead>
@@ -507,14 +515,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
                   {students.map((student, index) => {
                     if (!student) return null;
 
-                    const studentAvgProgress = Math.round(
-                      (student.progress.akida +
-                        student.progress.fikh +
-                        student.progress.ahlak +
-                        student.progress.sira +
-                        student.progress.kuran) /
-                        5
-                    );
+                    const studentAvgProgress = calculateProgressPercentage(student.stepen, student.progress);
 
                     return (
                       <TableRow key={student.id}>
@@ -524,7 +525,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
                         <TableCell className="font-semibold text-slate-900">
                           {student.firstName} {student.lastName}
                         </TableCell>
-                        <TableCell className="text-slate-600">{student.fatherName}</TableCell>
+                        <TableCell className="text-slate-600">{student.parentName}</TableCell>
                         <TableCell className="text-slate-600">{student.city || "N/A"}</TableCell>
                         <TableCell className="text-right">
                           <Badge
@@ -815,6 +816,37 @@ export default function RazredDetailsPage({ params }: PageProps) {
                 disabled={selectedStudentsToAdd.length === 0}
               >
                 Dodaj učenike ({selectedStudentsToAdd.length})
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog - Ukloni učenika iz razreda */}
+        <Dialog open={isRemoveStudentDialogOpen} onOpenChange={setIsRemoveStudentDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Ukloni učenika iz razreda</DialogTitle>
+              <DialogDescription>
+                Da li ste sigurni da želite ukloniti učenika iz razreda?
+              </DialogDescription>
+            </DialogHeader>
+            {studentToRemove && (
+              <div className="py-4">
+                <p className="text-sm text-slate-900 font-semibold">
+                  {studentToRemove.name}
+                </p>
+                <p className="text-sm text-slate-600 mt-2">
+                  Učenik će biti uklonjen iz razreda i vratit će se u listu nesvrstanih učenika.
+                  Napredak učenika biće sačuvan.
+                </p>
+              </div>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsRemoveStudentDialogOpen(false)}>
+                Otkaži
+              </Button>
+              <Button variant="destructive" onClick={confirmRemoveStudent}>
+                Ukloni učenika
               </Button>
             </DialogFooter>
           </DialogContent>

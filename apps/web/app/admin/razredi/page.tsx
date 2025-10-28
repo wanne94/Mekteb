@@ -21,6 +21,7 @@ import {
   getStudentById,
   getMualimById,
   createClass,
+  calculateProgressPercentage,
 } from '@mekteb/shared';
 
 export default function AdminRazrediPage() {
@@ -160,12 +161,7 @@ export default function AdminRazrediPage() {
                           if (!s) return sum;
                           return (
                             sum +
-                            (s.progress.akida +
-                              s.progress.fikh +
-                              s.progress.ahlak +
-                              s.progress.sira +
-                              s.progress.kuran) /
-                              5
+                            calculateProgressPercentage(s.stepen, s.progress)
                           );
                         }, 0) / students.length
                       )

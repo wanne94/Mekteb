@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -43,6 +44,7 @@ import {
   updateClass,
   createClass,
   getClassById,
+  calculateProgressPercentage,
   type Razred,
 } from '@mekteb/shared';
 
@@ -69,6 +71,10 @@ export default function MualimPage() {
   const [editingClass, setEditingClass] = useState<Razred | null>(null);
   const [editClassName, setEditClassName] = useState("");
   const [editClassStepen, setEditClassStepen] = useState<string>("");
+
+  // State za uklanjanje učenika iz razreda
+  const [isRemoveStudentDialogOpen, setIsRemoveStudentDialogOpen] = useState(false);
+  const [studentToRemove, setStudentToRemove] = useState<{ studentId: number; classId: number; studentName: string; className: string } | null>(null);
 
 
   const handleToggleStudentForClass = (studentId: number) => {
@@ -146,14 +152,36 @@ export default function MualimPage() {
   };
 
   const handleRemoveStudentFromClass = (studentId: number, classId: number) => {
-    if (confirm("Da li ste sigurni da želite ukloniti ovog učenika iz razreda?")) {
-      const success = removeStudentFromClass(studentId, classId);
-      if (success) {
-        alert("Učenik uspješno uklonjen iz razreda!");
-      } else {
-        alert("Greška pri uklanjanju učenika!");
-      }
+    const student = getStudentById(studentId);
+    const razred = getClassById(classId);
+
+    if (student && razred) {
+      setStudentToRemove({
+        studentId,
+        classId,
+        studentName: `${student.firstName} ${student.lastName}`,
+        className: razred.naziv,
+      });
+      setIsRemoveStudentDialogOpen(true);
     }
+  };
+
+  const confirmRemoveStudent = () => {
+    if (!studentToRemove) return;
+
+    const success = removeStudentFromClass(studentToRemove.studentId, studentToRemove.classId);
+    if (success) {
+      toast.success("Učenik uspješno uklonjen iz razreda!", {
+        description: `${studentToRemove.studentName} uklonjen iz razreda ${studentToRemove.className}`,
+      });
+    } else {
+      toast.error("Greška pri uklanjanju učenika!", {
+        description: "Molimo pokušajte ponovo",
+      });
+    }
+
+    setIsRemoveStudentDialogOpen(false);
+    setStudentToRemove(null);
   };
 
 
@@ -327,12 +355,7 @@ export default function MualimPage() {
                           classStudents.reduce((sum, s) => {
                             return (
                               sum +
-                              (s.progress.akida +
-                                s.progress.fikh +
-                                s.progress.ahlak +
-                                s.progress.sira +
-                                s.progress.kuran) /
-                                5
+                              calculateProgressPercentage(s.stepen, s.progress)
                             );
                           }, 0) / classStudents.length
                         )
@@ -559,6 +582,39 @@ export default function MualimPage() {
           </TabsContent>
 
         </Tabs>
+
+        {/* Dialog - Ukloni učenika iz razreda */}
+        <Dialog open={isRemoveStudentDialogOpen} onOpenChange={setIsRemoveStudentDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Ukloni učenika iz razreda</DialogTitle>
+              <DialogDescription>
+                Da li ste sigurni da želite ukloniti učenika iz razreda?
+              </DialogDescription>
+            </DialogHeader>
+            {studentToRemove && (
+              <div className="py-4">
+                <p className="text-sm text-slate-900 font-semibold">
+                  {studentToRemove.studentName}
+                </p>
+                <p className="text-sm text-slate-600 mt-1">
+                  Razred: {studentToRemove.className}
+                </p>
+                <p className="text-sm text-slate-600 mt-2">
+                  Učenik će biti uklonjen iz razreda i vratit će se u listu nesvrstanih učenika.
+                </p>
+              </div>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsRemoveStudentDialogOpen(false)}>
+                Otkaži
+              </Button>
+              <Button variant="destructive" onClick={confirmRemoveStudent}>
+                Ukloni učenika
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
         </div>
       </div>
     </>

@@ -261,7 +261,7 @@ export default function OznaciPolozeneUcenikePage({ params }: PageProps) {
                               {student.firstName} {student.lastName}
                             </span>
                             <span className="text-slate-500 text-sm ml-2">
-                              ({student.fatherName})
+                              ({student.parentName})
                             </span>
                           </Label>
                         </div>

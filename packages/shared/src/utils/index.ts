@@ -1,2 +1,2 @@
-// Utility functions - empty for now
-// Will be populated as needed
+// Utils barrel export
+export * from './progressUtils';

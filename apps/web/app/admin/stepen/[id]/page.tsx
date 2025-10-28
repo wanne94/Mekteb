@@ -1,23 +1,24 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Header } from "@/components/Header";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
-import { getStudentsByStepen, stepenNames } from '@mekteb/shared';
+import { getStudentsByStepen, stepenNames, calculateProgressPercentage } from '@mekteb/shared';
+import { Search } from "lucide-react";
 
-interface PageProps {
-  params: Promise<{
-    id: string;
-  }>;
-}
-
-export default async function StepenPage({ params }: PageProps) {
-  const { id } = await params;
-  const stepenId = parseInt(id) as 1 | 2 | 3 | 4 | 5;
+export default function StepenPage() {
+  const params = useParams();
+  const stepenId = parseInt(params.id as string) as 1 | 2 | 3 | 4 | 5;
   const session = getCurrentSession();
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Validacija stepena
   if (stepenId < 1 || stepenId > 5 || isNaN(stepenId)) {
@@ -46,8 +47,19 @@ export default async function StepenPage({ params }: PageProps) {
     );
   }
 
-  const students = getStudentsByStepen(stepenId);
+  const allStudents = getStudentsByStepen(stepenId);
   const stepenName = stepenNames[stepenId];
+
+  // Filter students based on search query
+  const students = allStudents.filter((student) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      student.firstName.toLowerCase().includes(query) ||
+      student.lastName.toLowerCase().includes(query) ||
+      student.parentName.toLowerCase().includes(query) ||
+      `${student.firstName} ${student.lastName}`.toLowerCase().includes(query)
+    );
+  });
 
   return (
     <>
@@ -71,6 +83,25 @@ export default async function StepenPage({ params }: PageProps) {
           </Button>
         </div>
 
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Input
+              type="text"
+              placeholder="Pretraži učenike po imenu, prezimenu ili imenu roditelja..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          {searchQuery && (
+            <p className="text-sm text-slate-600 mt-2">
+              Pronađeno {students.length} od {allStudents.length} učenika
+            </p>
+          )}
+        </div>
+
         {/* Statistike */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <Card>
@@ -79,7 +110,7 @@ export default async function StepenPage({ params }: PageProps) {
               <CardDescription>Na ovom stepenu</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-4xl font-bold text-slate-900">{students.length}</p>
+              <p className="text-4xl font-bold text-slate-900">{allStudents.length}</p>
             </CardContent>
           </Card>
           <Card>
@@ -89,18 +120,11 @@ export default async function StepenPage({ params }: PageProps) {
             </CardHeader>
             <CardContent>
               <p className="text-4xl font-bold text-blue-600">
-                {students.length > 0
+                {allStudents.length > 0
                   ? Math.round(
-                      students.reduce((sum, s) => {
-                        const avgProgress =
-                          (s.progress.akida +
-                            s.progress.fikh +
-                            s.progress.ahlak +
-                            s.progress.sira +
-                            s.progress.kuran) /
-                          5;
-                        return sum + avgProgress;
-                      }, 0) / students.length
+                      allStudents.reduce((sum, s) => {
+                        return sum + calculateProgressPercentage(s.stepen, s.progress);
+                      }, 0) / allStudents.length
                     )
                   : 0}%
               </p>
@@ -113,15 +137,8 @@ export default async function StepenPage({ params }: PageProps) {
             </CardHeader>
             <CardContent>
               <p className="text-4xl font-bold text-green-600">
-                {students.filter(s => {
-                  const avgProgress =
-                    (s.progress.akida +
-                      s.progress.fikh +
-                      s.progress.ahlak +
-                      s.progress.sira +
-                      s.progress.kuran) /
-                    5;
-                  return avgProgress === 100;
+                {allStudents.filter(s => {
+                  return calculateProgressPercentage(s.stepen, s.progress) === 100;
                 }).length}
               </p>
             </CardContent>
@@ -145,21 +162,25 @@ export default async function StepenPage({ params }: PageProps) {
                 <TableRow>
                   <TableHead className="w-[60px]">#</TableHead>
                   <TableHead>Ime i prezime</TableHead>
-                  <TableHead>Ime oca</TableHead>
+                  <TableHead>Ime roditelja</TableHead>
                   <TableHead className="text-right">Napredak</TableHead>
                   <TableHead className="w-[200px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {students.map((student, index) => {
-                  const avgProgress = Math.round(
-                    (student.progress.akida +
-                      student.progress.fikh +
-                      student.progress.ahlak +
-                      student.progress.sira +
-                      student.progress.kuran) /
-                      5
-                  );
+                {students.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="h-24 text-center">
+                      <p className="text-slate-500">
+                        {searchQuery
+                          ? `Nije pronađen nijedan učenik sa upitom "${searchQuery}"`
+                          : "Nema učenika na ovom stepenu"}
+                      </p>
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  students.map((student, index) => {
+                  const avgProgress = calculateProgressPercentage(student.stepen, student.progress);
 
                   return (
                     <TableRow key={student.id}>
@@ -167,7 +188,7 @@ export default async function StepenPage({ params }: PageProps) {
                       <TableCell className="font-semibold text-slate-900">
                         {student.firstName} {student.lastName}
                       </TableCell>
-                      <TableCell className="text-slate-600">sin {student.fatherName}</TableCell>
+                      <TableCell className="text-slate-600">dijete {student.parentName}</TableCell>
                       <TableCell className="text-right">
                         <Badge
                           variant={avgProgress === 100 ? "default" : "secondary"}
@@ -181,7 +202,8 @@ export default async function StepenPage({ params }: PageProps) {
                       </TableCell>
                     </TableRow>
                   );
-                })}
+                })
+                )}
               </TableBody>
             </Table>
           </CardContent>

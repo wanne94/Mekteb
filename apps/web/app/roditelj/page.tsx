@@ -51,12 +51,7 @@ export default function RoditeljPage() {
             {myChildren.map((child) => {
               const mualim = getMualimById(child.mualimId);
               const avgProgress = Math.round(
-                (child.progress.akida +
-                  child.progress.fikh +
-                  child.progress.ahlak +
-                  child.progress.sira +
-                  child.progress.kuran) /
-                  5
+                calculateProgressPercentage(child.stepen, child.progress)
               );
 
               return (

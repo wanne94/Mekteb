@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -19,9 +20,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getStudentsByStepen, stepenNames } from '@mekteb/shared';
+import { getStudentsByStepen, stepenNames, calculateProgressPercentage } from '@mekteb/shared';
 import { getPlansForStepen } from "@/lib/mockStepenPlans";
 import { formatDate } from "@/lib/dateUtils";
+import { Search } from "lucide-react";
 
 interface PageProps {
   params: Promise<{
@@ -33,7 +35,7 @@ export default function StepenPage({ params }: PageProps) {
   const [stepenId, setStepenId] = useState<number | null>(null);
   const [students, setStudents] = useState<ReturnType<typeof getStudentsByStepen>>([]);
   const [stepenName, setStepenName] = useState("");
-
+  const [searchQuery, setSearchQuery] = useState("");
 
   // State za plan i program
   const [plans, setPlans] = useState<ReturnType<typeof getPlansForStepen>>([]);
@@ -72,6 +74,17 @@ export default function StepenPage({ params }: PageProps) {
   }
 
 
+  // Filter students based on search query
+  const filteredStudents = students.filter((student) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      student.firstName.toLowerCase().includes(query) ||
+      student.lastName.toLowerCase().includes(query) ||
+      student.parentName.toLowerCase().includes(query) ||
+      `${student.firstName} ${student.lastName}`.toLowerCase().includes(query)
+    );
+  });
+
   // Handler za dodavanje plana
   const handleAddPlan = () => {
     if (!newPlanTitle.trim() || !newPlanDescription.trim()) {
@@ -98,6 +111,25 @@ export default function StepenPage({ params }: PageProps) {
           <Button asChild variant="outline">
             <Link href="/mualim">← Nazad</Link>
           </Button>
+        </div>
+
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Input
+              type="text"
+              placeholder="Pretraži učenike po imenu, prezimenu ili imenu oca..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          {searchQuery && (
+            <p className="text-sm text-slate-600 mt-2">
+              Pronađeno {filteredStudents.length} od {students.length} učenika
+            </p>
+          )}
         </div>
 
         {/* Tabs */}
@@ -130,14 +162,7 @@ export default function StepenPage({ params }: PageProps) {
                     {students.length > 0
                       ? Math.round(
                           students.reduce((sum, s) => {
-                            const avgProgress =
-                              (s.progress.akida +
-                                s.progress.fikh +
-                                s.progress.ahlak +
-                                s.progress.sira +
-                                s.progress.kuran) /
-                              5;
-                            return sum + avgProgress;
+                            return sum + calculateProgressPercentage(s.stepen, s.progress);
                           }, 0) / students.length
                         )
                       : 0}%
@@ -152,14 +177,7 @@ export default function StepenPage({ params }: PageProps) {
                 <CardContent>
                   <p className="text-4xl font-bold text-green-600">
                     {students.filter((s) => {
-                      const avgProgress =
-                        (s.progress.akida +
-                          s.progress.fikh +
-                          s.progress.ahlak +
-                          s.progress.sira +
-                          s.progress.kuran) /
-                        5;
-                      return avgProgress === 100;
+                      return calculateProgressPercentage(s.stepen, s.progress) === 100;
                     }).length}
                   </p>
                 </CardContent>
@@ -174,7 +192,7 @@ export default function StepenPage({ params }: PageProps) {
                     <CardTitle>Lista učenika</CardTitle>
                     <CardDescription>Svi učenici na {stepenName}</CardDescription>
                   </div>
-                  <Badge variant="secondary">{students.length} učenika</Badge>
+                  <Badge variant="secondary">{filteredStudents.length} učenika</Badge>
                 </div>
               </CardHeader>
               <CardContent>
@@ -183,43 +201,48 @@ export default function StepenPage({ params }: PageProps) {
                     <TableRow>
                       <TableHead className="w-[60px]">#</TableHead>
                       <TableHead>Ime i prezime</TableHead>
-                      <TableHead>Ime oca</TableHead>
+                      <TableHead>Ime roditelja</TableHead>
                       <TableHead className="text-right">Napredak</TableHead>
                       <TableHead className="w-[200px]"></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {students.map((student, index) => {
-                      const avgProgress = Math.round(
-                        (student.progress.akida +
-                          student.progress.fikh +
-                          student.progress.ahlak +
-                          student.progress.sira +
-                          student.progress.kuran) /
-                          5
-                      );
+                    {filteredStudents.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className="h-24 text-center">
+                          <p className="text-slate-500">
+                            {searchQuery
+                              ? `Nije pronađen nijedan učenik sa upitom "${searchQuery}"`
+                              : "Nema učenika na ovom stepenu"}
+                          </p>
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      filteredStudents.map((student, index) => {
+                        const avgProgress = calculateProgressPercentage(student.stepen, student.progress);
 
-                      return (
-                        <TableRow key={student.id}>
-                          <TableCell className="font-medium text-slate-500">{index + 1}</TableCell>
-                          <TableCell className="font-semibold text-slate-900">
-                            {student.firstName} {student.lastName}
-                          </TableCell>
-                          <TableCell className="text-slate-600">sin {student.fatherName}</TableCell>
-                          <TableCell className="text-right">
-                            <Badge
-                              variant={avgProgress === 100 ? "default" : "secondary"}
-                              className={avgProgress === 100 ? "bg-green-600" : ""}
-                            >
-                              {avgProgress}%
-                            </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Progress value={avgProgress} className="h-2" />
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                        return (
+                          <TableRow key={student.id}>
+                            <TableCell className="font-medium text-slate-500">{index + 1}</TableCell>
+                            <TableCell className="font-semibold text-slate-900">
+                              {student.firstName} {student.lastName}
+                            </TableCell>
+                            <TableCell className="text-slate-600">dijete {student.parentName}</TableCell>
+                            <TableCell className="text-right">
+                              <Badge
+                                variant={avgProgress === 100 ? "default" : "secondary"}
+                                className={avgProgress === 100 ? "bg-green-600" : ""}
+                              >
+                                {avgProgress}%
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Progress value={avgProgress} className="h-2" />
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
+                    )}
                   </TableBody>
                 </Table>
               </CardContent>

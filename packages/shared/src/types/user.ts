@@ -1,24 +1,20 @@
 // User related types
+import { Stepen1Progress, Stepen2Progress, Stepen3Progress, Stepen4Progress } from './progress';
 
 export interface Student {
   id: number;
   organization_id?: string;    // ADDED: Tenant isolation
   firstName: string;
   lastName: string;
-  fatherName: string;
+  parentName: string;
   dateOfBirth: string;
   city?: string;
   phone: string;
+  profileImage?: string;
   stepen: 1 | 2 | 3 | 4 | 5;
   mualimId: number;
   parentId: number;
-  progress: {
-    akida: number;
-    fikh: number;
-    ahlak: number;
-    sira: number;
-    kuran: number;
-  };
+  progress: Stepen1Progress | Stepen2Progress | Stepen3Progress | Stepen4Progress;
   badges: string[];
   notes?: string;
 }
@@ -30,6 +26,7 @@ export interface Mualim {
   lastName: string;
   email: string;
   phone: string;
+  profileImage?: string;
   stepenIds: number[];
   studentIds: number[];
 }
@@ -41,7 +38,16 @@ export interface Parent {
   lastName: string;
   email: string;
   phone: string;
+  profileImage?: string;
   childrenIds: number[];
+}
+
+export interface Admin {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  profileImage?: string;
 }
 
 export interface StudentNote {

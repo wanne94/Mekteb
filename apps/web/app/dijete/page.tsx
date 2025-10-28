@@ -34,7 +34,7 @@ export default function DijetePage() {
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <div className="max-w-7xl mx-auto">
           {/* SEKCIJA 1: DOBRODOŠLICA */}
-          <div className="mb-8">
+          <div className="mb-8 flex justify-between items-start">
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
                 Selam alejkum, {student.firstName}!

@@ -1,0 +1,104 @@
+"use client"
+
+import { useRouter } from "next/navigation"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { EditProfileImageForm } from "@/components/EditProfileImageForm"
+import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { Header } from "@/components/Header"
+import { getStudentById, updateStudentProfileImage } from '@mekteb/shared'
+import { useState } from "react"
+
+export default function EditStudentProfileImagePage() {
+  const router = useRouter()
+  const session = getCurrentSession()
+
+  // Dije može mijenjati samo svoj profil
+  const studentId = session?.userId || 1
+  const student = getStudentById(studentId)
+
+  const [showSuccess, setShowSuccess] = useState(false)
+
+  if (!student) {
+    return (
+      <>
+        <Header
+          role="student"
+          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+          userEmail={session?.email}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+          <div className="max-w-2xl mx-auto">
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-red-600">Učenik nije pronađen.</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </>
+    )
+  }
+
+  const handleSubmit = (imageUrl: string) => {
+    // Security: Dijete može mijenjati samo svoju sliku
+    const success = updateStudentProfileImage(studentId, imageUrl)
+
+    if (success) {
+      setShowSuccess(true)
+      // Redirect to student dashboard after 1.5 seconds
+      setTimeout(() => {
+        router.push("/dijete")
+      }, 1500)
+    } else {
+      alert("Greška pri čuvanju slike. Pokušajte ponovo.")
+    }
+  }
+
+  const handleCancel = () => {
+    router.push("/dijete")
+  }
+
+  return (
+    <>
+      <Header
+        role="student"
+        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
+        userEmail={session?.email}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-2xl mx-auto">
+          {/* Page Header */}
+          <div className="mb-8">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+              Uredi profilnu sliku
+            </h1>
+            <p className="text-slate-600">Promijeni svoju profilnu sliku</p>
+          </div>
+
+          {/* Success Message */}
+          {showSuccess && (
+            <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-green-800 font-medium">
+                ✓ Profilna slika je uspješno ažurirana!
+              </p>
+            </div>
+          )}
+
+          {/* Form Card */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Profilna slika</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <EditProfileImageForm
+                currentImageUrl={student.profileImage}
+                onSubmit={handleSubmit}
+                onCancel={handleCancel}
+              />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </>
+  )
+}

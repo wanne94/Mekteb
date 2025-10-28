@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Dialog,
@@ -20,7 +22,7 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { getStudentById, getParentById, subjects, stepenNames } from '@mekteb/shared';
+import { getStudentById, getParentById, subjects, stepenNames, updateStudentProgress } from '@mekteb/shared';
 import { formatDateShort } from "@/lib/dateUtils";
 
 export default function MualimStudentDetailPage() {
@@ -41,6 +43,17 @@ export default function MualimStudentDetailPage() {
   const [isAbsenceDialogOpen, setIsAbsenceDialogOpen] = useState(false);
   const [absenceDate, setAbsenceDate] = useState(new Date().toISOString().split("T")[0]);
 
+  // State za ažuriranje napretka
+  // TODO: Ova funkcionalnost će biti implementirana sa ProgressByStepen komponentom
+  const [isProgressDialogOpen, setIsProgressDialogOpen] = useState(false);
+  const [progressValues, setProgressValues] = useState({
+    akida: 0,
+    fikh: 0,
+    ahlak: 0,
+    sira: 0,
+    kuran: 0,
+  });
+
   if (!student) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -56,20 +69,45 @@ export default function MualimStudentDetailPage() {
 
   const handleSendMessage = () => {
     // Mock funkcija za slanje poruke
-    alert(`Poruka poslana za: ${messageRecipient === "student" ? "učenika" : messageRecipient === "parent" ? "roditelja" : "učenika i roditelja"}\n\n${messageText}`);
+    const recipient = messageRecipient === "student" ? "učenika" : messageRecipient === "parent" ? "roditelja" : "učenika i roditelja";
+    toast.success(`Poruka poslana za ${recipient}`, {
+      description: messageText.substring(0, 100) + (messageText.length > 100 ? "..." : ""),
+    });
     setMessageText("");
     setIsMessageDialogOpen(false);
   };
 
   const handleMarkAbsence = () => {
     // Mock funkcija za evidentiranje izostanka
-    alert(`Izostanak evidentiran za ${student.firstName} ${student.lastName} na datum: ${absenceDate}`);
+    toast.success("Izostanak evidentiran", {
+      description: `${student.firstName} ${student.lastName} - ${absenceDate}`,
+    });
     setIsAbsenceDialogOpen(false);
   };
 
   const handleSaveNotes = () => {
     // Mock funkcija za čuvanje napomena
-    alert("Napomene sačuvane!");
+    toast.success("Napomene sačuvane!");
+  };
+
+  const handleUpdateProgress = () => {
+    if (!student) return;
+
+    const success = updateStudentProgress(student.id, progressValues);
+    if (success) {
+      toast.success("Napredak uspješno ažuriran!", {
+        description: `${student.firstName} ${student.lastName} - svi predmeti su ažurirani`,
+      });
+      setIsProgressDialogOpen(false);
+      // Reload stranicu da se prikažu nove vrijednosti
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    } else {
+      toast.error("Greška prilikom ažuriranja napretka!", {
+        description: "Molimo pokušajte ponovo ili kontaktirajte administratora",
+      });
+    }
   };
 
   return (
@@ -82,7 +120,7 @@ export default function MualimStudentDetailPage() {
               {student.firstName} {student.lastName}
             </h1>
             <p className="text-slate-600">
-              {stepenNames[student.stepen as keyof typeof stepenNames]} • {student.fatherName} (otac)
+              {stepenNames[student.stepen as keyof typeof stepenNames]} • {student.parentName} (otac)
             </p>
           </div>
           <Button asChild variant="outline">
@@ -186,6 +224,124 @@ export default function MualimStudentDetailPage() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
+
+          <Dialog open={isProgressDialogOpen} onOpenChange={setIsProgressDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="default">📊 Ažuriraj napredak</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Ažuriraj napredak učenika</DialogTitle>
+                <DialogDescription>
+                  Podesite napredak po svakom predmetu (0-100%). Promjene će biti vidljive odmah.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-6 py-4">
+                {/* Akida */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-base font-semibold">
+                      📖 Akida (Islamsko vjerovanje)
+                    </Label>
+                    <Badge variant="secondary">{progressValues.akida}%</Badge>
+                  </div>
+                  <Slider
+                    value={[progressValues.akida]}
+                    onValueChange={(value) =>
+                      setProgressValues((prev) => ({ ...prev, akida: value[0] }))
+                    }
+                    max={100}
+                    step={5}
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Fikh */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-base font-semibold">
+                      ⚖️ Fikh (Islamski propisi)
+                    </Label>
+                    <Badge variant="secondary">{progressValues.fikh}%</Badge>
+                  </div>
+                  <Slider
+                    value={[progressValues.fikh]}
+                    onValueChange={(value) =>
+                      setProgressValues((prev) => ({ ...prev, fikh: value[0] }))
+                    }
+                    max={100}
+                    step={5}
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Ahlak */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-base font-semibold">
+                      💎 Ahlak (Islamska etika)
+                    </Label>
+                    <Badge variant="secondary">{progressValues.ahlak}%</Badge>
+                  </div>
+                  <Slider
+                    value={[progressValues.ahlak]}
+                    onValueChange={(value) =>
+                      setProgressValues((prev) => ({ ...prev, ahlak: value[0] }))
+                    }
+                    max={100}
+                    step={5}
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Sira */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-base font-semibold">
+                      📚 Sira (Životopis Poslanika)
+                    </Label>
+                    <Badge variant="secondary">{progressValues.sira}%</Badge>
+                  </div>
+                  <Slider
+                    value={[progressValues.sira]}
+                    onValueChange={(value) =>
+                      setProgressValues((prev) => ({ ...prev, sira: value[0] }))
+                    }
+                    max={100}
+                    step={5}
+                    className="w-full"
+                  />
+                </div>
+
+                {/* Kuran */}
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-base font-semibold">
+                      📗 Kuran (Sveti Kuran)
+                    </Label>
+                    <Badge variant="secondary">{progressValues.kuran}%</Badge>
+                  </div>
+                  <Slider
+                    value={[progressValues.kuran]}
+                    onValueChange={(value) =>
+                      setProgressValues((prev) => ({ ...prev, kuran: value[0] }))
+                    }
+                    max={100}
+                    step={5}
+                    className="w-full"
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsProgressDialogOpen(false)}>
+                  Otkaži
+                </Button>
+                <Button onClick={handleUpdateProgress}>
+                  Sačuvaj promjene
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Osnovni podaci */}
@@ -203,8 +359,8 @@ export default function MualimStudentDetailPage() {
                 </p>
               </div>
               <div>
-                <p className="text-sm text-slate-500">Ime oca</p>
-                <p className="font-medium text-lg">{student.fatherName}</p>
+                <p className="text-sm text-slate-500">Ime roditelja</p>
+                <p className="font-medium text-lg">{student.parentName}</p>
               </div>
               <div>
                 <p className="text-sm text-slate-500">Datum rođenja</p>
