@@ -5,7 +5,7 @@ import { mualims, parents, students } from "@mekteb/shared";
 
 // ==================== TYPES ====================
 
-export type UserRole = "admin" | "mualim" | "parent" | "student";
+export type UserRole = "moderator" | "mualim" | "parent" | "student";
 
 export interface MockUser {
   id: number;
@@ -28,13 +28,13 @@ export interface AuthSession {
 
 // Mock korisnici sa lozinkama (za razvoj)
 const mockUsers: MockUser[] = [
-  // Admin
+  // Moderator
   {
     id: 1,
-    email: "admin@mekteb.ba",
-    password: "admin123",
-    role: "admin",
-    firstName: "Admin",
+    email: "moderator@mekteb.ba",
+    password: "moderator123",
+    role: "moderator",
+    firstName: "Moderator",
     lastName: "Mekteb",
   },
   // Mualimi
@@ -272,13 +272,13 @@ export function getCurrentUserProfile() {
   }
 
   switch (session.role) {
-    case "admin":
+    case "moderator":
       return {
         id: session.userId,
         email: session.email,
         firstName: session.firstName,
         lastName: session.lastName,
-        role: "admin" as const,
+        role: "moderator" as const,
       };
 
     case "mualim":
@@ -322,8 +322,8 @@ export function getCurrentUserProfile() {
  */
 export function getDefaultRedirectPath(role: UserRole): string {
   switch (role) {
-    case "admin":
-      return "/admin";
+    case "moderator":
+      return "/moderator";
     case "mualim":
       return "/mualim";
     case "parent":
@@ -343,4 +343,74 @@ export function getDefaultRedirectPath(role: UserRole): string {
  */
 export function getAllMockUsers(): MockUser[] {
   return mockUsers;
+}
+
+// ==================== PERMISSION CHECKS ====================
+
+/**
+ * Provjeri da li trenutni korisnik može vidjeti profil mualima
+ * @param targetMualimId - ID mualima čiji profil želimo vidjeti
+ * @returns boolean - true ako korisnik ima dozvolu
+ */
+export function canViewMualimProfile(targetMualimId: number): boolean {
+  const session = getCurrentSession();
+  if (!session) return false;
+
+  // Moderator može vidjeti sve profile
+  if (session.role === "moderator") return true;
+
+  // Ostale uloge ne mogu vidjeti profile mualima
+  return false;
+}
+
+/**
+ * Provjeri da li trenutni korisnik može vidjeti profil roditelja
+ * @param targetParentId - ID roditelja čiji profil želimo vidjeti
+ * @returns boolean - true ako korisnik ima dozvolu
+ */
+export function canViewParentProfile(targetParentId: number): boolean {
+  const session = getCurrentSession();
+  if (!session) return false;
+
+  // Moderator može vidjeti sve profile
+  if (session.role === "moderator") return true;
+
+  // Ostale uloge ne mogu vidjeti profile roditelja
+  return false;
+}
+
+/**
+ * Provjeri da li trenutni korisnik može vidjeti profil učenika
+ * @param targetStudentId - ID učenika čiji profil želimo vidjeti
+ * @returns boolean - true ako korisnik ima dozvolu
+ */
+export function canViewStudentProfile(targetStudentId: number): boolean {
+  const session = getCurrentSession();
+  if (!session) return false;
+
+  // Moderator može vidjeti sve profile
+  if (session.role === "moderator") return true;
+
+  // Mualim može vidjeti profile svojih učenika
+  if (session.role === "mualim") {
+    const mualim = mualims.find((m) => m.id === session.userId);
+    if (mualim && mualim.studentIds.includes(targetStudentId)) {
+      return true;
+    }
+  }
+
+  // Roditelj može vidjeti profile svoje djece
+  if (session.role === "parent") {
+    const parent = parents.find((p) => p.id === session.userId);
+    if (parent && parent.childrenIds.includes(targetStudentId)) {
+      return true;
+    }
+  }
+
+  // Student može vidjeti samo svoj profil
+  if (session.role === "student") {
+    return session.userId === targetStudentId;
+  }
+
+  return false;
 }

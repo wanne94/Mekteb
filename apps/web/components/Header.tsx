@@ -22,7 +22,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
-type UserRole = "admin" | "mualim" | "parent" | "student"
+type UserRole = "moderator" | "mualim" | "parent" | "student"
 
 interface NavLink {
   id: string
@@ -35,52 +35,53 @@ interface HeaderProps {
   userName?: string
   userEmail?: string
   unreadMessagesCount?: number
+  orgSlug: string
 }
 
-const navigationByRole: Record<UserRole, NavLink[]> = {
-  admin: [
-    { id: "admin-dashboard", href: "/admin", label: "Dashboard" },
-    { id: "admin-razredi", href: "/admin/razredi", label: "Razredi" },
-    { id: "admin-predmeti", href: "/admin/predmeti", label: "Predmeti" },
-    { id: "admin-roditeljstvo", href: "/admin/roditeljstvo", label: "Roditeljstvo" },
-  ],
-  mualim: [
-    { id: "mualim-dashboard", href: "/mualim", label: "Dashboard" },
-  ],
-  parent: [
-    { id: "parent-dashboard", href: "/roditelj", label: "Dashboard" },
-    { id: "parent-poruke", href: "/roditelj/poruka/nova", label: "Poruke" },
-  ],
-  student: [
-    { id: "student-dashboard", href: "/dijete", label: "Dashboard" },
-  ],
-}
-
-export function Header({ role, userName, userEmail, unreadMessagesCount = 0 }: HeaderProps) {
+export function Header({ role, userName, userEmail, unreadMessagesCount = 0, orgSlug }: HeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+
+  const navigationByRole: Record<UserRole, NavLink[]> = {
+    moderator: [
+      { id: "moderator-dashboard", href: `/org/${orgSlug}/moderator`, label: "Dashboard" },
+      { id: "moderator-razredi", href: `/org/${orgSlug}/moderator/razredi`, label: "Razredi" },
+      { id: "moderator-predmeti", href: `/org/${orgSlug}/moderator/predmeti`, label: "Predmeti" },
+      { id: "moderator-roditeljstvo", href: `/org/${orgSlug}/moderator/roditeljstvo`, label: "Roditeljstvo" },
+    ],
+    mualim: [
+      { id: "mualim-dashboard", href: `/org/${orgSlug}/mualim`, label: "Dashboard" },
+    ],
+    parent: [
+      { id: "parent-dashboard", href: `/org/${orgSlug}/roditelj`, label: "Dashboard" },
+      { id: "parent-poruke", href: `/org/${orgSlug}/roditelj/poruka/nova`, label: "Poruke" },
+    ],
+    student: [
+      { id: "student-dashboard", href: `/org/${orgSlug}/dijete`, label: "Dashboard" },
+    ],
+  }
 
   const navLinks = navigationByRole[role] || []
 
   const getRoleBasePath = () => {
     switch (role) {
-      case "admin":
-        return "/admin"
+      case "moderator":
+        return `/org/${orgSlug}/moderator`
       case "mualim":
-        return "/mualim"
+        return `/org/${orgSlug}/mualim`
       case "parent":
-        return "/roditelj"
+        return `/org/${orgSlug}/roditelj`
       case "student":
-        return "/dijete"
+        return `/org/${orgSlug}/dijete`
       default:
         return "/"
     }
   }
 
   const getMessagesPath = () => {
-    if (role === "mualim") return "/mualim/poruke"
-    if (role === "parent") return "/roditelj/poruke"
+    if (role === "mualim") return `/org/${orgSlug}/mualim/poruke`
+    if (role === "parent") return `/org/${orgSlug}/roditelj/poruke`
     return "#"
   }
 
