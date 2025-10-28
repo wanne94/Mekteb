@@ -14,7 +14,7 @@
   "about": {
     "title": "Über Mekteb",
     "description1": "Unsere Mekteb ist eine moderne Bildungseinrichtung, die Kindern jeden Alters qualitativ hochwertige islamische Bildung bietet. Durch ein strukturiertes Lernprogramm erwerben Kinder grundlegendes Wissen über den Islam, entwickeln schöne moralische Werte und bauen eine solide Grundlage für ihr spirituelles Wachstum auf.",
-    "description2": "Jeder Schüler durchläuft fünf Lernstufen, wobei jede Stufe fünf Hauptfächer umfasst: Akida (Glaube), Fikh (Vorschriften), Ahlak (Moral), Sira (Biographie des Propheten) und Koran mit Tedžvid. Unsere erfahrenen Lehrer verfolgen den Fortschritt jedes Kindes und passen den Unterricht an individuelle Bedürfnisse an.",
+    "description2": "Jeder Schüler durchläuft drei Lernstufen. Stufe I umfasst Teuhid (Glaube), Abdest, Namaz und grundlegende Suren aus dem Koran. Stufe II konzentriert sich auf das Erlernen arabischer Buchstaben (Sufara). Stufe III widmet sich dem Koranlernen Seite für Seite (Hatma). Unsere erfahrenen Lehrer verfolgen den Fortschritt jedes Kindes und passen den Unterricht an individuelle Bedürfnisse an.",
     "description3": "Eltern haben vollen Einblick in den Fortschritt ihres Kindes über unser Online-System, können mit Lehrern kommunizieren und verfolgen, welche Bereiche gemeistert wurden und welche zusätzliche Aufmerksamkeit erfordern.",
     "closingText": "Treten Sie unserer Gemeinschaft bei und ermöglichen Sie Ihrem Kind, wertvolles Wissen zu erwerben und Teil einer positiven Umgebung zu werden, die persönliches und spirituelles Wachstum fördert.",
     "stats": {
@@ -30,34 +30,44 @@
   },
   "subjects": {
     "title": "Was Ihr Kind Lernt",
-    "subtitle": "Unser Programm umfasst fünf Hauptfächer, die zusammen eine vollständige islamische Bildung bilden",
+    "subtitle": "Unser Programm umfasst sechs Hauptlernbereiche gemäß dem tatsächlichen Lehrplan",
     "note": "Hinweis:",
-    "noteText": "Alle Fächer werden auf jeder Stufe unterrichtet, mit schrittweiser Vertiefung und Komplexität des Lehrmaterials. Jeder Schüler entwickelt sich in seinem eigenen Tempo mit individueller Aufmerksamkeit des Lehrers.",
+    "noteText": "Die Fächer sind nach Stufen verteilt. Stufe I umfasst Teuhid, Abdest, Namaz und grundlegende Suren. Stufe II konzentriert sich auf das Erlernen arabischer Buchstaben (Sufara). Stufe III widmet sich dem Koranlernen (Hatma).",
     "list": {
-      "akida": {
-        "name": "Akida",
-        "title": "Islamischer Glaube",
-        "description": "Kinder lernen die Grundlagen des islamischen Glaubens - die sechs Säulen des Glaubens, die Eigenschaften Allahs, Engel und ihre Pflichten sowie den Glauben an das Jenseits und den Tag des Gerichts."
+      "teuhid": {
+        "name": "Teuhid",
+        "title": "Grundlagen des Islamischen Glaubens",
+        "description": "Kinder lernen die Shahada und ihre Bedeutung, die fünf Säulen des Islam (Islamski ruknovi) und die sechs Säulen des Glaubens (Imanski ruknovi)."
       },
-      "fikh": {
-        "name": "Fikh",
-        "title": "Vorschriften des Gottesdienstes",
-        "description": "Wir lehren die Regeln der Gottesdienste - wie man richtig betet, die Gebetswaschung, das Fasten, Zakat und Hadsch. Das Kind erwirbt praktisches Wissen für das tägliche Leben als Muslim."
+      "abdest": {
+        "name": "Abdest",
+        "title": "Reinheit und Sauberkeit",
+        "description": "Wir lehren die richtige Durchführung der rituellen Waschung - Farzovi (Pflichten) und Sunneti (empfohlene Handlungen) der Abdest. Praktischer Unterricht mit Demonstrationen."
       },
-      "ahlak": {
-        "name": "Ahlak",
-        "title": "Moralische Werte",
-        "description": "Wir entwickeln schöne Charaktereigenschaften - Aufrichtigkeit, Ehrlichkeit, Liebe zu den Eltern, Wohltätigkeit gegenüber Nachbarn und Bescheidenheit."
-      },
-      "sira": {
-        "name": "Sira",
-        "title": "Biographie des Propheten ﷺ",
-        "description": "Kinder lernen über das Leben von Muhammad Friede sei mit ihm - von der Geburt, über die Offenbarung der Botschaft, die Medina-Periode bis zur letzten Predigt."
+      "namaz": {
+        "name": "Namaz",
+        "title": "Fünf Tägliche Gebete",
+        "description": "Wir lehren, wie alle fünf täglichen Gebete korrekt verrichtet werden - Sabah, Podne, Ikindija, Akšam und Jacija, sowie Ezan und Ikamet."
       },
       "kuran": {
-        "name": "Koran und Tedžvid",
-        "title": "Ehrwürdiges Lesen des Korans",
-        "description": "Wir lehren das richtige Lesen des Korans mit Tedžvid-Regeln, Auswendiglernen ausgewählter Suren und Verse sowie das Verständnis der Bedeutung des Gelernten."
+        "name": "Koran",
+        "title": "Fatiha und Kurze Suren",
+        "description": "Wir lernen die Sure Fatiha und 10 kurze Suren aus dem Koran - Ihlas, Felek, Nas, Leheb, EnNasr, Kevser, El Asr, Fil, Kurejš und Maun."
+      },
+      "sufara": {
+        "name": "Sufara",
+        "title": "Erlernen Arabischer Buchstaben",
+        "description": "Systematisches Erlernen aller 28 arabischen Buchstaben - von Elif bis Hemze. Grundlage für das Koranlesen."
+      },
+      "hatma": {
+        "name": "Hatma",
+        "title": "Koranlernen",
+        "description": "Seite für Seite Koranlernen, beginnend mit Sure Al Beqara. Fortgeschrittenes Niveau mit Fokus auf Tedžvid und korrektes Rezitieren."
+      },
+      "tedzvid": {
+        "name": "Tedžvid",
+        "title": "Fortgeschrittene Gruppe",
+        "description": "Regeln für schöne Koranrezitation - Makharidž, Sifati-Harfova, Gunna, Idgham, Ikhfa, Iqlab, Izhar, Medovi und alle anderen Tedžvid-Regeln."
       }
     }
   },
@@ -151,7 +161,7 @@
     "benefits": {
       "1": {
         "title": "Hochwertige Islamische Bildung",
-        "description": "Umfassendes Programm, das alle Aspekte der islamischen Bildung abdeckt - von Akida und Fikh bis Koran und Ahlak."
+        "description": "Umfassendes Programm, das alle Aspekte der islamischen Bildung abdeckt - von Teuhid und Namaz bis zum Koranlernen."
       },
       "2": {
         "title": "Erfahrene Lehrer",

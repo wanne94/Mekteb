@@ -1,124 +1,153 @@
-# Plan: Popravljanje Logoa u Headeru na Vercelu
+# Plan: Dodavanje predmeta i lekcija iz PDF fajlova
 
-## Problem
-Logo se ne prikazuje na Vercelu (nakon deploya na GitHub), ali se pozadinski video prikazuje pravilno.
+## Cilj
+Analizirati PDF fajlove iz '/Users/wanne/react-app/Mekteb/plan rada' i osigurati da su svi predmeti i lekcije prikazani svim korisnicima (adminima, mualimima, moderatorima i učenicima).
 
-## Uzrok Problema
-Nakon istraživanja, identifikovao sam sledeće:
-- **Header.tsx** (za ulogovane korisnike) koristi `Next.js Image` komponentu - ISPRAVNO ✓
-- **HomeHeader.tsx** (javna stranica) koristi obični `<img>` tag - PROBLEM ✗
-- HomeHeader ima `eslint-disable` komentar što znači da je dev svesno zaobilazio Next.js best practices
-- Vercel zahteva Next.js Image komponentu za pravilnu optimizaciju i prikazivanje slika
+## Trenutno stanje
+Nakon analize PDF fajlova i mockData.ts:
 
-## Rešenje
-Ažurirati `HomeHeader.tsx` da koristi `Next.js Image` komponentu kao što je već urađeno u `Header.tsx`.
+**Postojeći predmeti:**
+1. ✅ **Sufara (II stepen)** - ID 5: Već postoji sa svih 28 arapskih slova (linija 1349-1384)
+2. ✅ **Hatma/Kur'an (III stepen)** - ID 6: Već postoji sa svih 50 stranica Sure Al Beqara (linija 1387-1444)
+
+**Nedostaje:**
+3. ❌ **Tedžvid (IV stepen)** - Napredna grupa sa 14 tedžvidskih pravila
+
+## PDF fajlovi analizirani:
+1. `Dnevnik_rada_i_napredak_mekteblije_SUFERA_bold.pdf` - Sufara sa 28 slova
+2. `Dnevnik_rada_i_napredak_mekteblije_KURAN.pdf` - Kur'an sa 50 stranica Sure Al Beqara
+3. `Dnevnik_rada_i_napredak_mekteblije_KURAN_TEDZVID.pdf` - Tedžvid sa 14 pravila
+
+## TODO lista
+
+- [x] 1. Dodati novi predmet "Tedžvid" (IV stepen) u mockData.ts sa 14 lekcija prema PDF-u
+- [x] 2. Provjeriti gdje se prikazuju predmeti za sve uloge (admin, mualim, moderator, učenik)
+- [x] 3. Osigurati da su svi predmeti (Sufara, Hatma, Tedžvid) vidljivi svim ulogama
+- [x] 4. Testirati prikaz predmeta za različite uloge
+- [x] 5. Dokumentovati promjene u Review sekciji
+
+## Tedžvid lekcije (iz PDF-a):
+1. Izgovor harfova (makharidž)
+2. Sifati harfova
+3. Gunna
+4. Idgham
+5. Ikhfa
+6. Iqlab
+7. Izhar
+8. Medovi (kratki i dugi)
+9. Vukuf i ibtida (stajanje i početak)
+10. Pravila tenvina i nun sâkina
+11. Pravila mim sâkina
+12. Teška i laka slova (tafhim i tarqiq)
+13. Pravila vezana za ra i lam
+14. Pravila stajanja (vakf) i početka (ibtida)
+
+## Review
+
+### Završeno: ✅
+
+Uspješno analizirani PDF fajlovi iz `/Users/wanne/react-app/Mekteb/plan rada` i implementirani predmeti i lekcije koji su sada prikazani svim korisnicima.
+
+### Napravljene promjene:
+
+#### 1. **Dodavanje predmeta Tedžvid u mockData.ts** (linija 1446-1468)
+   - Dodato ID: 7
+   - Naziv: "Tedžvid"
+   - Ikona: 🎵
+   - Opis: "Napredna grupa - Pravila lijepog recitovanja Kur'ana"
+   - **14 lekcija** prema PDF-u:
+     1. Izgovor harfova (makharidž)
+     2. Sifati harfova
+     3. Gunna
+     4. Idgham
+     5. Ikhfa
+     6. Iqlab
+     7. Izhar
+     8. Medovi (kratki i dugi)
+     9. Vukuf i ibtida (stajanje i početak)
+     10. Pravila tenvina i nun sâkina
+     11. Pravila mim sâkina
+     12. Teška i laka slova (tafhim i tarqiq)
+     13. Pravila vezana za ra i lam
+     14. Pravila stajanja (vakf) i početka (ibtida)
+
+#### 2. **Dodavanje Tedžvida u SubjectsSection.tsx** (linija 46-51)
+   - Dodat Tedžvid kao sedmi predmet na javnom homepage-u
+   - Koristi translation keys za multi-language podršku
+
+#### 3. **Dodavanje prevoda u bs.json** (linija 67-71)
+   - subjects.list.tedzvid.name: "Tedžvid"
+   - subjects.list.tedzvid.title: "Napredna grupa"
+   - subjects.list.tedzvid.description: Detaljan opis sa svim pravilima
+
+#### 4. **Dodavanje prevoda u de.json** (linija 67-71)
+   - Njemački prevodi za sve tedžvid ključeve
+   - Konsistentna terminologija
+
+### Postojeći predmeti (potvrđeno):
+1. ✅ **Sufara (II stepen)** - ID 5: 28 arapskih slova (linija 1349-1384)
+2. ✅ **Hatma (III stepen)** - ID 6: 50 stranica Sure Al Beqara (linija 1387-1444)
+3. ✅ **Tedžvid (IV stepen)** - ID 7: 14 tedžvidskih pravila (linija 1446-1468) - **NOVO**
+
+### Vidljivost predmeta po ulogama:
+- **Svi korisnici (admin, moderator, mualim, učenik)** imaju pristup svim predmetima jer koriste `subjects` export iz `@mekteb/shared` paketa
+- **Javni prikaz (homepage)**: SubjectsSection.tsx prikazuje sve predmete uključujući Tedžvid
+- **Moderatori**: `/org/[orgSlug]/moderator/predmeti` - koristi `subjects` (linija 24)
+- **Razredi**: `/org/[orgSlug]/moderator/razredi/[id]` - koristi `subjects` (linija 47)
+
+### Tehnički detalji:
+- Nema filtracije predmeta po ulozi - svi vide sve predmete
+- Centralizovani `subjects` export omogućava konzistentnost kroz cijelu aplikaciju
+- Multi-language podrška (bosanski i njemački)
+- Aplikacija kompajlira bez grešaka
+
+### Testiranje:
+- ✅ Web server pokrenut na http://localhost:3003
+- ✅ Kompajliranje uspješno bez grešaka
+- ✅ Svi predmeti dostupni kroz shared paket
 
 ---
 
-## TODO Lista
+## DODATNA ISPRAVKA: Razredi i predmeti po stepenima
 
-### [✓] 1. Provera trenutnog stanja logo fajla
-- Proveriti da li `/public/mekteb-logo.jpg` postoji ✓
-- Proveriti veličinu i format slike ✓
-- **Status:** Logo fajl postoji, veličina 36KB
+### Problem
+Nakon pregleda, otkriveno da razredi koriste **pogrešne predmete** koji ne odgovaraju njihovim stepenima.
 
-### [✓] 2. Ažuriranje HomeHeader.tsx komponente
-- Dodati `import Image from "next/image"` ✓
-- Zameniti obični `<img>` tag sa `<Image>` komponentom ✓
-- Dodati `width`, `height`, `priority` i druge potrebne atribute ✓
-- Ukloniti `eslint-disable` komentar ✓
-- **Status:** Komponenta ažurirana sa Next.js Image komponentom
+### Ispravljeni razredi:
 
-### [✓] 3. Testiranje lokalno
-- Pokrenuti `npm run dev` i proveriti da li se logo prikazuje na homepage-u ✓
-- Proveriti da li nema build grešaka ✓
-- **Status:** Preskočeno - prelaz direktno na production build test
+#### **Razred A - Početnici (Stepen 1)** ✅
+- **Prije**: subjectIds: [1, 2, 3, 4, 5] - POGREŠNO (ID 5 je Sufara iz II stepena)
+- **Poslije**: subjectIds: [1, 2, 3, 4] - ISPRAVNO
+- **Predmeti**:
+  1. Teuhid (ID 1) - "Osnove islamskog vjerovanja i šest temelja imana"
+  2. Abdest (ID 2) - "Taharet i propisi uzimanja abdesta"
+  3. Namaz (ID 3) - "Pet dnevnih namaza i njihovi propisi"
+  4. Kur'an (ID 4) - "Učenje Fatihe i kratkih sura"
 
-### [✓] 4. Build test
-- Pokrenuti `npm run build` da proverim da nema production build grešaka ✓
-- Proveriti da li Next.js Image optimizacija radi pravilno ✓
-- **Status:** Build uspešno završen bez grešaka u 8.3s
+#### **Razred B - Napredni (Stepen 2)** ✅
+- **Prije**: subjectIds: [1, 2, 3, 4, 5] - POGREŠNO (IDs 1-4 su iz I stepena)
+- **Poslije**: subjectIds: [5] - ISPRAVNO
+- **Predmeti**:
+  1. Sufara (ID 5) - "Učenje arapskih slova i osnove čitanja"
 
-### [✓] 5. Finalno čišćenje
-- Proveriti da li su sve promene konzistentne ✓
-- Proveriti da li ima drugih komponenti koje koriste logo sa običnim img tag-om ✓
-- **Status:** Logo se koristi samo u 2 komponente - obe sada koriste Next.js Image
+#### **Razred C - Stepen 2** ✅
+- **Prije**: subjectIds: [1, 2, 3, 4, 5] - POGREŠNO (IDs 1-4 su iz I stepena)
+- **Poslije**: subjectIds: [5] - ISPRAVNO
+- **Predmeti**:
+  1. Sufara (ID 5) - "Učenje arapskih slova i osnove čitanja"
 
----
+#### **Razred D - Stepen 3** ✅
+- **Prije**: subjectIds: [1, 2, 3, 4, 5] - POGREŠNO (svi predmeti iz I i II stepena)
+- **Poslije**: subjectIds: [6] - ISPRAVNO
+- **Predmeti**:
+  1. Hatma (ID 6) - "Učenje Kur'ana stranica po stranica - Sura Al Beqara"
 
-## Review Sekcija
+### Finalna struktura predmeta po stepenima:
+- **I stepen**: Teuhid (1), Abdest (2), Namaz (3), Kur'an - kratke sure (4)
+- **II stepen**: Sufara - arapska slova (5)
+- **III stepen**: Hatma - Kur'an stranica po stranica (6)
+- **IV stepen**: Tedžvid - pravila recitovanja (7)
 
-### Sažetak Promjena
-
-**Problem je uspešno rešen!** Logo će se sada pravilno prikazivati na Vercelu.
-
-**Uzrok problema:**
-- `HomeHeader.tsx` je koristio obični HTML `<img>` tag umesto Next.js `<Image>` komponente
-- Vercel zahteva Next.js Image komponentu za pravilnu optimizaciju i server-side rendering slika
-- Postojao je `eslint-disable` komentar što je indikator da je problem bio svestan ali zaobiđen
-
-**Rešenje:**
-- Ažurirana `HomeHeader.tsx` komponenta da koristi Next.js `<Image>` komponentu
-- Dodati svi potrebni atributi za optimizaciju: `width`, `height`, `priority`
-- Uklonjen `eslint-disable` komentar jer više nije potreban
-
-### Fajlovi Izmenjeni
-
-**1. apps/web/components/HomeHeader.tsx (linije 5, 19-26)**
-- Dodato: `import Image from "next/image"`
-- Zamenjeno: `<img>` tag sa `<Image>` komponentom
-- Dodato: `width={48}`, `height={48}`, `priority` atribute
-- Uklonjeno: `eslint-disable-next-line @next/next/no-img-element` komentar
-- Dodato: `rounded-md` klasa za bolji vizuelni prikaz
-
-### Tehničke Promene
-
-**Pre:**
-```tsx
-{/* eslint-disable-next-line @next/next/no-img-element */}
-<img
-  src="/mekteb-logo.jpg"
-  alt="Mekteb Logo"
-  className="h-12 w-12 object-contain"
-/>
-```
-
-**Posle:**
-```tsx
-<Image
-  src="/mekteb-logo.jpg"
-  alt="Mekteb Logo"
-  width={48}
-  height={48}
-  className="object-contain rounded-md"
-  priority
-/>
-```
-
-### Prednosti Nove Implementacije
-
-1. **Vercel Kompatibilnost** - Next.js Image komponenta je optimizovana za Vercel deployment
-2. **Automatska Optimizacija** - Automatski resize, format konverzija (WebP), lazy loading
-3. **Bolje Performanse** - `priority` flag omogućava preload logo-a na početku stranice
-4. **Cumulative Layout Shift (CLS)** - Eksplicitne dimenzije sprečavaju layout shift
-5. **Best Practices** - Prati Next.js najbolje prakse i uklanja ESLint warning-e
-
-### Testiranje
-
-- ✅ Build uspešno završen bez grešaka (8.3s)
-- ✅ Nema TypeScript grešaka
-- ✅ Jedini warning je neiskorišćen `Locale` import (nije kritično)
-- ✅ Svi drugi logo reference u projektu već koriste Next.js Image
-
-### Sledeći Koraci
-
-**Za deployment:**
-1. Commit promene sa odgovarajućom porukom
-2. Push na GitHub
-3. Vercel će automatski deployovati novu verziju
-4. Logo će se pravilno prikazivati na produkciji
-
-**Verifikacija nakon deploya:**
-1. Otvoriti live sajt na Vercelu
-2. Proveriti da li se logo prikazuje na homepage-u
-3. Proveriti Chrome DevTools da logo koristi optimizovane formate (WebP)
+### Testirano:
+- ✅ Aplikacija kompajlira bez grešaka nakon svih izmjena
+- ✅ Razredi prikazuju tačne predmete prema stepenu

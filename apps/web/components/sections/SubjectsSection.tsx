@@ -8,34 +8,46 @@ export function SubjectsSection() {
 
   const subjects = [
     {
-      icon: "📖",
-      name: t("subjects.list.akida.name"),
-      title: t("subjects.list.akida.title"),
-      description: t("subjects.list.akida.description")
+      icon: "☪️",
+      name: t("subjects.list.teuhid.name"),
+      title: t("subjects.list.teuhid.title"),
+      description: t("subjects.list.teuhid.description")
+    },
+    {
+      icon: "💧",
+      name: t("subjects.list.abdest.name"),
+      title: t("subjects.list.abdest.title"),
+      description: t("subjects.list.abdest.description")
     },
     {
       icon: "🕌",
-      name: t("subjects.list.fikh.name"),
-      title: t("subjects.list.fikh.title"),
-      description: t("subjects.list.fikh.description")
+      name: t("subjects.list.namaz.name"),
+      title: t("subjects.list.namaz.title"),
+      description: t("subjects.list.namaz.description")
     },
     {
-      icon: "🤝",
-      name: t("subjects.list.ahlak.name"),
-      title: t("subjects.list.ahlak.title"),
-      description: t("subjects.list.ahlak.description")
-    },
-    {
-      icon: "📚",
-      name: t("subjects.list.sira.name"),
-      title: t("subjects.list.sira.title"),
-      description: t("subjects.list.sira.description")
-    },
-    {
-      icon: "📿",
+      icon: "📖",
       name: t("subjects.list.kuran.name"),
       title: t("subjects.list.kuran.title"),
       description: t("subjects.list.kuran.description")
+    },
+    {
+      icon: "🔤",
+      name: t("subjects.list.sufara.name"),
+      title: t("subjects.list.sufara.title"),
+      description: t("subjects.list.sufara.description")
+    },
+    {
+      icon: "📿",
+      name: t("subjects.list.hatma.name"),
+      title: t("subjects.list.hatma.title"),
+      description: t("subjects.list.hatma.description")
+    },
+    {
+      icon: "🎵",
+      name: t("subjects.list.tedzvid.name"),
+      title: t("subjects.list.tedzvid.title"),
+      description: t("subjects.list.tedzvid.description")
     }
   ];
 

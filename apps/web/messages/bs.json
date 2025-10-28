@@ -14,7 +14,7 @@
   "about": {
     "title": "O Mektebu",
     "description1": "Naš mekteb je moderna obrazovna institucija koja pruža kvalitetno islamsko obrazovanje djeci svih uzrasta. Kroz strukturiran program učenja, djeca stječu temeljno znanje o islamu, razvijaju lijepe moralne vrijednosti i grade čvrst temelj za svoj duhovni rast.",
-    "description2": "Svaki učenik prolazi kroz pet stepena učenja, pri čemu svaki stepen obuhvata pet glavnih predmeta: Akida (vjera), Fikh (propisi), Ahlak (moral), Sira (životopis Poslanika) i Kur'an sa Tedžvidom. Naši iskusni mualimi prate napredak svakog djeteta i prilagođavaju nastavu individualnim potrebama.",
+    "description2": "Svaki učenik prolazi kroz tri stepena učenja. I stepen obuhvata Teuhid (vjeru), Abdest, Namaz i osnovne sure iz Kur'ana. II stepen je posvećen učenju arapskih slova (Sufara), a III stepen učenju Kur'ana stranica po stranica (Hatma). Naši iskusni mualimi prate napredak svakog djeteta i prilagođavaju nastavu individualnim potrebama.",
     "description3": "Roditelji imaju potpun uvid u napredak svog djeteta kroz naš online sistem, mogu komunicirati sa mualimima i pratiti koje oblasti su savladane, a koje zahtijevaju dodatnu pažnju.",
     "closingText": "Pridružite se našoj zajednici i omogućite svom djetetu da stekne vrijedna znanja i postane dio pozitivnog okruženja koje podstiče lični i duhovni razvoj.",
     "stats": {
@@ -30,34 +30,44 @@
   },
   "subjects": {
     "title": "Šta Vaše Dijete Uči",
-    "subtitle": "Naš program obuhvata pet glavnih predmeta koji zajedno čine kompletno islamsko obrazovanje",
+    "subtitle": "Naš program obuhvata šest glavnih oblasti učenja prema stvarnom nastavnom programu",
     "note": "Napomena:",
-    "noteText": "Svi predmeti se predaju na svakom stepenu, sa postepenim povećanjem dubine i složenosti gradiva. Svaki učenik napreduje svojim tempom uz individualnu pažnju mualima.",
+    "noteText": "Predmeti su raspodijeljeni po stepenima. I stepen pokriva Teuhid, Abdest, Namaz i osnovne sure. II stepen je fokusiran na učenje arapskih slova (Sufara). III stepen je posvećen učenju Kur'ana (Hatma).",
     "list": {
-      "akida": {
-        "name": "Akida",
-        "title": "Islamsko Vjerovanje",
-        "description": "Djeca uče temelje islamske vjere - šest temelja imana, svojstva Allaha dž.š., meleke i njihove dužnosti, te vjerovanje u ahiret i Dan sudnji."
+      "teuhid": {
+        "name": "Teuhid",
+        "title": "Osnove Islamske Vjere",
+        "description": "Djeca uče Šehadet i njegovo značenje, Islamske ruknove (5 stubova islama) i Imanske ruknove (6 temelja imana)."
       },
-      "fikh": {
-        "name": "Fikh",
-        "title": "Propisi Ibadeta",
-        "description": "Učimo pravila ibadeta - kako se pravilno klanja namaz, abdest, post, zekat i hadždž. Dijete stiče praktična znanja za svakodnevni život muslimana."
+      "abdest": {
+        "name": "Abdest",
+        "title": "Taharet i Čistoća",
+        "description": "Učimo pravilno uzimanje abdesta - Farzove i Sunnete abdesta. Praktična nastava sa demonstracijama."
       },
-      "ahlak": {
-        "name": "Ahlak",
-        "title": "Moralne Vrijednosti",
-        "description": "Razvijamo lijepe osobine ličnosti - iskrenost, poštenje, ljubav prema roditeljima, dobročinstvo prema komšijama i skromnost."
-      },
-      "sira": {
-        "name": "Sira",
-        "title": "Životopis Poslanika ﷺ",
-        "description": "Djeca uče o životu Muhammeda alejhis-selam - od rođenja, kroz objavu poslanstva, Medinski period, do posljednje hutbe."
+      "namaz": {
+        "name": "Namaz",
+        "title": "Pet Dnevnih Namaza",
+        "description": "Učimo kako se pravilno klanjaju svih pet dnevnih namaza - Sabah, Podne, Ikindija, Akšam i Jacija, te Ezan i Ikamet."
       },
       "kuran": {
-        "name": "Kur'an i Tedžvid",
-        "title": "Časno Čitanje Kur'ana",
-        "description": "Učimo pravilno čitanje Kur'ana sa pravilima tedžvida, hafizu odabranih sura i ajeta, te razumijevanje značenja učenog."
+        "name": "Kur'an",
+        "title": "Fatiha i Kratke Sure",
+        "description": "Učimo Suru Fatihu i 10 kratkih sura iz Kur'ana - Ihlas, Felek, Nas, Leheb, EnNasr, Kevser, El Asr, Fil, Kurejš i Maun."
+      },
+      "sufara": {
+        "name": "Sufara",
+        "title": "Učenje Arapskih Slova",
+        "description": "Sistematsko učenje svih 28 arapskih slova - od Elifa do Hemze. Osnova za čitanje Kur'ana."
+      },
+      "hatma": {
+        "name": "Hatma",
+        "title": "Učenje Kur'ana",
+        "description": "Učenje Kur'ana stranica po stranica, počevši sa Surom Al Beqara. Napredni nivo sa fokusoma na tedžvid i pravilno čitanje."
+      },
+      "tedzvid": {
+        "name": "Tedžvid",
+        "title": "Napredna grupa",
+        "description": "Pravila lijepog recitovanja Kur'ana - makharidž, sifati harfova, gunna, idgham, ikhfa, iqlab, izhar, medovi i sva ostala tedžvidska pravila."
       }
     }
   },
@@ -151,7 +161,7 @@
     "benefits": {
       "1": {
         "title": "Kvalitetna Islamska Edukacija",
-        "description": "Sveobuhvatan program koji pokriva sve aspekte islamskog obrazovanja - od akide i fikha do kur'ana i ahlaka."
+        "description": "Sveobuhvatan program koji pokriva sve aspekte islamskog obrazovanja - od teuhida i namaza do učenja Kur'ana."
       },
       "2": {
         "title": "Iskusni Mualimi",
