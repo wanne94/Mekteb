@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname, useRouter } from "next/navigation"
 import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -117,12 +118,17 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
         {/* Logo */}
         <div className="flex items-center gap-2">
           <Link href={getRoleBasePath()} className="flex items-center gap-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/mekteb-logo.jpg"
-              alt="Mekteb Logo"
-              className="h-12 w-12 object-contain"
-            />
+            <div className="relative h-12 w-12 flex items-center justify-center">
+              <Image
+                src="/mekteb-logo.jpg"
+                alt="Mekteb Logo"
+                width={48}
+                height={48}
+                className="object-contain rounded-md"
+                priority
+              />
+            </div>
+            <span className="font-bold text-lg text-primary hidden sm:block">Mekteb</span>
           </Link>
         </div>
 
