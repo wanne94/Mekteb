@@ -1,7 +1,7 @@
 // Mock Autentifikacijski Sistem za Mekteb Aplikaciju
 // Jednostavan mock sistem za MVP - kasnije će biti zamijenjen pravim backend-om
 
-import { mualims, parents, students } from "../mockData";
+import { mualims, parents, students } from "@mekteb/shared";
 
 // ==================== TYPES ====================
 

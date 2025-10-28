@@ -3,15 +3,14 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { use } from "react";
+import { ProgressByStepen } from "@/components/ProgressByStepen";
 import {
   getStudentById,
   getMualimById,
   stepenNames,
-  getClassById,
-  subjects,
+  calculateProgressPercentage,
 } from '@mekteb/shared';
 
 export default function DijeteDetaljPage({ params }: { params: Promise<{ id: string }> }) {
@@ -90,43 +89,15 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ id: str
           </Card>
         </div>
 
-        {/* SEKCIJA 2: NAPREDAK PO PREDMETIMA */}
+        {/* SEKCIJA 2: DETALJAN NAPREDAK */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Napredak po predmetima</h2>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="space-y-4">
-                {subjects.map((subject) => {
-                  const progressKey = subject.name.toLowerCase() as keyof typeof child.progress;
-                  const progress = child.progress[progressKey] || 0;
-
-                  return (
-                    <div key={subject.id} className="flex items-center space-x-4">
-                      <span className="text-2xl">{subject.icon}</span>
-                      <div className="flex-1">
-                        <div className="flex justify-between text-sm mb-1">
-                          <span className="font-medium">{subject.name}</span>
-                          <span className="text-slate-600">{progress}%</span>
-                        </div>
-                        <Progress value={progress} className="h-2" />
-                      </div>
-                      <Badge
-                        variant={
-                          progress === 100
-                            ? "default"
-                            : progress > 0
-                            ? "secondary"
-                            : "outline"
-                        }
-                      >
-                        {progress === 100 ? "✅" : progress > 0 ? "⏳" : "📋"}
-                      </Badge>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">Detaljan napredak</h2>
+          <ProgressByStepen
+            stepen={child.stepen as 1 | 2 | 3 | 4}
+            progress={child.progress as never}
+            isEditable={false}
+            studentName={`${child.firstName} ${child.lastName}`}
+          />
         </div>
 
 

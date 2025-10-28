@@ -5,3 +5,4 @@ export * from './razred';
 export * from './subject';
 export * from './message';
 export * from './organization';
+export * from './progress';

@@ -1085,7 +1085,7 @@ export const students: Student[] = [
     stepen: 5,
     mualimId: 4,
     parentId: 13,
-    progress: {},
+    progress: { sehadet: false, fatiha: false, sura_ihlas: false, sura_felek: false, sura_nas: false, sura_leheb: false, sura_ennasr: false, sura_kevser: false, sura_el_asr: false, sura_fil: false, sura_kurejs: false, sura_maun: false, islamski_ruknovi: false, imanski_ruknovi: false, abdest_farzovi: false, abdest_sunneti: false, ezan: false, ikamet: false, namaz_sabah: false, namaz_podne: false, namaz_ikindija: false, namaz_aksam: false, namaz_jacija: false },
     badges: ["100-percent-attendance", "first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master", "fifth-stepen-progress"],
   },
   {
@@ -1098,7 +1098,7 @@ export const students: Student[] = [
     stepen: 5,
     mualimId: 4,
     parentId: 14,
-    progress: {},
+    progress: { sehadet: false, fatiha: false, sura_ihlas: false, sura_felek: false, sura_nas: false, sura_leheb: false, sura_ennasr: false, sura_kevser: false, sura_el_asr: false, sura_fil: false, sura_kurejs: false, sura_maun: false, islamski_ruknovi: false, imanski_ruknovi: false, abdest_farzovi: false, abdest_sunneti: false, ezan: false, ikamet: false, namaz_sabah: false, namaz_podne: false, namaz_ikindija: false, namaz_aksam: false, namaz_jacija: false },
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master", "10-days-streak"],
   },
   {
@@ -1111,7 +1111,7 @@ export const students: Student[] = [
     stepen: 5,
     mualimId: 5,
     parentId: 15,
-    progress: {},
+    progress: { sehadet: false, fatiha: false, sura_ihlas: false, sura_felek: false, sura_nas: false, sura_leheb: false, sura_ennasr: false, sura_kevser: false, sura_el_asr: false, sura_fil: false, sura_kurejs: false, sura_maun: false, islamski_ruknovi: false, imanski_ruknovi: false, abdest_farzovi: false, abdest_sunneti: false, ezan: false, ikamet: false, namaz_sabah: false, namaz_podne: false, namaz_ikindija: false, namaz_aksam: false, namaz_jacija: false },
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "fourth-stepen-master"],
   },
   {
@@ -1124,7 +1124,7 @@ export const students: Student[] = [
     stepen: 5,
     mualimId: 5,
     parentId: 16,
-    progress: {},
+    progress: { sehadet: false, fatiha: false, sura_ihlas: false, sura_felek: false, sura_nas: false, sura_leheb: false, sura_ennasr: false, sura_kevser: false, sura_el_asr: false, sura_fil: false, sura_kurejs: false, sura_maun: false, islamski_ruknovi: false, imanski_ruknovi: false, abdest_farzovi: false, abdest_sunneti: false, ezan: false, ikamet: false, namaz_sabah: false, namaz_podne: false, namaz_ikindija: false, namaz_aksam: false, namaz_jacija: false },
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master", "10-days-streak"],
   },
   {
@@ -1137,7 +1137,7 @@ export const students: Student[] = [
     stepen: 5,
     mualimId: 5,
     parentId: 17,
-    progress: {},
+    progress: { sehadet: false, fatiha: false, sura_ihlas: false, sura_felek: false, sura_nas: false, sura_leheb: false, sura_ennasr: false, sura_kevser: false, sura_el_asr: false, sura_fil: false, sura_kurejs: false, sura_maun: false, islamski_ruknovi: false, imanski_ruknovi: false, abdest_farzovi: false, abdest_sunneti: false, ezan: false, ikamet: false, namaz_sabah: false, namaz_podne: false, namaz_ikindija: false, namaz_aksam: false, namaz_jacija: false },
     badges: ["first-stepen-master", "second-stepen-master", "third-stepen-master"],
   },
   {
@@ -1150,7 +1150,7 @@ export const students: Student[] = [
     stepen: 5,
     mualimId: 5,
     parentId: 18,
-    progress: {},
+    progress: { sehadet: false, fatiha: false, sura_ihlas: false, sura_felek: false, sura_nas: false, sura_leheb: false, sura_ennasr: false, sura_kevser: false, sura_el_asr: false, sura_fil: false, sura_kurejs: false, sura_maun: false, islamski_ruknovi: false, imanski_ruknovi: false, abdest_farzovi: false, abdest_sunneti: false, ezan: false, ikamet: false, namaz_sabah: false, namaz_podne: false, namaz_ikindija: false, namaz_aksam: false, namaz_jacija: false },
     badges: ["first-stepen-master", "second-stepen-master", "10-days-streak"],
   },
 
@@ -1907,11 +1907,29 @@ export function addNewStudent(
     mualimId: 1, // Default mualim - admin/mualim će kasnije dodijeliti pravog mualima
     parentId: parentId,
     progress: {
-      akida: 0,
-      fikh: 0,
-      ahlak: 0,
-      sira: 0,
-      kuran: 0,
+      sehadet: false,
+      fatiha: false,
+      sura_ihlas: false,
+      sura_felek: false,
+      sura_nas: false,
+      sura_leheb: false,
+      sura_ennasr: false,
+      sura_kevser: false,
+      sura_el_asr: false,
+      sura_fil: false,
+      sura_kurejs: false,
+      sura_maun: false,
+      islamski_ruknovi: false,
+      imanski_ruknovi: false,
+      abdest_farzovi: false,
+      abdest_sunneti: false,
+      ezan: false,
+      ikamet: false,
+      namaz_sabah: false,
+      namaz_podne: false,
+      namaz_ikindija: false,
+      namaz_aksam: false,
+      namaz_jacija: false,
     },
     badges: [],
     notes: data.notes || "",
@@ -2901,19 +2919,19 @@ export function updateParent(
 /**
  * Ažurira podatke učenika/djeteta
  * @param studentId - ID učenika
- * @param updates - Parcijalni podaci za ažuriranje (firstName, lastName, fatherName, dateOfBirth, city, phone)
+ * @param updates - Parcijalni podaci za ažuriranje (firstName, lastName, parentName, dateOfBirth, city, phone)
  * @returns boolean - true ako je uspješno, false ako učenik ne postoji
  */
 export function updateStudent(
   studentId: number,
-  updates: Partial<Pick<Student, "firstName" | "lastName" | "fatherName" | "dateOfBirth" | "city" | "phone">>
+  updates: Partial<Pick<Student, "firstName" | "lastName" | "parentName" | "dateOfBirth" | "city" | "phone">>
 ): boolean {
   const student = students.find(s => s.id === studentId);
   if (!student) return false;
 
   if (updates.firstName !== undefined) student.firstName = updates.firstName;
   if (updates.lastName !== undefined) student.lastName = updates.lastName;
-  if (updates.fatherName !== undefined) student.fatherName = updates.fatherName;
+  if (updates.parentName !== undefined) student.parentName = updates.parentName;
   if (updates.dateOfBirth !== undefined) student.dateOfBirth = updates.dateOfBirth;
   if (updates.city !== undefined) student.city = updates.city;
   if (updates.phone !== undefined) student.phone = updates.phone;
@@ -2936,40 +2954,20 @@ export function updateStudentProfileImage(studentId: number, imageUrl: string): 
 }
 
 /**
- * Ažurira napredak učenika po predmetima
+ * Ažurira napredak učenika po stepenima
  * @param studentId - ID učenika
- * @param progress - Objekat sa napretkom po predmetima (0-100)
+ * @param progress - Objekat sa napretkom (Stepen1Progress | Stepen2Progress | Stepen3Progress | Stepen4Progress)
  * @returns boolean - true ako je uspješno, false ako učenik ne postoji
  */
 export function updateStudentProgress(
   studentId: number,
-  progress: Partial<{
-    akida: number;
-    fikh: number;
-    ahlak: number;
-    sira: number;
-    kuran: number;
-  }>
+  progress: any
 ): boolean {
   const student = students.find(s => s.id === studentId);
   if (!student) return false;
 
-  // Ažuriraj samo proslijeđene progrese
-  if (progress.akida !== undefined) {
-    student.progress.akida = Math.max(0, Math.min(100, progress.akida));
-  }
-  if (progress.fikh !== undefined) {
-    student.progress.fikh = Math.max(0, Math.min(100, progress.fikh));
-  }
-  if (progress.ahlak !== undefined) {
-    student.progress.ahlak = Math.max(0, Math.min(100, progress.ahlak));
-  }
-  if (progress.sira !== undefined) {
-    student.progress.sira = Math.max(0, Math.min(100, progress.sira));
-  }
-  if (progress.kuran !== undefined) {
-    student.progress.kuran = Math.max(0, Math.min(100, progress.kuran));
-  }
+  // Ažuriraj progress objekat
+  student.progress = { ...student.progress, ...progress };
 
   return true;
 }

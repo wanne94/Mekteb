@@ -6,13 +6,8 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +17,8 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { getStudentById, getParentById, subjects, stepenNames, updateStudentProgress } from '@mekteb/shared';
+import { ProgressByStepen } from "@/components/ProgressByStepen";
+import { getStudentById, getParentById, stepenNames, updateStudentProgress } from '@mekteb/shared';
 import { formatDateShort } from "@/lib/dateUtils";
 
 export default function MualimStudentDetailPage() {
@@ -43,16 +39,25 @@ export default function MualimStudentDetailPage() {
   const [isAbsenceDialogOpen, setIsAbsenceDialogOpen] = useState(false);
   const [absenceDate, setAbsenceDate] = useState(new Date().toISOString().split("T")[0]);
 
-  // State za ažuriranje napretka
-  // TODO: Ova funkcionalnost će biti implementirana sa ProgressByStepen komponentom
-  const [isProgressDialogOpen, setIsProgressDialogOpen] = useState(false);
-  const [progressValues, setProgressValues] = useState({
-    akida: 0,
-    fikh: 0,
-    ahlak: 0,
-    sira: 0,
-    kuran: 0,
-  });
+  // Handler za ažuriranje progresa
+  const handleProgressUpdate = (updatedProgress: unknown) => {
+    if (!student) return;
+
+    const success = updateStudentProgress(student.id, updatedProgress);
+    if (success) {
+      toast.success("Napredak uspješno ažuriran!", {
+        description: `${student.firstName} ${student.lastName}`,
+      });
+      // Reload stranicu da se prikažu nove vrijednosti
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    } else {
+      toast.error("Greška prilikom ažuriranja napretka!", {
+        description: "Molimo pokušajte ponovo",
+      });
+    }
+  };
 
   if (!student) {
     return (
@@ -90,25 +95,6 @@ export default function MualimStudentDetailPage() {
     toast.success("Napomene sačuvane!");
   };
 
-  const handleUpdateProgress = () => {
-    if (!student) return;
-
-    const success = updateStudentProgress(student.id, progressValues);
-    if (success) {
-      toast.success("Napredak uspješno ažuriran!", {
-        description: `${student.firstName} ${student.lastName} - svi predmeti su ažurirani`,
-      });
-      setIsProgressDialogOpen(false);
-      // Reload stranicu da se prikažu nove vrijednosti
-      setTimeout(() => {
-        window.location.reload();
-      }, 500);
-    } else {
-      toast.error("Greška prilikom ažuriranja napretka!", {
-        description: "Molimo pokušajte ponovo ili kontaktirajte administratora",
-      });
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -225,123 +211,6 @@ export default function MualimStudentDetailPage() {
             </DialogContent>
           </Dialog>
 
-          <Dialog open={isProgressDialogOpen} onOpenChange={setIsProgressDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="default">📊 Ažuriraj napredak</Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Ažuriraj napredak učenika</DialogTitle>
-                <DialogDescription>
-                  Podesite napredak po svakom predmetu (0-100%). Promjene će biti vidljive odmah.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-6 py-4">
-                {/* Akida */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-base font-semibold">
-                      📖 Akida (Islamsko vjerovanje)
-                    </Label>
-                    <Badge variant="secondary">{progressValues.akida}%</Badge>
-                  </div>
-                  <Slider
-                    value={[progressValues.akida]}
-                    onValueChange={(value) =>
-                      setProgressValues((prev) => ({ ...prev, akida: value[0] }))
-                    }
-                    max={100}
-                    step={5}
-                    className="w-full"
-                  />
-                </div>
-
-                {/* Fikh */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-base font-semibold">
-                      ⚖️ Fikh (Islamski propisi)
-                    </Label>
-                    <Badge variant="secondary">{progressValues.fikh}%</Badge>
-                  </div>
-                  <Slider
-                    value={[progressValues.fikh]}
-                    onValueChange={(value) =>
-                      setProgressValues((prev) => ({ ...prev, fikh: value[0] }))
-                    }
-                    max={100}
-                    step={5}
-                    className="w-full"
-                  />
-                </div>
-
-                {/* Ahlak */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-base font-semibold">
-                      💎 Ahlak (Islamska etika)
-                    </Label>
-                    <Badge variant="secondary">{progressValues.ahlak}%</Badge>
-                  </div>
-                  <Slider
-                    value={[progressValues.ahlak]}
-                    onValueChange={(value) =>
-                      setProgressValues((prev) => ({ ...prev, ahlak: value[0] }))
-                    }
-                    max={100}
-                    step={5}
-                    className="w-full"
-                  />
-                </div>
-
-                {/* Sira */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-base font-semibold">
-                      📚 Sira (Životopis Poslanika)
-                    </Label>
-                    <Badge variant="secondary">{progressValues.sira}%</Badge>
-                  </div>
-                  <Slider
-                    value={[progressValues.sira]}
-                    onValueChange={(value) =>
-                      setProgressValues((prev) => ({ ...prev, sira: value[0] }))
-                    }
-                    max={100}
-                    step={5}
-                    className="w-full"
-                  />
-                </div>
-
-                {/* Kuran */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-base font-semibold">
-                      📗 Kuran (Sveti Kuran)
-                    </Label>
-                    <Badge variant="secondary">{progressValues.kuran}%</Badge>
-                  </div>
-                  <Slider
-                    value={[progressValues.kuran]}
-                    onValueChange={(value) =>
-                      setProgressValues((prev) => ({ ...prev, kuran: value[0] }))
-                    }
-                    max={100}
-                    step={5}
-                    className="w-full"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setIsProgressDialogOpen(false)}>
-                  Otkaži
-                </Button>
-                <Button onClick={handleUpdateProgress}>
-                  Sačuvaj promjene
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
         </div>
 
         {/* Osnovni podaci */}
@@ -386,56 +255,15 @@ export default function MualimStudentDetailPage() {
           </CardContent>
         </Card>
 
-        {/* Napredak po predmetima */}
+        {/* Napredak po stepenima */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Napredak po predmetima</h2>
-          <div className="space-y-6">
-            {subjects.map((subject) => {
-              const progressKey = subject.name.toLowerCase() as keyof typeof student.progress;
-              const progress = student.progress[progressKey] || 0;
-
-              return (
-                <Card key={subject.id}>
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <span className="text-3xl">{subject.icon}</span>
-                        <div>
-                          <CardTitle>{subject.name}</CardTitle>
-                          <CardDescription>{subject.description}</CardDescription>
-                        </div>
-                      </div>
-                      <Badge variant={progress === 100 ? "default" : progress > 0 ? "secondary" : "outline"}>
-                        {progress === 100 ? "✅ Završeno" : progress > 0 ? "⏳ U toku" : "📋 U planu"}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <div className="flex justify-between text-sm text-slate-600 mb-2">
-                        <span>Napredak</span>
-                        <span className="font-semibold">{progress}%</span>
-                      </div>
-                      <Progress value={progress} className="h-2" />
-                    </div>
-                    <div className="space-y-2">
-                      {subject.lessons.map((lesson) => (
-                        <div key={lesson.id} className="flex items-center space-x-2">
-                          <Checkbox id={`${subject.id}-${lesson.id}`} checked={lesson.completed} />
-                          <label
-                            htmlFor={`${subject.id}-${lesson.id}`}
-                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                          >
-                            {lesson.title}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+          <ProgressByStepen
+            stepen={student.stepen as 1 | 2 | 3 | 4}
+            progress={student.progress as never}
+            isEditable={true}
+            onProgressUpdate={handleProgressUpdate}
+            studentName={`${student.firstName} ${student.lastName}`}
+          />
         </div>
 
         {/* Napomene mualima */}
