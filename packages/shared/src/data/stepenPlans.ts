@@ -17,9 +17,9 @@ export const stepenPlansData: StepenPlan[] = [
   {
     id: 1,
     stepenId: 1,
-    title: "Osnove akide - Šest temelja imana",
+    title: "Osnove teuhida - Šehadet i ruknovi imana",
     description:
-      "Učenici će naučiti šest osnovnih temelja islamske vjere: vjera u Allaha, meleke, knjige, poslanike, ahiret i kader.",
+      "Učenici će naučiti Šehadet i njegovo značenje, Islamske ruknove (5 stubova islama) i Imanske ruknove (6 temelja imana).",
     notes: "Fokus na memorisanje i razumijevanje. Koristiti ilustracije i primjere.",
     createdAt: "2025-09-01T10:00:00",
     updatedAt: "2025-09-15T14:30:00",
@@ -27,9 +27,9 @@ export const stepenPlansData: StepenPlan[] = [
   {
     id: 2,
     stepenId: 1,
-    title: "Osnove fikhа - Abdest i taharet",
+    title: "Abdest - Farzovi i sunneti",
     description:
-      "Praktična nastava o tome kako uzeti abdest, šartovi abdesta, i osnove taharet (čistoće).",
+      "Praktična nastava o tome kako pravilno uzeti abdest, Farzovi abdesta, Sunneti abdesta i osnove taharet (čistoće).",
     notes: "Praktične demonstracije su ključne. Ponavljanje je neophodno.",
     createdAt: "2025-09-05T11:00:00",
   },
@@ -57,9 +57,9 @@ export const stepenPlansData: StepenPlan[] = [
   {
     id: 5,
     stepenId: 2,
-    title: "Fikh - Pet dnevnih namaza",
+    title: "Namaz - Pet dnevnih namaza",
     description:
-      "Detaljno učenje pet dnevnih namaza: vakti, rekatи, duaи i sunneti.",
+      "Detaljno učenje svih pet dnevnih namaza: Sabah, Podne, Ikindija, Akšam, Jacija - vakti, rekati, duai i sunneti. Također Ezan i Ikamet.",
     notes: "Koristiti praktične vježbe. Učenici trebaju moći samostalno klanjati.",
     createdAt: "2025-09-08T11:30:00",
   },
@@ -107,10 +107,10 @@ export const stepenPlansData: StepenPlan[] = [
   {
     id: 10,
     stepenId: 4,
-    title: "Fikh ibadeta - Namaz, post, zekat, hadž",
+    title: "Ibadeti - Namaz, post, zekat, hadž",
     description:
-      "Dubinsko proučavanje svih pet stubova islama sa praktičnim primjerima i propisimaю",
-    notes: "Koristiti priručnik fikhа. Razgovarati o savremenim pitanjima.",
+      "Dubinsko proučavanje svih pet stubova islama sa praktičnim primjerima i propisima.",
+    notes: "Koristiti priručnike. Razgovarati o savremenim pitanjima.",
     createdAt: "2025-09-08T14:00:00",
   },
   {

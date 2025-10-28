@@ -8,8 +8,6 @@ import {
   isOrganizationRoute,
   validateTenantAccess,
   parseSession,
-  getDefaultPathForRole,
-  getSuperAdminDefaultPath,
 } from './lib/tenant/utils';
 import { userIsSuperAdmin } from '@mekteb/shared';
 

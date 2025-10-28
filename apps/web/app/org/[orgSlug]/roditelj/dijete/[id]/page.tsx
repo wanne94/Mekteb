@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { use } from "react";
-import { ProgressByStepen } from "@/components/ProgressByStepen";
+import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
 import {
   getStudentById,
   getMualimById,

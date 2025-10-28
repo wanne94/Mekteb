@@ -19,9 +19,9 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { ProgressByStepen } from "@/components/ProgressByStepen";
+import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
 import { getStudentById, getParentById, stepenNames, updateStudentProgress } from '@mekteb/shared';
-import { formatDateShort } from "@/lib/dateUtils";
+import { formatDateShort } from "@/lib/utils/dateUtils";
 
 export default function MualimStudentDetailPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
@@ -34,7 +34,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   const [notes, setNotes] = useState(student?.notes || "");
 
   // State za poruke
-  const [messageRecipient, setMessageRecipient] = useState<"student" | "parent" | "both">("student");
+  const [messageRecipient, setMessageRecipient] = useState<"dijete" | "parent" | "both">("dijete");
   const [messageText, setMessageText] = useState("");
   const [isMessageDialogOpen, setIsMessageDialogOpen] = useState(false);
 
@@ -77,7 +77,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
 
   const handleSendMessage = () => {
     // Mock funkcija za slanje poruke
-    const recipient = messageRecipient === "student" ? "učenika" : messageRecipient === "parent" ? "roditelja" : "učenika i roditelja";
+    const recipient = messageRecipient === "dijete" ? "učenika" : messageRecipient === "parent" ? "roditelja" : "učenika i roditelja";
     toast.success(`Poruka poslana za ${recipient}`, {
       description: messageText.substring(0, 100) + (messageText.length > 100 ? "..." : ""),
     });
@@ -135,9 +135,9 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
                   <Label>Primaoc:</Label>
                   <div className="flex gap-2 mt-2">
                     <Button
-                      variant={messageRecipient === "student" ? "default" : "outline"}
+                      variant={messageRecipient === "dijete" ? "default" : "outline"}
                       size="sm"
-                      onClick={() => setMessageRecipient("student")}
+                      onClick={() => setMessageRecipient("dijete")}
                     >
                       Učenik
                     </Button>

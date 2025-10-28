@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useLanguage } from "@/lib/LanguageContext";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 

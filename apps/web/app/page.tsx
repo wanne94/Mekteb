@@ -10,8 +10,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { EnrollStudentForm, StudentFormData } from "@/components/EnrollStudentForm";
-import { convertDateToISO } from "@/lib/dateUtils";
+import { EnrollStudentForm, StudentFormData } from "@/components/forms/EnrollStudentForm";
+import { convertDateToISO } from "@/lib/utils/dateUtils";
 import {
   addNewStudent,
   type NewStudentData,
@@ -24,8 +24,8 @@ import { SubjectsSection } from "@/components/sections/SubjectsSection";
 import { LevelsSection } from "@/components/sections/LevelsSection";
 import { WhyEnrollSection } from "@/components/sections/WhyEnrollSection";
 import { HowItWorksSection } from "@/components/sections/HowItWorksSection";
-import { HomeHeader } from "@/components/HomeHeader";
-import { LanguageProvider, useLanguage } from "@/lib/LanguageContext";
+import { HomeHeader } from "@/components/layout/HomeHeader";
+import { LanguageProvider, useLanguage } from "@/lib/contexts/LanguageContext";
 import { messages } from "@/messages";
 
 function HomeContent() {

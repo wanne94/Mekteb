@@ -100,7 +100,7 @@ export function ProgressByStepen({
       <CardContent className="space-y-6">
         {stepen === 1 && <Stepen1Display progress={localProgress as Stepen1Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} />}
         {stepen === 2 && <Stepen2Display progress={localProgress as Stepen2Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} />}
-        {stepen === 3 && <Stepen3Display progress={localProgress as Stepen3Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} />}
+        {stepen === 3 && <Stepen3Display progress={localProgress as Stepen3Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} />}
         {stepen === 4 && <Stepen4Display progress={localProgress as Stepen4Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} />}
 
         {isEditable && hasChanges && (
@@ -226,12 +226,10 @@ function Stepen3Display({
   progress,
   isEditable,
   onCheckboxChange,
-  labels,
 }: {
   progress: Stepen3Progress;
   isEditable: boolean;
   onCheckboxChange: (key: string, checked: boolean) => void;
-  labels: Record<string, string>;
 }) {
   // Group pages into sets of 10
   const pageGroups = [

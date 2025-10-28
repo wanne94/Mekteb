@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { students, mualims, razredi } from "@mekteb/shared";
-import { useLanguage } from "@/lib/LanguageContext";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 export function AboutSection() {
   const { t } = useLanguage();

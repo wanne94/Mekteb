@@ -4,8 +4,8 @@ import { use } from "react"
 import { redirect } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { getCurrentSession, canViewParentProfile } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
-import { ViewParentProfile } from "@/components/ViewParentProfile"
+import { Header } from "@/components/layout/Header"
+import { ViewParentProfile } from "@/components/profile-views/ViewParentProfile"
 import { getParentById } from '@mekteb/shared'
 
 export default function ModeratorViewParentPage({

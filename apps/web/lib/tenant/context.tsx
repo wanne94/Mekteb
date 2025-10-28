@@ -110,5 +110,5 @@ export function useIsParent(): boolean {
 
 export function useIsStudent(): boolean {
   const { tenantContext } = useTenantContext();
-  return tenantContext?.user_role === 'student';
+  return tenantContext?.user_role === 'dijete';
 }

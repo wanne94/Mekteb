@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { useLanguage } from "@/lib/LanguageContext";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 

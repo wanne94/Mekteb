@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 
 export default function ParentPostavkePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);

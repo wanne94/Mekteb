@@ -4,9 +4,9 @@ import React from "react";
 
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { EditProfileImageForm } from "@/components/EditProfileImageForm"
+import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 import { getStudentById, updateStudentProfileImage } from '@mekteb/shared'
 import { useState } from "react"
 
@@ -25,7 +25,7 @@ export default function EditStudentProfileImagePage({ params }: { params: Promis
     return (
       <>
         <Header
-          role="student"
+          role="dijete"
           userName={session ? `${session.firstName} ${session.lastName}` : undefined}
           userEmail={session?.email}
         
@@ -66,7 +66,7 @@ export default function EditStudentProfileImagePage({ params }: { params: Promis
   return (
     <>
       <Header
-        role="student"
+        role="dijete"
         userName={session ? `${session.firstName} ${session.lastName}` : undefined}
         userEmail={session?.email}
       

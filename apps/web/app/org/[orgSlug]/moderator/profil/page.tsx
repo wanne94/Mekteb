@@ -7,7 +7,7 @@ import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 import { getAdminById } from '@mekteb/shared'
 
 export default function AdminProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {

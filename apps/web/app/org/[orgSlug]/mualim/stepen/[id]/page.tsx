@@ -11,9 +11,8 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { getStudentsByStepen, stepenNames, calculateProgressPercentage } from '@mekteb/shared';
-import { getPlansForStepen } from "@/lib/mockStepenPlans";
-import { formatDate } from "@/lib/dateUtils";
+import { getStudentsByStepen, stepenNames, calculateProgressPercentage, getPlansForStepen } from '@mekteb/shared';
+import { formatDate } from "@/lib/utils/dateUtils";
 import { Search } from "lucide-react";
 
 interface PageProps {

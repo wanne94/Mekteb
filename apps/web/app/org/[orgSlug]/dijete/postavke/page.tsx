@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 
 export default function StudentPostavkePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
@@ -28,10 +28,10 @@ export default function StudentPostavkePage({ params }: { params: Promise<{ orgS
   return (
     <>
       <Header
-        role="student"
+        role="dijete"
         userName={session ? `${session.firstName} ${session.lastName}` : undefined}
         userEmail={session?.email}
-      
+
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

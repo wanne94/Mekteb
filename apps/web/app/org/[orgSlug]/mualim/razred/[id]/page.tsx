@@ -24,7 +24,7 @@ import {
   getStudentsWhoCompletedInOblast,
   calculateProgressPercentage,
 } from '@mekteb/shared';
-import { formatDate } from "@/lib/dateUtils";
+import { formatDate } from "@/lib/utils/dateUtils";
 
 interface PageProps {
   params: Promise<{

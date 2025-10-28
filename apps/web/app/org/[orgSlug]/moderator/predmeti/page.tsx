@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Header } from "@/components/Header";
+import { Header } from "@/components/layout/Header";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
 import {
   Dialog,

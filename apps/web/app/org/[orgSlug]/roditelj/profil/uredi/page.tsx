@@ -4,11 +4,11 @@ import React from "react";
 
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { EditParentProfileForm } from "@/components/EditParentProfileForm"
-import type { ParentProfileData } from "@/components/EditParentProfileForm"
-import { EditProfileImageForm } from "@/components/EditProfileImageForm"
+import { EditParentProfileForm } from "@/components/forms/profile/EditParentProfileForm"
+import type { ParentProfileData } from "@/components/forms/profile/EditParentProfileForm"
+import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 import { getParentById, updateParent, updateParentProfileImage } from '@mekteb/shared'
 import { useState } from "react"
 

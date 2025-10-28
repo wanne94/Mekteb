@@ -1,14 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { formatDateShort } from "@/lib/dateUtils"
+import { formatDateShort } from "@/lib/utils/dateUtils"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { AssignChildToParentDialog } from "@/components/AssignChildToParentDialog"
+import { AssignChildToParentDialog } from "@/components/dialogs/AssignChildToParentDialog"
 import {
   getAllParentsWithChildren,
   getStudentsWithoutParent,

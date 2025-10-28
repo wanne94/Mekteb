@@ -101,7 +101,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_9',
     user_id: 'user_10',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T10:00:00Z',
     metadata: {
@@ -122,7 +122,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_10',
     user_id: 'user_11',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T10:30:00Z',
     metadata: {
@@ -143,7 +143,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_11',
     user_id: 'user_12',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T11:00:00Z',
     metadata: {
@@ -164,7 +164,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_12',
     user_id: 'user_13',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T11:30:00Z',
     metadata: {
@@ -185,7 +185,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_13',
     user_id: 'user_14',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T12:00:00Z',
     metadata: {
@@ -206,7 +206,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_14',
     user_id: 'user_15',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T12:30:00Z',
     metadata: {
@@ -227,7 +227,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_15',
     user_id: 'user_16',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T13:00:00Z',
     metadata: {
@@ -248,7 +248,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_16',
     user_id: 'user_17',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T13:30:00Z',
     metadata: {
@@ -269,7 +269,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_17',
     user_id: 'user_18',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T14:00:00Z',
     metadata: {
@@ -290,7 +290,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_18',
     user_id: 'user_19',
     organization_id: 'org_1',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-01-18T14:30:00Z',
     metadata: {
@@ -395,7 +395,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_26',
     user_id: 'user_27',
     organization_id: 'org_2',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-02-23T10:00:00Z',
     metadata: {
@@ -416,7 +416,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_27',
     user_id: 'user_28',
     organization_id: 'org_2',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-02-23T10:30:00Z',
     metadata: {
@@ -437,7 +437,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_28',
     user_id: 'user_29',
     organization_id: 'org_2',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-02-23T11:00:00Z',
     metadata: {
@@ -458,7 +458,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_29',
     user_id: 'user_30',
     organization_id: 'org_2',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-02-23T11:30:00Z',
     metadata: {
@@ -479,7 +479,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_30',
     user_id: 'user_31',
     organization_id: 'org_2',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-02-23T12:00:00Z',
     metadata: {
@@ -500,7 +500,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_31',
     user_id: 'user_32',
     organization_id: 'org_2',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-02-23T12:30:00Z',
     metadata: {
@@ -521,7 +521,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_32',
     user_id: 'user_33',
     organization_id: 'org_2',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-02-23T13:00:00Z',
     metadata: {
@@ -542,7 +542,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_33',
     user_id: 'user_34',
     organization_id: 'org_2',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-02-23T13:30:00Z',
     metadata: {
@@ -625,7 +625,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_39',
     user_id: 'user_40',
     organization_id: 'org_3',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-03-13T10:00:00Z',
     metadata: {
@@ -646,7 +646,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_40',
     user_id: 'user_41',
     organization_id: 'org_3',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-03-13T10:30:00Z',
     metadata: {
@@ -667,7 +667,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_41',
     user_id: 'user_42',
     organization_id: 'org_3',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-03-13T11:00:00Z',
     metadata: {
@@ -688,7 +688,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_42',
     user_id: 'user_43',
     organization_id: 'org_3',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-03-13T11:30:00Z',
     metadata: {
@@ -709,7 +709,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_43',
     user_id: 'user_44',
     organization_id: 'org_3',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-03-13T12:00:00Z',
     metadata: {
@@ -730,7 +730,7 @@ export const organizationMemberships: OrganizationMembership[] = [
     id: 'membership_44',
     user_id: 'user_45',
     organization_id: 'org_3',
-    role: 'student',
+    role: 'dijete',
     status: 'active',
     joined_at: '2024-03-13T12:30:00Z',
     metadata: {
@@ -771,7 +771,7 @@ export const getMembershipByUserAndOrg = (
 
 export const getUsersByRole = (
   orgId: string,
-  role: 'moderator' | 'mualim' | 'parent' | 'student'
+  role: 'moderator' | 'mualim' | 'parent' | 'dijete'
 ): OrganizationMembership[] => {
   return organizationMemberships.filter(
     m => m.organization_id === orgId && m.role === role && m.status === 'active'

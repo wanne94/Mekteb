@@ -23,7 +23,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
-type UserRole = "moderator" | "mualim" | "parent" | "student"
+type UserRole = "moderator" | "mualim" | "parent" | "dijete"
 
 interface NavLink {
   id: string
@@ -58,7 +58,7 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
       { id: "parent-dashboard", href: `/org/${orgSlug}/roditelj`, label: "Dashboard" },
       { id: "parent-poruke", href: `/org/${orgSlug}/roditelj/poruka/nova`, label: "Poruke" },
     ],
-    student: [
+    dijete: [
       { id: "student-dashboard", href: `/org/${orgSlug}/dijete`, label: "Dashboard" },
     ],
   }
@@ -73,7 +73,7 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
         return `/org/${orgSlug}/mualim`
       case "parent":
         return `/org/${orgSlug}/roditelj`
-      case "student":
+      case "dijete":
         return `/org/${orgSlug}/dijete`
       default:
         return "/"

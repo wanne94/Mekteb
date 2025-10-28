@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import type { Locale } from "@/components/LanguageSwitcher"
+import type { Locale } from "@/components/shared/LanguageSwitcher"
 
 interface LanguageContextType {
   locale: Locale

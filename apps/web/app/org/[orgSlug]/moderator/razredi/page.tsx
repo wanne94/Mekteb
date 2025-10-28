@@ -13,9 +13,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Header } from "@/components/Header";
+import { Header } from "@/components/layout/Header";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
-import { CreateClassForm, ClassFormData } from "@/components/CreateClassForm";
+import { CreateClassForm, ClassFormData } from "@/components/forms/CreateClassForm";
 import {
   getAllRazredi,
   getStudentById,

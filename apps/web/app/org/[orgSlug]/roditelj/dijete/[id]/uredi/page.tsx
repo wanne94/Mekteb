@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { EditChildProfileForm, type ChildProfileData } from "@/components/EditChildProfileForm"
-import { EditProfileImageForm } from "@/components/EditProfileImageForm"
+import { EditChildProfileForm, type ChildProfileData } from "@/components/forms/profile/EditChildProfileForm"
+import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 import { getStudentById, updateStudent, updateStudentProfileImage } from '@mekteb/shared'
 import { useState } from "react"
 import { use } from "react"

@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useLanguage } from "@/lib/LanguageContext";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 export function WhyEnrollSection() {
   const { t } = useLanguage();

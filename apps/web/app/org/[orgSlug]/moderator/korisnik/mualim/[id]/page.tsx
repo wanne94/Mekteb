@@ -4,8 +4,8 @@ import { use } from "react"
 import { redirect } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { getCurrentSession, canViewMualimProfile } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
-import { ViewMualimProfile } from "@/components/ViewMualimProfile"
+import { Header } from "@/components/layout/Header"
+import { ViewMualimProfile } from "@/components/profile-views/ViewMualimProfile"
 import { getMualimById } from '@mekteb/shared'
 
 export default function ModeratorViewMualimPage({

@@ -24,8 +24,7 @@ export { useTenantContext as useTenant } from './context';
  */
 export function useOrganizationSwitcher() {
   const router = useRouter();
-  const pathname = usePathname();
-  const { tenantContext, setTenantContext } = useTenantContext();
+  const { tenantContext } = useTenantContext();
 
   const switchOrganization = (organizationSlug: string) => {
     // Parse current role from pathname if possible
@@ -82,7 +81,6 @@ export function useUserOrganizations(userId: string | undefined) {
  */
 export function useTenantAccess() {
   const { tenantContext } = useTenantContext();
-  const pathname = usePathname();
 
   const hasAccess = (requiredRole?: string): boolean => {
     if (!tenantContext) return false;
@@ -173,7 +171,7 @@ export function useRoleCheck() {
   const isModerator = tenantContext?.user_role === 'moderator';
   const isMualim = tenantContext?.user_role === 'mualim';
   const isParent = tenantContext?.user_role === 'parent';
-  const isStudent = tenantContext?.user_role === 'student';
+  const isStudent = tenantContext?.user_role === 'dijete';
 
   const hasRole = (role: string | string[]): boolean => {
     if (!tenantContext) return false;

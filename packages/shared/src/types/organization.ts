@@ -35,7 +35,7 @@ export interface UserAccount {
   updated_at: string;
 }
 
-export type OrganizationRole = "moderator" | "mualim" | "parent" | "student";
+export type OrganizationRole = "moderator" | "mualim" | "parent" | "dijete";
 
 export interface OrganizationMembership {
   id: string;
@@ -51,7 +51,7 @@ export interface OrganizationMembership {
     // Za roditelja
     childrenIds?: string[];
 
-    // Za studenta
+    // Za dijete
     parentId?: string;
     stepen?: 1 | 2 | 3 | 4 | 5;
     dateOfBirth?: string;

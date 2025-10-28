@@ -4,10 +4,10 @@ import React from "react";
 
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { EditMualimProfileForm, type MualimProfileData } from "@/components/EditMualimProfileForm"
-import { EditProfileImageForm } from "@/components/EditProfileImageForm"
+import { EditMualimProfileForm, type MualimProfileData } from "@/components/forms/profile/EditMualimProfileForm"
+import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 import { getMualimById, updateMualim, updateMualimProfileImage } from '@mekteb/shared'
 import { useState } from "react"
 

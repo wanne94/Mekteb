@@ -4,8 +4,8 @@ import { use } from "react"
 import { redirect } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { getCurrentSession, canViewStudentProfile } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
-import { ViewStudentProfile } from "@/components/ViewStudentProfile"
+import { Header } from "@/components/layout/Header"
+import { ViewStudentProfile } from "@/components/profile-views/ViewStudentProfile"
 import { getStudentById } from '@mekteb/shared'
 
 export default function ParentViewChildProfilePage({

@@ -63,7 +63,7 @@ export const userHasAccessToOrg = (userId: string, orgId: string): boolean => {
 export const userHasRole = (
   userId: string,
   orgId: string,
-  role: 'moderator' | 'mualim' | 'parent' | 'student'
+  role: 'moderator' | 'mualim' | 'parent' | 'dijete'
 ): boolean => {
   const membership = getMembershipByUserAndOrg(userId, orgId);
   return membership?.role === role;
@@ -92,7 +92,7 @@ export const userIsSuperAdmin = (userId: string): boolean => {
 export const getUserRoleInOrg = (
   userId: string,
   orgId: string
-): 'moderator' | 'mualim' | 'parent' | 'student' | null => {
+): 'moderator' | 'mualim' | 'parent' | 'dijete' | null => {
   const membership = getMembershipByUserAndOrg(userId, orgId);
   return membership?.role || null;
 };
@@ -113,7 +113,7 @@ export const getChildrenForParent = (userId: string, orgId: string) => {
  */
 export const getParentForStudent = (userId: string, orgId: string) => {
   const membership = getMembershipByUserAndOrg(userId, orgId);
-  if (!membership || membership.role !== 'student') return null;
+  if (!membership || membership.role !== 'dijete') return null;
 
   const parentId = membership.metadata?.parentId;
   return parentId ? getUserById(parentId) : null;
@@ -127,7 +127,7 @@ export const getStudentsForMualim = (userId: string, orgId: string) => {
   if (!membership || membership.role !== 'mualim') return [];
 
   // Get all students in the organization
-  const studentMemberships = getUsersByRole(orgId, 'student');
+  const studentMemberships = getUsersByRole(orgId, 'dijete');
 
   // Filter by stepen if specified
   const stepenIds = membership.metadata?.stepenIds || [];
@@ -156,6 +156,6 @@ export const getOrganizationStats = (orgId: string) => {
     moderators: memberships.filter(m => m.role === 'moderator').length,
     mualimi: memberships.filter(m => m.role === 'mualim').length,
     parents: memberships.filter(m => m.role === 'parent').length,
-    students: memberships.filter(m => m.role === 'student').length,
+    students: memberships.filter(m => m.role === 'dijete').length,
   };
 };

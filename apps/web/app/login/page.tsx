@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { OrganizationCard } from "@/components/OrganizationCard";
+import { OrganizationCard } from "@/components/shared/OrganizationCard";
 import { organizations, authenticateUser, getMembershipByUserAndOrg, type Organization } from "@mekteb/shared";
 
 export default function LoginPage() {
@@ -227,7 +227,7 @@ export default function LoginPage() {
                 disabled={isLoading}
                 className="text-xs"
               >
-                Student
+                Učenik
               </Button>
             </div>
           </div>

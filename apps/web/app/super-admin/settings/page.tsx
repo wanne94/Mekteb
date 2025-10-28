@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Settings, Database, Shield, Bell, Palette } from 'lucide-react';
+import { ArrowLeft, Database, Shield, Bell, Palette } from 'lucide-react';
 
 export default function SettingsPage() {
   return (

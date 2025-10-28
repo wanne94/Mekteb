@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -7,7 +8,6 @@ import {
   GraduationCap,
   UserCog,
   BookOpen,
-  TrendingUp,
   Settings
 } from 'lucide-react';
 import {
@@ -21,13 +21,12 @@ export default function SuperAdminDashboard() {
   // Calculate global statistics
   const totalOrganizations = organizations.filter(org => org.status === 'active').length;
   const totalUsers = userAccounts.filter(user => user.status === 'active').length;
-  const totalMemberships = organizationMemberships.filter(m => m.status === 'active').length;
 
   // Count by role
   const moderatorCount = organizationMemberships.filter(m => m.role === 'moderator').length;
   const mualimiCount = organizationMemberships.filter(m => m.role === 'mualim').length;
   const parentsCount = organizationMemberships.filter(m => m.role === 'parent').length;
-  const studentsCount = organizationMemberships.filter(m => m.role === 'student').length;
+  const studentsCount = organizationMemberships.filter(m => m.role === 'dijete').length;
 
   // Get organization stats
   const orgStats = organizations.map(org => ({
@@ -200,9 +199,11 @@ export default function SuperAdminDashboard() {
                   <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-slate-50 transition-colors">
                     <div className="flex items-center space-x-4">
                       {org.logo && (
-                        <img
+                        <Image
                           src={org.logo}
                           alt={org.name}
+                          width={48}
+                          height={48}
                           className="w-12 h-12 rounded-lg object-cover"
                         />
                       )}

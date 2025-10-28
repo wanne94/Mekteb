@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Image from 'next/image';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -65,14 +66,14 @@ export default function UsersPage() {
       moderator: 'bg-emerald-100 text-emerald-800',
       mualim: 'bg-amber-100 text-amber-800',
       parent: 'bg-blue-100 text-blue-800',
-      student: 'bg-purple-100 text-purple-800',
+      dijete: 'bg-purple-100 text-purple-800',
     };
 
     const roleNames: Record<string, string> = {
       moderator: 'Moderator',
       mualim: 'Mualim',
       parent: 'Roditelj',
-      student: 'Učenik',
+      dijete: 'Učenik',
     };
 
     return (
@@ -227,9 +228,11 @@ export default function UsersPage() {
                           >
                             <div className="flex items-center space-x-3">
                               {orgMembership.org?.logo && (
-                                <img
+                                <Image
                                   src={orgMembership.org.logo}
                                   alt={orgMembership.org.name}
+                                  width={32}
+                                  height={32}
                                   className="w-8 h-8 rounded object-cover"
                                 />
                               )}

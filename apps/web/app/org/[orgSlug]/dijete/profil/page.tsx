@@ -6,7 +6,7 @@ import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
+import { Header } from "@/components/layout/Header"
 import { getStudentById } from '@mekteb/shared'
 
 export default function StudentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -19,7 +19,7 @@ export default function StudentProfilePage({ params }: { params: Promise<{ orgSl
     return (
       <>
         <Header
-          role="student"
+          role="dijete"
           userName={session ? `${session.firstName} ${session.lastName}` : undefined}
           userEmail={session?.email}
         
@@ -41,7 +41,7 @@ export default function StudentProfilePage({ params }: { params: Promise<{ orgSl
   return (
     <>
       <Header
-        role="student"
+        role="dijete"
         userName={session ? `${session.firstName} ${session.lastName}` : undefined}
         userEmail={session?.email}
       

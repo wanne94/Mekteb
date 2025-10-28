@@ -2,7 +2,6 @@ import {
   getOrganizationBySlug,
   getMembershipByUserAndOrg,
   getUserById,
-  userIsSuperAdmin,
   type TenantContext,
 } from '@mekteb/shared';
 
@@ -129,13 +128,13 @@ export function createTenantContext(userId: string, orgSlug: string): TenantCont
  */
 export function getDefaultPathForRole(
   orgSlug: string,
-  role: 'moderator' | 'mualim' | 'parent' | 'student'
+  role: 'moderator' | 'mualim' | 'parent' | 'dijete'
 ): string {
   const rolePathMap = {
     moderator: 'moderator/dashboard',
     mualim: 'mualim/dashboard',
     parent: 'roditelj/djeca',
-    student: 'dijete/dashboard',
+    dijete: 'dijete/dashboard',
   };
 
   const subpath = rolePathMap[role] || 'dashboard';
@@ -184,7 +183,7 @@ export function formatRoleName(role: string): string {
     moderator: 'Moderator',
     mualim: 'Mualim',
     parent: 'Roditelj',
-    student: 'Učenik',
+    dijete: 'Učenik',
     super_admin: 'Super Admin',
   };
 

@@ -4,9 +4,9 @@ import React from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
-import { Header } from "@/components/Header";
-import { formatDateFull } from "@/lib/dateUtils";
-import { ProgressByStepen } from "@/components/ProgressByStepen";
+import { Header } from "@/components/layout/Header";
+import { formatDateFull } from "@/lib/utils/dateUtils";
+import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
 import {
   getStudentById,
 } from '@mekteb/shared';
@@ -25,7 +25,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
   return (
     <>
       <Header
-        role="student"
+        role="dijete"
         userName={session ? `${session.firstName} ${session.lastName}` : undefined}
         userEmail={session?.email}
         orgSlug={orgSlug}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Image from 'next/image';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -139,9 +140,11 @@ export default function OrganizationsPage() {
                   <div className="flex items-start space-x-4 flex-1">
                     {/* Logo */}
                     {org.logo ? (
-                      <img
+                      <Image
                         src={org.logo}
                         alt={org.name}
+                        width={64}
+                        height={64}
                         className="w-16 h-16 rounded-lg object-cover border-2 border-slate-200"
                       />
                     ) : (

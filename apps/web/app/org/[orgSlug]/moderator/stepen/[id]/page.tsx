@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Header } from "@/components/Header";
+import { Header } from "@/components/layout/Header";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
 import { getStudentsByStepen, stepenNames, calculateProgressPercentage } from '@mekteb/shared';
 import { Search } from "lucide-react";

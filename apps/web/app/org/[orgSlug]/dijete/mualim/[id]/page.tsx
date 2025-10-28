@@ -4,8 +4,8 @@ import { use } from "react"
 import { redirect } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { getCurrentSession } from "@/lib/auth/mockAuth"
-import { Header } from "@/components/Header"
-import { ViewMualimProfile } from "@/components/ViewMualimProfile"
+import { Header } from "@/components/layout/Header"
+import { ViewMualimProfile } from "@/components/profile-views/ViewMualimProfile"
 import { getMualimById, getStudentById } from '@mekteb/shared'
 
 export default function StudentViewMualimPage({
@@ -22,7 +22,7 @@ export default function StudentViewMualimPage({
   }
 
   // Provjeri da li je korisnik učenik
-  if (session.role !== "student") {
+  if (session.role !== "dijete") {
     redirect(`/org/${orgSlug}/${session.role}`)
   }
 
@@ -36,7 +36,7 @@ export default function StudentViewMualimPage({
     return (
       <>
         <Header
-          role="student"
+          role="dijete"
           userName={`${session.firstName} ${session.lastName}`}
           userEmail={session.email}
           orgSlug={orgSlug}
@@ -61,7 +61,7 @@ export default function StudentViewMualimPage({
     return (
       <>
         <Header
-          role="student"
+          role="dijete"
           userName={`${session.firstName} ${session.lastName}`}
           userEmail={session.email}
           orgSlug={orgSlug}
@@ -82,7 +82,7 @@ export default function StudentViewMualimPage({
   return (
     <>
       <Header
-        role="student"
+        role="dijete"
         userName={`${session.firstName} ${session.lastName}`}
         userEmail={session.email}
         orgSlug={orgSlug}

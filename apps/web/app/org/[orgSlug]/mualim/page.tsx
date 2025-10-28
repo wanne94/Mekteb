@@ -29,8 +29,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
-import { Header } from "@/components/Header";
-import { formatDateTime } from "@/lib/dateUtils";
+import { Header } from "@/components/layout/Header";
+import { formatDateTime } from "@/lib/utils/dateUtils";
 import {
   getStudentsByMualimId,
   getMessagesForMualim,

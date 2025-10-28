@@ -7,8 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
-import { Header } from "@/components/Header";
-import { formatDateTime } from "@/lib/dateUtils";
+import { Header } from "@/components/layout/Header";
+import { formatDateTime } from "@/lib/utils/dateUtils";
 import {
   getChildrenByParentId,
   getMualimById,

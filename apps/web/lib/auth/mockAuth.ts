@@ -5,7 +5,7 @@ import { mualims, parents, students } from "@mekteb/shared";
 
 // ==================== TYPES ====================
 
-export type UserRole = "moderator" | "mualim" | "parent" | "student";
+export type UserRole = "moderator" | "mualim" | "parent" | "dijete";
 
 export interface MockUser {
   id: number;
@@ -124,7 +124,7 @@ const mockUsers: MockUser[] = [
     id: 1,
     email: "ahmed.mahmutovic@mekteb.ba",
     password: "dijete123",
-    role: "student",
+    role: "dijete",
     firstName: "Ahmed",
     lastName: "Mahmutović",
   },
@@ -132,7 +132,7 @@ const mockUsers: MockUser[] = [
     id: 2,
     email: "aisha.mahmutovic@mekteb.ba",
     password: "dijete123",
-    role: "student",
+    role: "dijete",
     firstName: "Aisha",
     lastName: "Mahmutović",
   },
@@ -140,7 +140,7 @@ const mockUsers: MockUser[] = [
     id: 6,
     email: "amar.begic@mekteb.ba",
     password: "dijete123",
-    role: "student",
+    role: "dijete",
     firstName: "Amar",
     lastName: "Begić",
   },
@@ -299,12 +299,12 @@ export function getCurrentUserProfile() {
           }
         : null;
 
-    case "student":
+    case "dijete":
       const student = students.find((s) => s.id === session.userId);
       return student
         ? {
             ...student,
-            role: "student" as const,
+            role: "dijete" as const,
           }
         : null;
 
@@ -328,7 +328,7 @@ export function getDefaultRedirectPath(role: UserRole): string {
       return "/mualim";
     case "parent":
       return "/roditelj";
-    case "student":
+    case "dijete":
       return "/dijete";
     default:
       return "/";
@@ -349,10 +349,11 @@ export function getAllMockUsers(): MockUser[] {
 
 /**
  * Provjeri da li trenutni korisnik može vidjeti profil mualima
- * @param targetMualimId - ID mualima čiji profil želimo vidjeti
+ * @param _targetMualimId - ID mualima čiji profil želimo vidjeti
  * @returns boolean - true ako korisnik ima dozvolu
  */
-export function canViewMualimProfile(targetMualimId: number): boolean {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function canViewMualimProfile(_targetMualimId: number): boolean {
   const session = getCurrentSession();
   if (!session) return false;
 
@@ -365,10 +366,11 @@ export function canViewMualimProfile(targetMualimId: number): boolean {
 
 /**
  * Provjeri da li trenutni korisnik može vidjeti profil roditelja
- * @param targetParentId - ID roditelja čiji profil želimo vidjeti
+ * @param _targetParentId - ID roditelja čiji profil želimo vidjeti
  * @returns boolean - true ako korisnik ima dozvolu
  */
-export function canViewParentProfile(targetParentId: number): boolean {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function canViewParentProfile(_targetParentId: number): boolean {
   const session = getCurrentSession();
   if (!session) return false;
 
@@ -407,8 +409,8 @@ export function canViewStudentProfile(targetStudentId: number): boolean {
     }
   }
 
-  // Student može vidjeti samo svoj profil
-  if (session.role === "student") {
+  // Dijete može vidjeti samo svoj profil
+  if (session.role === "dijete") {
     return session.userId === targetStudentId;
   }
 

@@ -4,8 +4,8 @@ import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { LanguageSwitcher, type Locale } from "@/components/LanguageSwitcher"
-import { useLanguage } from "@/lib/LanguageContext"
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
+import { useLanguage } from "@/lib/contexts/LanguageContext"
 
 export function HomeHeader() {
   const { locale, setLocale, t } = useLanguage()

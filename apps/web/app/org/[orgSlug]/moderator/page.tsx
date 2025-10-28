@@ -12,10 +12,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { EnrollStudentForm, StudentFormData } from "@/components/EnrollStudentForm";
-import { convertDateToISO } from "@/lib/dateUtils";
+import { EnrollStudentForm, StudentFormData } from "@/components/forms/EnrollStudentForm";
+import { convertDateToISO } from "@/lib/utils/dateUtils";
 import { getCurrentSession } from "@/lib/auth/mockAuth";
-import { Header } from "@/components/Header";
+import { Header } from "@/components/layout/Header";
 import {
   students,
   mualims,
