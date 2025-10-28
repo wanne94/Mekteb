@@ -88,3 +88,6 @@ next-env.d.ts
 .DS_Store
 Thumbs.db
 package.json.backup
+
+#claude
+.claude
