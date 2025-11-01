@@ -18,12 +18,7 @@ import {
   type NewParentData,
 } from '@mekteb/shared';
 
-// Import novih sekcija
-import { AboutSection } from "@/components/sections/AboutSection";
-import { SubjectsSection } from "@/components/sections/SubjectsSection";
-import { LevelsSection } from "@/components/sections/LevelsSection";
-import { WhyEnrollSection } from "@/components/sections/WhyEnrollSection";
-import { HowItWorksSection } from "@/components/sections/HowItWorksSection";
+// Import komponenti
 import { HomeHeader } from "@/components/layout/HomeHeader";
 import { LanguageProvider, useLanguage } from "@/lib/contexts/LanguageContext";
 import { messages } from "@/messages";
@@ -36,40 +31,69 @@ function HomeContent() {
     // Konvertuj datum iz dd.mm.yyyy u ISO format
     const isoDateOfBirth = convertDateToISO(data.dateOfBirth)
 
-    // Pripremi podatke za novog učenika
-    const newStudentData: NewStudentData = {
-      firstName: data.firstName,
-      lastName: data.lastName,
-      parentName: data.parentName, // Ime roditelja
-      dateOfBirth: isoDateOfBirth,
-      city: data.city, // Grad
-      phone: data.parentPhone,
-      parentId: 0,
-      address: data.address,
-      notes: data.notes,
-    }
-
-    // Pripremi podatke za roditelja
-    const parentData: NewParentData = {
-      firstName: data.parentFirstName,
-      lastName: data.parentLastName,
-      email: data.parentEmail,
-      phone: data.parentPhone,
-    }
-
     try {
-      // Dodaj novog učenika
-      const newStudent = addNewStudent(newStudentData, parentData)
+      if (data.userType === "parent") {
+        // Roditelj upisuje dijete
+        const newStudentData: NewStudentData = {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          parentName: data.parentName,
+          dateOfBirth: isoDateOfBirth,
+          city: data.city,
+          phone: data.parentPhone,
+          parentId: 0,
+          address: data.address,
+          notes: data.notes,
+        }
 
-      console.log("Novi učenik uspješno upisano:", newStudent)
+        const parentData: NewParentData = {
+          firstName: data.parentFirstName,
+          lastName: data.parentLastName,
+          email: data.parentEmail,
+          phone: data.parentPhone,
+        }
 
-      // Zatvori dialog
-      setIsEnrollDialogOpen(false)
+        const newStudent = addNewStudent(newStudentData, parentData)
 
-      // Obavijesti roditelja
-      alert(`Uspješno ste upisali dijete ${data.firstName} ${data.lastName} u mekteb!\n\nBićete kontaktirani u najkraćem roku radi dodjele stepena i mualima.\n\nID prijave: ${newStudent.id}`)
+        console.log("Novi učenik uspješno upisan:", newStudent)
+        console.log("Organizacija:", data.organizationId)
+
+        setIsEnrollDialogOpen(false)
+
+        alert(`Uspješno ste upisali dijete ${data.firstName} ${data.lastName} u mekteb!\n\nBićete kontaktirani u najkraćem roku radi dodjele stepena i mualima.\n\nID prijave: ${newStudent.id}`)
+      } else {
+        // Učenik se sam upisuje
+        const newStudentData: NewStudentData = {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          parentName: data.parentName || "",
+          dateOfBirth: isoDateOfBirth,
+          city: data.city,
+          phone: data.parentPhone,
+          parentId: 0,
+          address: data.address,
+          notes: data.notes,
+        }
+
+        // Kreiraj parent data sa podacima učenika (kao kontakt)
+        const parentData: NewParentData = {
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.parentEmail,
+          phone: data.parentPhone,
+        }
+
+        const newStudent = addNewStudent(newStudentData, parentData)
+
+        console.log("Novi učenik uspješno upisan:", newStudent)
+        console.log("Organizacija:", data.organizationId)
+
+        setIsEnrollDialogOpen(false)
+
+        alert(`Uspješno ste se upisali u mekteb!\n\nBićete kontaktirani u najkraćem roku radi dodjele stepena i mualima.\n\nID prijave: ${newStudent.id}`)
+      }
     } catch (error) {
-      console.error("Greška prilikom upisa djeteta:", error)
+      console.error("Greška prilikom upisa:", error)
       alert("Došlo je do greške prilikom upisa. Molimo pokušajte ponovo.")
     }
   }
@@ -115,13 +139,6 @@ function HomeContent() {
           </svg>
         </div>
       </div>
-
-      {/* Nove sekcije */}
-      <AboutSection />
-      <SubjectsSection />
-      <LevelsSection />
-      <WhyEnrollSection />
-      <HowItWorksSection />
 
       {/* Sekcija za upis djeteta */}
       <div id="upis" className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-slate-50 py-24 px-4 scroll-mt-16 overflow-hidden">
@@ -268,13 +285,13 @@ function HomeContent() {
             <div>
               <h3 className="text-xl font-bold mb-4 text-white">{t("footer.quickLinks")}</h3>
               <div className="space-y-2 text-slate-300">
-                <a href="#o-mektebu" className="block hover:text-blue-400 transition-colors">
+                <a href="/o-nama" className="block hover:text-blue-400 transition-colors">
                   {t("footer.aboutUs")}
                 </a>
-                <a href="#predmeti" className="block hover:text-blue-400 transition-colors">
+                <a href="/predmeti" className="block hover:text-blue-400 transition-colors">
                   {t("footer.subjects")}
                 </a>
-                <a href="#stepeni" className="block hover:text-blue-400 transition-colors">
+                <a href="/nivoi" className="block hover:text-blue-400 transition-colors">
                   {t("footer.levels")}
                 </a>
                 <a href="/login" className="block hover:text-blue-400 transition-colors">

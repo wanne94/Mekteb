@@ -58,5 +58,6 @@ export interface StudentNote {
   category: "behavior" | "progress" | "general";
   content: string;
   isPrivate: boolean;
+  read: boolean;
   createdAt: string;
 }

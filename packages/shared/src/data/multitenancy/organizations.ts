@@ -32,6 +32,7 @@ export const organizations: Organization[] = [
     address: 'Ul. Kralja Tomislava 12, Sarajevo',
     phone: '+387 33 456 789',
     email: 'info@mekteba.ba',
+    logo: undefined,
     status: 'active',
     settings: {
       language: 'bs',
@@ -50,6 +51,7 @@ export const organizations: Organization[] = [
     address: 'Ul. Maršala Tita 45, Tuzla',
     phone: '+387 35 789 012',
     email: 'info@mektebb.ba',
+    logo: undefined,
     status: 'active',
     settings: {
       language: 'bs',

@@ -17,6 +17,12 @@ export * from './stepenPlans';
 // Export all helper functions
 export * from './helpers';
 
+// Export student notes functions
+export * from './notes';
+
+// Export learning materials
+export * from './learningMaterials';
+
 // Export other data
 export * from './progressConstants';
 export * from './multitenancy';

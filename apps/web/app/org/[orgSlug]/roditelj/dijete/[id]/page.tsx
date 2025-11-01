@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { use } from "react";
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
 import {
   getStudentById,
   getMualimById,
+  getClassByStudentId,
   stepenNames,
   calculateProgressPercentage,
+  subjects,
 } from '@mekteb/shared';
 
 export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug: string; id: string }> }) {

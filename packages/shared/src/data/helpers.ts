@@ -390,6 +390,15 @@ export function getClassesByMualimId(mualimId: number): Razred[] {
 }
 
 /**
+ * Dobij razred kojem pripada učenik
+ * @param studentId - ID učenika
+ * @returns Razred | undefined - Razred ili undefined ako učenik nije u razredu
+ */
+export function getClassByStudentId(studentId: number): Razred | undefined {
+  return razredi.find((razred) => razred.studentIds.includes(studentId));
+}
+
+/**
  * Dodaj učenika u razred
  * @param studentId - ID učenika
  * @param classId - ID razreda

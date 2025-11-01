@@ -6,3 +6,4 @@ export * from './subject';
 export * from './message';
 export * from './organization';
 export * from './progress';
+export * from './learningMaterial';

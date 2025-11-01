@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Student, getMualimById } from '@mekteb/shared'
+import { ProgressByStepen } from "@/components/shared/ProgressByStepen"
 
 interface ViewStudentProfileProps {
   student: Student
@@ -17,12 +18,6 @@ interface ViewStudentProfileProps {
 export function ViewStudentProfile({ student, orgSlug, showBackButton, backUrl, viewerRole }: ViewStudentProfileProps) {
   // Dohvati mualima
   const mualim = getMualimById(student.mualimId)
-
-  // Izračunaj prosječan progress
-  const progressValues = Object.values(student.progress || {}).filter(val => typeof val === 'number') as number[]
-  const averageProgress = progressValues.length > 0
-    ? Math.round(progressValues.reduce((sum, val) => sum + val, 0) / progressValues.length)
-    : 0
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -207,55 +202,14 @@ export function ViewStudentProfile({ student, orgSlug, showBackButton, backUrl, 
         </Card>
       )}
 
-      {/* Progress Card */}
+      {/* Progress Card - Koristi ProgressByStepen komponentu */}
       {student.progress && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Napredak u predmetima</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {/* Average Progress */}
-              <div className="p-4 bg-blue-50 rounded-md border border-blue-200">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-medium text-slate-700">Prosječan napredak</span>
-                  <span className="text-lg font-bold text-blue-600">{averageProgress}%</span>
-                </div>
-                <div className="w-full bg-slate-200 rounded-full h-3">
-                  <div
-                    className="bg-blue-600 h-3 rounded-full transition-all"
-                    style={{ width: `${averageProgress}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Individual subjects */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {Object.entries(student.progress).map(([subject, value]) => {
-                  if (typeof value !== 'number') return null
-                  const progress = value as number
-
-                  return (
-                    <div key={subject} className="p-3 bg-slate-50 rounded-md border border-slate-200">
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm font-medium text-slate-700 capitalize">
-                          {subject}
-                        </span>
-                        <span className="text-sm font-semibold text-slate-900">{progress}%</span>
-                      </div>
-                      <div className="w-full bg-slate-200 rounded-full h-2">
-                        <div
-                          className="bg-green-600 h-2 rounded-full transition-all"
-                          style={{ width: `${progress}%` }}
-                        />
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <ProgressByStepen
+          stepen={student.stepen as 1 | 2 | 3 | 4}
+          progress={student.progress as never}
+          isEditable={false}
+          studentName={`${student.firstName} ${student.lastName}`}
+        />
       )}
 
       {/* Badges Card */}

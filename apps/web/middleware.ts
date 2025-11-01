@@ -8,6 +8,7 @@ import {
   isOrganizationRoute,
   validateTenantAccess,
   parseSession,
+  mapUrlRoleToDataRole,
 } from './lib/tenant/utils';
 import { userIsSuperAdmin } from '@mekteb/shared';
 
@@ -62,8 +63,11 @@ export function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL('/choose-organization', request.url));
       }
 
-      // Validate tenant access
-      const accessError = validateTenantAccess(session.userId, orgSlug, routeRole || undefined);
+      // Map URL role to data role (e.g., "roditelj" -> "parent")
+      const dataRole = routeRole ? mapUrlRoleToDataRole(routeRole) : undefined;
+
+      // Validate tenant access using the data role
+      const accessError = validateTenantAccess(session.userId, orgSlug, dataRole);
 
       if (accessError) {
         console.error(`Tenant access denied: ${accessError}`);

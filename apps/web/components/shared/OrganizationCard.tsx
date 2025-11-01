@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { BookOpen, School, Building2 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +16,17 @@ export function OrganizationCard({
   isEnabled,
   onSelect,
 }: OrganizationCardProps) {
+  // Funkcija za odabir ikone zavisno od organizacije
+  const getOrganizationIcon = () => {
+    if (organization.slug === "mekteb-a") {
+      return <School className="w-12 h-12 text-white" strokeWidth={2.5} />;
+    }
+    if (organization.slug === "mekteb-b") {
+      return <Building2 className="w-12 h-12 text-white" strokeWidth={2.5} />;
+    }
+    return <BookOpen className="w-12 h-12 text-white" strokeWidth={2.5} />;
+  };
+
   return (
     <Card
       className={`relative transition-all ${
@@ -30,45 +43,34 @@ export function OrganizationCard({
         </div>
       )}
 
-      <CardHeader className="space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex-1">
-            <h3 className="text-xl font-bold text-gray-900 mb-1">
-              {organization.name}
-            </h3>
-            <div className="flex items-center text-sm text-gray-600">
-              <svg
-                className="w-4 h-4 mr-1"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-              <span>
-                {organization.city}, {organization.country}
-              </span>
+      <CardHeader className="space-y-4">
+        {/* Logo */}
+        <div className="flex justify-center">
+          {organization.logo ? (
+            <Image
+              src={organization.logo}
+              alt={`${organization.name} Logo`}
+              width={80}
+              height={80}
+              className="rounded-full shadow-md object-cover"
+              priority
+            />
+          ) : (
+            <div className="bg-gradient-to-br from-blue-500 to-indigo-600 p-4 rounded-full shadow-md">
+              {getOrganizationIcon()}
             </div>
-          </div>
+          )}
+        </div>
+
+        {/* Organization Info */}
+        <div className="text-center">
+          <h3 className="text-xl font-bold text-gray-900">
+            {organization.name}
+          </h3>
         </div>
       </CardHeader>
 
       <CardContent>
-        {organization.address && (
-          <p className="text-sm text-gray-600 mb-4">{organization.address}</p>
-        )}
-
         {isEnabled ? (
           <Button onClick={onSelect} className="w-full">
             Odaberi organizaciju

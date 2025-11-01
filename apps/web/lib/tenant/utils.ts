@@ -24,6 +24,20 @@ export function extractRoleFromPath(pathname: string): string | null {
 }
 
 /**
+ * Map URL role segment to data role
+ * Converts URL-friendly names (e.g., "roditelj") to database role names (e.g., "parent")
+ */
+export function mapUrlRoleToDataRole(urlRole: string): string {
+  const roleMap: Record<string, string> = {
+    'roditelj': 'parent',
+    'moderator': 'moderator',
+    'mualim': 'mualim',
+    'dijete': 'dijete',
+  };
+  return roleMap[urlRole] || urlRole;
+}
+
+/**
  * Build organization path
  */
 export function buildOrgPath(orgSlug: string, role: string, subpath: string = ''): string {
@@ -49,7 +63,7 @@ export function isSuperAdminRoute(pathname: string): boolean {
  * Check if pathname is a public route
  */
 export function isPublicRoute(pathname: string): boolean {
-  const publicRoutes = ['/', '/login', '/choose-organization'];
+  const publicRoutes = ['/', '/login', '/choose-organization', '/o-nama', '/predmeti', '/nivoi'];
   return publicRoutes.includes(pathname);
 }
 

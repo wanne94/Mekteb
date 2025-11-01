@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { BookOpen } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -33,6 +35,17 @@ export default function LoginPage() {
     setEmail("");
     setPassword("");
     setError("");
+  };
+
+  const getRoleUrl = (role: string): string => {
+    // Mapiranje role na URL segment
+    const roleMap: Record<string, string> = {
+      'parent': 'roditelj',
+      'moderator': 'moderator',
+      'mualim': 'mualim',
+      'dijete': 'dijete',
+    };
+    return roleMap[role] || role;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -81,8 +94,9 @@ export default function LoginPage() {
 
     document.cookie = `mekteb_auth_session=${JSON.stringify(sessionData)}; path=/; max-age=86400`;
 
-    // Redirect na organization dashboard
-    router.push(`/org/${selectedOrg.slug}/${membership.role}`);
+    // Redirect na organization dashboard sa mappingom role
+    const roleUrl = getRoleUrl(membership.role);
+    router.push(`/org/${selectedOrg.slug}/${roleUrl}`);
   };
 
   const handleQuickLogin = (userEmail: string, userPassword: string) => {
@@ -104,9 +118,14 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
         <div className="w-full max-w-5xl">
           <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
-              Mekteb Portal
-            </h1>
+            <div className="flex items-center justify-center gap-3 mb-2">
+              <div className="bg-gradient-to-br from-blue-500 to-indigo-600 p-3 rounded-lg shadow-lg">
+                <BookOpen className="w-10 h-10 text-white" strokeWidth={2.5} />
+              </div>
+              <h1 className="text-4xl font-bold text-gray-900">
+                Mekteb Portal
+              </h1>
+            </div>
             <p className="text-lg text-gray-600">
               Odaberite vašu organizaciju za pristup
             </p>
@@ -141,6 +160,16 @@ export default function LoginPage() {
             >
               ← Nazad
             </Button>
+          </div>
+          <div className="flex justify-center mb-4">
+            <Image
+              src="/dzemat-logo.jpg"
+              alt="Džemat Kosovskih Bošnjaka Logo"
+              width={100}
+              height={100}
+              className="rounded-full shadow-lg"
+              priority
+            />
           </div>
           <CardTitle className="text-3xl font-bold text-center">
             {selectedOrg.name}

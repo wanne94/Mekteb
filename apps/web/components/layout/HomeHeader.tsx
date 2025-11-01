@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image"
+import { BookOpen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { useLanguage } from "@/lib/contexts/LanguageContext"
@@ -15,15 +15,10 @@ export function HomeHeader() {
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <Link href="/" className="flex items-center gap-2">
-            <Image
-              src="/mekteb-logo.jpg"
-              alt="Mekteb Logo"
-              width={48}
-              height={48}
-              className="object-contain rounded-md"
-              priority
-            />
+          <Link href="/" className="flex items-center gap-3">
+            <div className="bg-gradient-to-br from-blue-500 to-indigo-600 p-2 rounded-lg shadow-md">
+              <BookOpen className="w-8 h-8 text-white" strokeWidth={2.5} />
+            </div>
             <span className="hidden sm:inline-block text-xl font-bold text-slate-900">
               Mekteb
             </span>
@@ -32,30 +27,30 @@ export function HomeHeader() {
 
         {/* Navigation Links */}
         <nav className="hidden md:flex items-center gap-6">
-          <a
-            href="#o-mektebu"
+          <Link
+            href="/o-nama"
             className="text-sm font-medium text-slate-700 hover:text-blue-600 transition-colors"
           >
             {t("nav.about")}
-          </a>
-          <a
-            href="#predmeti"
+          </Link>
+          <Link
+            href="/predmeti"
             className="text-sm font-medium text-slate-700 hover:text-blue-600 transition-colors"
           >
             {t("nav.subjects")}
-          </a>
-          <a
-            href="#stepeni"
+          </Link>
+          <Link
+            href="/nivoi"
             className="text-sm font-medium text-slate-700 hover:text-blue-600 transition-colors"
           >
             {t("nav.levels")}
-          </a>
-          <a
-            href="#upis"
+          </Link>
+          <Link
+            href="/#upis"
             className="text-sm font-medium text-slate-700 hover:text-blue-600 transition-colors"
           >
             {t("nav.enroll")}
-          </a>
+          </Link>
         </nav>
 
         {/* Right side - Language Switcher & Login */}

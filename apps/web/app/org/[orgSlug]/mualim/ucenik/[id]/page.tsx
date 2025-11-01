@@ -20,8 +20,16 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
-import { getStudentById, getParentById, stepenNames, updateStudentProgress } from '@mekteb/shared';
+import { getStudentById, getParentById, getMualimById, stepenNames, updateStudentProgress, addStudentNote, addNewMessage } from '@mekteb/shared';
 import { formatDateShort } from "@/lib/utils/dateUtils";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function MualimStudentDetailPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
@@ -29,6 +37,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   const studentId = parseInt(routeParams.id as string);
   const student = getStudentById(studentId);
   const parent = student ? getParentById(student.parentId) : null;
+  const mualim = student ? getMualimById(student.mualimId) : null;
 
   // State za napomene
   const [notes, setNotes] = useState(student?.notes || "");
@@ -41,6 +50,13 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   // State za izostanak
   const [isAbsenceDialogOpen, setIsAbsenceDialogOpen] = useState(false);
   const [absenceDate, setAbsenceDate] = useState(new Date().toISOString().split("T")[0]);
+
+  // State za napomenu
+  const [isNoteDialogOpen, setIsNoteDialogOpen] = useState(false);
+  const [noteCategory, setNoteCategory] = useState<"behavior" | "progress" | "general">("general");
+  const [noteContent, setNoteContent] = useState("");
+  const [noteIsPrivate, setNoteIsPrivate] = useState(false);
+  const [noteError, setNoteError] = useState("");
 
   // Handler za ažuriranje progresa
   const handleProgressUpdate = (updatedProgress: unknown) => {
@@ -76,13 +92,57 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   }
 
   const handleSendMessage = () => {
-    // Mock funkcija za slanje poruke
-    const recipient = messageRecipient === "dijete" ? "učenika" : messageRecipient === "parent" ? "roditelja" : "učenika i roditelja";
-    toast.success(`Poruka poslana za ${recipient}`, {
-      description: messageText.substring(0, 100) + (messageText.length > 100 ? "..." : ""),
-    });
-    setMessageText("");
-    setIsMessageDialogOpen(false);
+    if (!student || !mualim || !parent) {
+      toast.error("Greška", {
+        description: "Nedostaju potrebni podaci za slanje poruke",
+      });
+      return;
+    }
+
+    // Provjerimo da li je odabran roditelj (sistem poruka je između mualima i roditelja)
+    if (messageRecipient === "dijete") {
+      toast.warning("Poruke se šalju roditeljima", {
+        description: "Za direktnu komunikaciju sa učenikom koristite napomene.",
+      });
+      return;
+    }
+
+    try {
+      // Pošalji poruku roditelju koristeći helper funkciju
+      addNewMessage({
+        senderId: mualim.id,
+        senderType: "mualim",
+        receiverId: parent.id,
+        receiverType: "parent",
+        studentId: student.id,
+        subject: `Poruka u vezi učenika ${student.firstName} ${student.lastName}`,
+        content: messageText,
+      });
+
+      const recipient = messageRecipient === "both" ? "roditelja (i napomena učeniku)" : "roditelja";
+
+      // Ako je "both", dodaj i napomenu učeniku
+      if (messageRecipient === "both") {
+        addStudentNote(
+          mualim.id,
+          student.id,
+          "general",
+          messageText,
+          false // javna napomena
+        );
+      }
+
+      toast.success(`Poruka poslana ${recipient}`, {
+        description: messageText.substring(0, 100) + (messageText.length > 100 ? "..." : ""),
+      });
+
+      setMessageText("");
+      setIsMessageDialogOpen(false);
+    } catch (error) {
+      toast.error("Greška prilikom slanja poruke", {
+        description: "Molimo pokušajte ponovo",
+      });
+    }
   };
 
   const handleMarkAbsence = () => {
@@ -96,6 +156,42 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   const handleSaveNotes = () => {
     // Mock funkcija za čuvanje napomena
     toast.success("Napomene sačuvane!");
+  };
+
+  const handleSendNote = () => {
+    if (!noteContent.trim()) {
+      setNoteError("Sadržaj napomene je obavezan");
+      return;
+    }
+
+    if (noteContent.trim().length < 10) {
+      setNoteError("Napomena mora imati najmanje 10 karaktera");
+      return;
+    }
+
+    if (!student) return;
+
+    // Dodaj napomenu
+    addStudentNote(
+      student.mualimId,
+      student.id,
+      noteCategory,
+      noteContent.trim(),
+      noteIsPrivate
+    );
+
+    toast.success("Napomena uspješno poslana!", {
+      description: noteIsPrivate
+        ? "Privatna napomena - vidljiva samo vama"
+        : `Napomena poslana učeniku ${student.firstName} ${student.lastName}`,
+    });
+
+    // Reset state
+    setIsNoteDialogOpen(false);
+    setNoteContent("");
+    setNoteCategory("general");
+    setNoteIsPrivate(false);
+    setNoteError("");
   };
 
 
@@ -209,6 +305,99 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
                 </Button>
                 <Button variant="destructive" onClick={handleMarkAbsence}>
                   Evidentiraj
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={isNoteDialogOpen} onOpenChange={setIsNoteDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="secondary">📝 Pošalji napomenu učeniku</Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Pošalji napomenu učeniku</DialogTitle>
+                <DialogDescription>
+                  Napomena za {student.firstName} {student.lastName}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="note-category">Kategorija</Label>
+                  <Select value={noteCategory} onValueChange={(v) => setNoteCategory(v as "behavior" | "progress" | "general")}>
+                    <SelectTrigger id="note-category">
+                      <SelectValue placeholder="Odaberi kategoriju" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="general">📋 Općenito</SelectItem>
+                      <SelectItem value="progress">📚 Napredak</SelectItem>
+                      <SelectItem value="behavior">👤 Ponašanje</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="note-content">Sadržaj napomene</Label>
+                  <Textarea
+                    id="note-content"
+                    placeholder="Unesite napomenu..."
+                    value={noteContent}
+                    onChange={(e) => {
+                      setNoteContent(e.target.value);
+                      if (noteError) setNoteError("");
+                    }}
+                    rows={6}
+                    maxLength={500}
+                    required
+                  />
+                  {noteError && (
+                    <p className="text-sm text-red-600">{noteError}</p>
+                  )}
+                  <p className="text-xs text-slate-500">
+                    {noteContent.length}/500 karaktera
+                  </p>
+                </div>
+
+                <div className="flex items-center space-x-2 p-3 bg-slate-50 rounded-lg border">
+                  <Checkbox
+                    id="note-private"
+                    checked={noteIsPrivate}
+                    onCheckedChange={(checked) => setNoteIsPrivate(checked as boolean)}
+                  />
+                  <div className="flex-1">
+                    <Label htmlFor="note-private" className="cursor-pointer">
+                      Privatna napomena (vidljiva samo mualimima)
+                    </Label>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Ako je označeno, učenik neće vidjeti ovu napomenu
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                  <p className="text-sm text-blue-900">
+                    {noteIsPrivate
+                      ? "⚠️ Ova napomena će biti vidljiva samo mualimima."
+                      : "✓ Učenik će vidjeti ovu napomenu na svom dashboard-u."}
+                  </p>
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsNoteDialogOpen(false);
+                    setNoteContent("");
+                    setNoteError("");
+                    setNoteIsPrivate(false);
+                  }}
+                >
+                  Odustani
+                </Button>
+                <Button onClick={handleSendNote} disabled={!noteContent.trim()}>
+                  Pošalji napomenu
                 </Button>
               </DialogFooter>
             </DialogContent>
