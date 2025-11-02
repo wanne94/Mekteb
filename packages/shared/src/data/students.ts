@@ -6,6 +6,8 @@ export const students: Student[] = [
   // Stepen 1
   {
     id: 1,
+
+    organization_id: "org_1",
     firstName: "Ahmed",
     lastName: "Mahmutović",
     parentName: "Mustafa",
@@ -44,6 +46,8 @@ export const students: Student[] = [
   },
   {
     id: 2,
+
+    organization_id: "org_1",
     firstName: "Aisha",
     lastName: "Mahmutović",
     parentName: "Mustafa",
@@ -81,6 +85,8 @@ export const students: Student[] = [
   },
   {
     id: 3,
+
+    organization_id: "org_1",
     firstName: "Emir",
     lastName: "Softić",
     parentName: "Hasan",
@@ -118,6 +124,8 @@ export const students: Student[] = [
   },
   {
     id: 4,
+
+    organization_id: "org_1",
     firstName: "Amina",
     lastName: "Softić",
     parentName: "Hasan",
@@ -155,6 +163,8 @@ export const students: Student[] = [
   },
   {
     id: 5,
+
+    organization_id: "org_1",
     firstName: "Lejla",
     lastName: "Hodžić",
     parentName: "Kemal",
@@ -194,6 +204,8 @@ export const students: Student[] = [
   // Stepen 2
   {
     id: 6,
+
+    organization_id: "org_1",
     firstName: "Amar",
     lastName: "Begić",
     parentName: "Adnan",
@@ -236,6 +248,8 @@ export const students: Student[] = [
   },
   {
     id: 7,
+
+    organization_id: "org_1",
     firstName: "Sara",
     lastName: "Begić",
     parentName: "Adnan",
@@ -278,6 +292,8 @@ export const students: Student[] = [
   },
   {
     id: 8,
+
+    organization_id: "org_1",
     firstName: "Tarik",
     lastName: "Hasić",
     parentName: "Faruk",
@@ -320,6 +336,8 @@ export const students: Student[] = [
   },
   {
     id: 9,
+
+    organization_id: "org_1",
     firstName: "Hana",
     lastName: "Kurtović",
     parentName: "Esad",
@@ -362,6 +380,8 @@ export const students: Student[] = [
   },
   {
     id: 10,
+
+    organization_id: "org_1",
     firstName: "Dina",
     lastName: "Kurtović",
     parentName: "Esad",
@@ -406,6 +426,8 @@ export const students: Student[] = [
   // Stepen 3
   {
     id: 11,
+
+    organization_id: "org_2",
     firstName: "Eldin",
     lastName: "Spahić",
     parentName: "Nedžad",
@@ -470,6 +492,8 @@ export const students: Student[] = [
   },
   {
     id: 12,
+
+    organization_id: "org_2",
     firstName: "Selma",
     lastName: "Hadžić",
     parentName: "Senad",
@@ -534,6 +558,8 @@ export const students: Student[] = [
   },
   {
     id: 13,
+
+    organization_id: "org_2",
     firstName: "Nejra",
     lastName: "Hadžić",
     parentName: "Senad",
@@ -598,6 +624,8 @@ export const students: Student[] = [
   },
   {
     id: 14,
+
+    organization_id: "org_2",
     firstName: "Ajla",
     lastName: "Čolić",
     parentName: "Nihad",
@@ -662,6 +690,8 @@ export const students: Student[] = [
   },
   {
     id: 15,
+
+    organization_id: "org_2",
     firstName: "Zerina",
     lastName: "Mujić",
     parentName: "Damir",
@@ -728,6 +758,8 @@ export const students: Student[] = [
   // Stepen 4
   {
     id: 16,
+
+    organization_id: "org_2",
     firstName: "Ilhan",
     lastName: "Mujić",
     parentName: "Damir",
@@ -756,6 +788,8 @@ export const students: Student[] = [
   },
   {
     id: 17,
+
+    organization_id: "org_2",
     firstName: "Lamija",
     lastName: "Mujić",
     parentName: "Damir",
@@ -784,6 +818,8 @@ export const students: Student[] = [
   },
   {
     id: 18,
+
+    organization_id: "org_2",
     firstName: "Suad",
     lastName: "Avdić",
     parentName: "Samir",
@@ -812,6 +848,8 @@ export const students: Student[] = [
   },
   {
     id: 19,
+
+    organization_id: "org_2",
     firstName: "Merjem",
     lastName: "Softić",
     parentName: "Aldin",
@@ -842,6 +880,8 @@ export const students: Student[] = [
   // Stepen 5
   {
     id: 20,
+
+    organization_id: "org_2",
     firstName: "Muhamed",
     lastName: "Begić",
     parentName: "Mehmed",
@@ -855,6 +895,8 @@ export const students: Student[] = [
   },
   {
     id: 21,
+
+    organization_id: "org_3",
     firstName: "Sumeja",
     lastName: "Hodžić",
     parentName: "Enes",
@@ -868,6 +910,8 @@ export const students: Student[] = [
   },
   {
     id: 22,
+
+    organization_id: "org_3",
     firstName: "Malik",
     lastName: "Čolić",
     parentName: "Harun",
@@ -881,6 +925,8 @@ export const students: Student[] = [
   },
   {
     id: 23,
+
+    organization_id: "org_3",
     firstName: "Iman",
     lastName: "Hasić",
     parentName: "Irfan",
@@ -894,6 +940,8 @@ export const students: Student[] = [
   },
   {
     id: 24,
+
+    organization_id: "org_3",
     firstName: "Jasmina",
     lastName: "Mujić",
     parentName: "Jasmin",
@@ -907,6 +955,8 @@ export const students: Student[] = [
   },
   {
     id: 25,
+
+    organization_id: "org_3",
     firstName: "Dženan",
     lastName: "Avdić",
     parentName: "Džemal",
@@ -922,6 +972,8 @@ export const students: Student[] = [
   // ==================== NESVRSTANI (mualimId: 0) ====================
   {
     id: 26,
+
+    organization_id: "org_3",
     firstName: "Faruk",
     lastName: "Jusić",
     parentName: "Fahrudin",
@@ -961,6 +1013,8 @@ export const students: Student[] = [
   },
   {
     id: 27,
+
+    organization_id: "org_3",
     firstName: "Emina",
     lastName: "Halilović",
     parentName: "Emin",
@@ -1000,6 +1054,8 @@ export const students: Student[] = [
   },
   {
     id: 28,
+
+    organization_id: "org_3",
     firstName: "Salih",
     lastName: "Kurtanić",
     parentName: "Samir",
@@ -1041,6 +1097,90 @@ export const students: Student[] = [
     },
     badges: [],
     notes: "Prebačen iz drugog mekteba - čeka dodjelu",
+  },
+  // Nova djeca - Almir Husić
+  {
+    id: 29,
+    organization_id: "org_3",
+    firstName: "Lejla",
+    lastName: "Husić",
+    parentName: "Almir",
+    dateOfBirth: "2014-03-15",
+    phone: "+387 61 234 890",
+    stepen: 1,
+    mualimId: 1,
+    parentId: 22,
+    progress: {
+      sehadet: true,
+      fatiha: true,
+      sura_ihlas: true,
+      sura_felek: false,
+      sura_nas: true,
+      sura_leheb: false,
+      sura_ennasr: false,
+      sura_kevser: false,
+      sura_el_asr: true,
+      sura_fil: false,
+      sura_kurejs: true,
+      sura_maun: true,
+      islamski_ruknovi: true,
+      imanski_ruknovi: true,
+      abdest_farzovi: true,
+      abdest_sunneti: false,
+      ezan: false,
+      ikamet: false,
+      namaz_sabah: false,
+      namaz_podne: false,
+      namaz_ikindija: false,
+      namaz_aksam: false,
+      namaz_jacija: false,
+    },
+    badges: [],
+    notes: "Marljiva učenica, odličan napredak u učenju sura.",
+  },
+  {
+    id: 30,
+    organization_id: "org_3",
+    firstName: "Tarik",
+    lastName: "Husić",
+    parentName: "Almir",
+    dateOfBirth: "2013-09-22",
+    phone: "+387 61 234 890",
+    stepen: 2,
+    mualimId: 1,
+    parentId: 22,
+    progress: {
+      harf_elif: true,
+      harf_ba: true,
+      harf_ta: true,
+      harf_tha: true,
+      harf_dzim: true,
+      harf_ha: true,
+      harf_kha: true,
+      harf_dal: true,
+      harf_zal: false,
+      harf_ra: true,
+      harf_za: true,
+      harf_sin: true,
+      harf_sin_shin: true,
+      harf_sad: true,
+      harf_dad: false,
+      harf_ta_emphatic: true,
+      harf_za_emphatic: false,
+      harf_ain: true,
+      harf_ghain: false,
+      harf_fa: true,
+      harf_kaf: false,
+      harf_kef: true,
+      harf_lam: true,
+      harf_mim: false,
+      harf_nun: true,
+      harf_vav: false,
+      harf_ha_end: false,
+      harf_hemze: true,
+    },
+    badges: [],
+    notes: "Pokazuje dobar napredak u učenju arapskih harfova.",
   },
 ];
 

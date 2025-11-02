@@ -7,12 +7,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
 
 export default function StudentPostavkePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const session = getCurrentSession()
+  const { session, isLoading } = useAuth();
 
   // Mock settings state
   const [emailNotifications, setEmailNotifications] = useState(true)

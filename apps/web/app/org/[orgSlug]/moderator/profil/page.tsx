@@ -6,15 +6,29 @@ import Link from "next/link"
 import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
 import { getAdminById } from '@mekteb/shared'
 
 export default function AdminProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const session = getCurrentSession()
-  const adminId = session?.userId || 1
+  const { session, isLoading } = useAuth();
+  const adminId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
   const admin = getAdminById(adminId)
+
+  if (isLoading) {
+    return (
+      <>
+        <Header role="moderator" orgSlug={orgSlug} />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (!admin) {
     return (

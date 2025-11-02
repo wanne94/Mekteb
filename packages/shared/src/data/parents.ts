@@ -5,6 +5,8 @@ import type { Parent } from '../types';
 export const parents: Parent[] = [
   {
     id: 1,
+
+    organization_id: "org_1",
     firstName: "Mustafa",
     lastName: "Mahmutović",
     email: "mustafa.mahmutovic@email.ba",
@@ -13,6 +15,8 @@ export const parents: Parent[] = [
   },
   {
     id: 2,
+
+    organization_id: "org_1",
     firstName: "Hasan",
     lastName: "Softić",
     email: "hasan.softic@email.ba",
@@ -21,6 +25,8 @@ export const parents: Parent[] = [
   },
   {
     id: 3,
+
+    organization_id: "org_1",
     firstName: "Kemal",
     lastName: "Hodžić",
     email: "kemal.hodzic@email.ba",
@@ -29,6 +35,8 @@ export const parents: Parent[] = [
   },
   {
     id: 4,
+
+    organization_id: "org_1",
     firstName: "Adnan",
     lastName: "Begić",
     email: "adnan.begic@email.ba",
@@ -37,6 +45,8 @@ export const parents: Parent[] = [
   },
   {
     id: 5,
+
+    organization_id: "org_1",
     firstName: "Faruk",
     lastName: "Hasić",
     email: "faruk.hasic@email.ba",
@@ -45,6 +55,8 @@ export const parents: Parent[] = [
   },
   {
     id: 6,
+
+    organization_id: "org_1",
     firstName: "Esad",
     lastName: "Kurtović",
     email: "esad.kurtovic@email.ba",
@@ -53,6 +65,8 @@ export const parents: Parent[] = [
   },
   {
     id: 7,
+
+    organization_id: "org_1",
     firstName: "Nedžad",
     lastName: "Spahić",
     email: "nedzad.spahic@email.ba",
@@ -61,6 +75,8 @@ export const parents: Parent[] = [
   },
   {
     id: 8,
+
+    organization_id: "org_2",
     firstName: "Senad",
     lastName: "Hadžić",
     email: "senad.hadzic@email.ba",
@@ -69,6 +85,8 @@ export const parents: Parent[] = [
   },
   {
     id: 9,
+
+    organization_id: "org_2",
     firstName: "Nihad",
     lastName: "Čolić",
     email: "nihad.colic@email.ba",
@@ -77,6 +95,8 @@ export const parents: Parent[] = [
   },
   {
     id: 10,
+
+    organization_id: "org_2",
     firstName: "Damir",
     lastName: "Mujić",
     email: "damir.mujic@email.ba",
@@ -86,6 +106,8 @@ export const parents: Parent[] = [
   // Roditelji nesvrstanih učenika
   {
     id: 19,
+
+    organization_id: "org_3",
     firstName: "Fahrudin",
     lastName: "Jusić",
     email: "fahrudin.jusic@email.ba",
@@ -94,6 +116,8 @@ export const parents: Parent[] = [
   },
   {
     id: 20,
+
+    organization_id: "org_3",
     firstName: "Emin",
     lastName: "Halilović",
     email: "emin.halilovic@email.ba",
@@ -102,6 +126,8 @@ export const parents: Parent[] = [
   },
   {
     id: 21,
+
+    organization_id: "org_3",
     firstName: "Samir",
     lastName: "Kurtanić",
     email: "samir.kurtanic@email.ba",
@@ -111,14 +137,18 @@ export const parents: Parent[] = [
   // Roditelji bez djece
   {
     id: 22,
+
+    organization_id: "org_3",
     firstName: "Almir",
     lastName: "Husić",
     email: "almir.husic@email.ba",
     phone: "+387 61 234 890",
-    childrenIds: [],
+    childrenIds: [29, 30],
   },
   {
     id: 23,
+
+    organization_id: "org_3",
     firstName: "Sejad",
     lastName: "Omerović",
     email: "sejad.omerovic@email.ba",
@@ -127,6 +157,8 @@ export const parents: Parent[] = [
   },
   {
     id: 24,
+
+    organization_id: "org_3",
     firstName: "Nedim",
     lastName: "Sinanović",
     email: "nedim.sinanovic@email.ba",
@@ -135,6 +167,8 @@ export const parents: Parent[] = [
   },
   {
     id: 25,
+
+    organization_id: "org_3",
     firstName: "Sanela",
     lastName: "Halilović",
     email: "sanela.halilovic@email.ba",
@@ -143,6 +177,8 @@ export const parents: Parent[] = [
   },
   {
     id: 26,
+
+    organization_id: "org_3",
     firstName: "Zehra",
     lastName: "Ahmetović",
     email: "zehra.ahmetovic@email.ba",

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditChildProfileForm, type ChildProfileData } from "@/components/forms/profile/EditChildProfileForm"
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
-import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { getCurrentSession, getLegacyUserId } from "@/lib/auth/session"
 import { Header } from "@/components/layout/Header"
 import { getStudentById, updateStudent, updateStudentProfileImage } from '@mekteb/shared'
 import { useState } from "react"
@@ -16,7 +16,7 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
   const childId = parseInt(id)
 
   const session = getCurrentSession()
-  const parentId = session?.userId || 1
+  const parentId = getLegacyUserId() || 1
 
   const child = getStudentById(childId)
   const [showSuccess, setShowSuccess] = useState(false)

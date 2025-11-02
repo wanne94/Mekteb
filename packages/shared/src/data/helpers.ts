@@ -51,7 +51,10 @@ export function getStudentsByMualimId(mualimId: number): Student[] {
 export function getChildrenByParentId(parentId: number): Student[] {
   const parent = parents.find((p) => p.id === parentId);
   if (!parent) return [];
-  return students.filter((s) => parent.childrenIds.includes(s.id));
+  // Sort by ID to ensure consistent order between server and client (fixes hydration error)
+  return students
+    .filter((s) => parent.childrenIds.includes(s.id))
+    .sort((a, b) => a.id - b.id);
 }
 
 // Stepenski nazivi

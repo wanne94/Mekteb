@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditParentProfileForm } from "@/components/forms/profile/EditParentProfileForm"
 import type { ParentProfileData } from "@/components/forms/profile/EditParentProfileForm"
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
-import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
 import { getParentById, updateParent, updateParentProfileImage } from '@mekteb/shared'
 import { useState } from "react"
@@ -15,11 +15,25 @@ import { useState } from "react"
 export default function EditParentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const session = getCurrentSession()
-  const parentId = session?.userId || 1
+  const { session, isLoading } = useAuth();
+  const parentId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
 
   const parent = getParentById(parentId)
   const [showSuccess, setShowSuccess] = useState(false)
+
+  if (isLoading) {
+    return (
+      <>
+        <Header role="parent" orgSlug={orgSlug} />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (!parent) {
     return (

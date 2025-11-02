@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditAdminProfileForm, type AdminProfileData } from "@/components/forms/profile/EditAdminProfileForm"
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
-import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
 import { getAdminById, updateAdmin, updateAdminProfileImage } from '@mekteb/shared'
 import { useState } from "react"
@@ -14,13 +14,27 @@ import { useState } from "react"
 export default function EditAdminProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const session = getCurrentSession()
+  const { session, isLoading } = useAuth();
 
   // Admin može mijenjati samo svoj profil (na ovoj stranici)
-  const adminId = session?.userId || 1
+  const adminId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
   const admin = getAdminById(adminId)
 
   const [showSuccess, setShowSuccess] = useState(false)
+
+  if (isLoading) {
+    return (
+      <>
+        <Header role="moderator" orgSlug={orgSlug} />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (!admin) {
     return (

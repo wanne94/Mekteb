@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Header } from "@/components/layout/Header";
-import { getCurrentSession, AuthSession } from "@/lib/auth/mockAuth";
+import { getCurrentSession, getLegacyUserId, AuthSession } from "@/lib/auth/session";
 import {
   getChildrenByParentId,
   getMualimById,
@@ -52,7 +52,7 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
       return;
     }
     setSession(currentSession);
-    const children = getChildrenByParentId(currentSession.userId);
+    const children = getChildrenByParentId(getLegacyUserId());
     setMyChildren(children);
   }, [router]);
 
@@ -102,7 +102,7 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
     // Simuliraj slanje poruke
     setTimeout(() => {
       addNewMessage({
-        senderId: session.userId,
+        senderId: getLegacyUserId(),
         senderType: "parent",
         receiverId: mualim.id,
         receiverType: "mualim",
@@ -125,7 +125,7 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
     return null;
   }
 
-  const unreadCount = getUnreadMessagesCount(session.userId, "parent");
+  const unreadCount = getUnreadMessagesCount(getLegacyUserId(), "parent");
 
   if (showSuccess) {
     return (

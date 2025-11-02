@@ -3,7 +3,7 @@
 import { use } from "react"
 import { redirect } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
-import { getCurrentSession, canViewStudentProfile } from "@/lib/auth/mockAuth"
+import { getCurrentSession, canViewStudentProfile } from "@/lib/auth/session"
 import { Header } from "@/components/layout/Header"
 import { ViewStudentProfile } from "@/components/profile-views/ViewStudentProfile"
 import { getStudentById } from '@mekteb/shared'
@@ -29,7 +29,7 @@ export default function ParentViewChildProfilePage({
   const studentId = parseInt(id)
 
   // Provjeri dozvolu - roditelj može vidjeti samo svoju djecu
-  if (!canViewStudentProfile(studentId)) {
+  if (!canViewStudentProfile()) {
     return (
       <>
         <Header

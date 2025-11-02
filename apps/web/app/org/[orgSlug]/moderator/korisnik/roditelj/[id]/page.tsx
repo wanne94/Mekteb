@@ -3,7 +3,7 @@
 import { use } from "react"
 import { redirect } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
-import { getCurrentSession, canViewParentProfile } from "@/lib/auth/mockAuth"
+import { getCurrentSession, canViewParentProfile } from "@/lib/auth/session"
 import { Header } from "@/components/layout/Header"
 import { ViewParentProfile } from "@/components/profile-views/ViewParentProfile"
 import { getParentById } from '@mekteb/shared'
@@ -29,7 +29,7 @@ export default function ModeratorViewParentPage({
   const parentId = parseInt(id)
 
   // Provjeri dozvolu
-  if (!canViewParentProfile(parentId)) {
+  if (!canViewParentProfile()) {
     return (
       <>
         <Header

@@ -43,6 +43,11 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
   const pathname = usePathname()
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
+  const [mounted, setMounted] = React.useState(false)
+
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const navigationByRole: Record<UserRole, NavLink[]> = {
     moderator: [
@@ -102,15 +107,17 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
     return pathname === href || pathname.startsWith(href + "/")
   }
 
-  // Inicijali korisnika za avatar
-  const userInitials = userName
+  // Inicijali korisnika za avatar - samo nakon mount-a da izbjegnemo hydration error
+  const userInitials = mounted
     ? userName
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
-    : userEmail?.charAt(0).toUpperCase() || "U"
+      ? userName
+          .split(" ")
+          .map((n) => n[0])
+          .join("")
+          .toUpperCase()
+          .slice(0, 2)
+      : userEmail?.charAt(0).toUpperCase() || "U"
+    : "U" // Placeholder prije mount-a
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">

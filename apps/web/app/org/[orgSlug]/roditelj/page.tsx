@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { Header } from "@/components/layout/Header";
 import { formatDateTime } from "@/lib/utils/dateUtils";
 import {
@@ -21,14 +21,33 @@ import {
 
 export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const session = getCurrentSession()
-  // Mock: pretpostavljamo da je roditelj ID = 1 (Mustafa Mahmutović)
-  const parentId = session?.userId || 1;
+  const { session, isLoading } = useAuth();
+
+  // Dobavi parent ID iz session-a
+  const parentId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
   const myChildren = getChildrenByParentId(parentId);
 
   // Poruke od mualima (dobijamo poruke poslane roditelju)
   const myMessages = getMessagesForParent(parentId);
   const unreadCount = getUnreadMessagesCount(parentId, "parent");
+
+  // Loading state - čeka se da session bude učitan na klijentu
+  if (isLoading) {
+    return (
+      <>
+        <Header
+          role="parent"
+          orgSlug={orgSlug}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -36,7 +55,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
         role="parent"
         userName={session ? `${session.firstName} ${session.lastName}` : undefined}
         userEmail={session?.email}
-      
+
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -97,7 +116,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                     </div>
 
                     <Button asChild variant="outline" className="w-full mt-4">
-                      <Link href={"/roditelj/dijete/" + child.id}>
+                      <Link href={`/org/${orgSlug}/roditelj/dijete/${child.id}`}>
                         Vidi detalje →
                       </Link>
                     </Button>

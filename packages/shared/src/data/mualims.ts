@@ -5,6 +5,8 @@ import type { Mualim } from '../types';
 export const mualims: Mualim[] = [
   {
     id: 1,
+
+    organization_id: "org_1",
     firstName: "Haris",
     lastName: "Softić",
     email: "haris.softic@mekteb.ba",
@@ -14,6 +16,8 @@ export const mualims: Mualim[] = [
   },
   {
     id: 2,
+
+    organization_id: "org_1",
     firstName: "Fatima",
     lastName: "Begić",
     email: "fatima.begic@mekteb.ba",
@@ -23,6 +27,8 @@ export const mualims: Mualim[] = [
   },
   {
     id: 3,
+
+    organization_id: "org_2",
     firstName: "Emir",
     lastName: "Hadžić",
     email: "emir.hadzic@mekteb.ba",
@@ -32,6 +38,8 @@ export const mualims: Mualim[] = [
   },
   {
     id: 4,
+
+    organization_id: "org_2",
     firstName: "Amina",
     lastName: "Čolić",
     email: "amina.colic@mekteb.ba",
@@ -41,6 +49,8 @@ export const mualims: Mualim[] = [
   },
   {
     id: 5,
+
+    organization_id: "org_3",
     firstName: "Ibrahim",
     lastName: "Mujić",
     email: "ibrahim.mujic@mekteb.ba",

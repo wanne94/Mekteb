@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Header } from "@/components/layout/Header";
-import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { getCurrentSession } from "@/lib/auth/session";
 import { getStudentsByStepen, stepenNames, calculateProgressPercentage } from '@mekteb/shared';
 import { Search } from "lucide-react";
 

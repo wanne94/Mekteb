@@ -5,6 +5,8 @@ import type { Razred } from '../types';
 export const razredi: Razred[] = [
   {
     id: 1,
+
+    organization_id: "org_1",
     naziv: "Razred A - Početnici",
     stepen: 1,
     mualimId: 1,
@@ -20,6 +22,8 @@ export const razredi: Razred[] = [
   },
   {
     id: 2,
+
+    organization_id: "org_1",
     naziv: "Razred B - Napredni",
     stepen: 2,
     mualimId: 1,
@@ -32,6 +36,8 @@ export const razredi: Razred[] = [
   },
   {
     id: 3,
+
+    organization_id: "org_2",
     naziv: "Razred C - Stepen 2",
     stepen: 2,
     mualimId: 2,
@@ -44,6 +50,8 @@ export const razredi: Razred[] = [
   },
   {
     id: 4,
+
+    organization_id: "org_2",
     naziv: "Razred D - Stepen 3",
     stepen: 3,
     mualimId: 2,

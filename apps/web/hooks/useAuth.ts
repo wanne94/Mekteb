@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getCurrentUserProfile, getCurrentSession } from '@/lib/auth/mockAuth';
+import { getCurrentUserProfile, getCurrentSession } from '@/lib/auth/session';
 
 /**
  * Hook for accessing current authenticated user

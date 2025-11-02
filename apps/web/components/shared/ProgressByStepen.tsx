@@ -187,7 +187,8 @@ function Stepen2Display({
   onCheckboxChange: (key: string, checked: boolean) => void;
   labels: Record<string, string>;
 }) {
-  const entries = Object.entries(progress);
+  // Sort entries to ensure consistent order between server and client
+  const entries = Object.entries(progress).sort(([a], [b]) => a.localeCompare(b));
 
   return (
     <div>
@@ -312,7 +313,8 @@ function Stepen4Display({
   onCheckboxChange: (key: string, checked: boolean) => void;
   labels: Record<string, string>;
 }) {
-  const entries = Object.entries(progress);
+  // Sort entries to ensure consistent order between server and client
+  const entries = Object.entries(progress).sort(([a], [b]) => a.localeCompare(b));
 
   return (
     <div>

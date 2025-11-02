@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Header } from "@/components/layout/Header"
-import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { getCurrentSession } from "@/lib/auth/session"
 import { formatDateShort } from "@/lib/utils/dateUtils"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"

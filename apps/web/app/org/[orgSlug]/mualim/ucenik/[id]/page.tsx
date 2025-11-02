@@ -138,7 +138,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
 
       setMessageText("");
       setIsMessageDialogOpen(false);
-    } catch (error) {
+    } catch {
       toast.error("Greška prilikom slanja poruke", {
         description: "Molimo pokušajte ponovo",
       });

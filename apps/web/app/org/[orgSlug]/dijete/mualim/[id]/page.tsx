@@ -3,7 +3,7 @@
 import { use } from "react"
 import { redirect } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
-import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { getCurrentSession, getLegacyUserId } from "@/lib/auth/session"
 import { Header } from "@/components/layout/Header"
 import { ViewMualimProfile } from "@/components/profile-views/ViewMualimProfile"
 import { getMualimById, getStudentById } from '@mekteb/shared'
@@ -28,8 +28,9 @@ export default function StudentViewMualimPage({
 
   const mualimId = parseInt(id)
 
-  // Dohvati učenika
-  const student = getStudentById(session.userId)
+  // Dohvati učenika (koristimo getLegacyUserId za kompatibilnost sa number ID-ovima)
+  const studentId = getLegacyUserId();
+  const student = getStudentById(studentId)
 
   // Provjeri da li je ovo zaista mualim ovog učenika
   if (!student || student.mualimId !== mualimId) {

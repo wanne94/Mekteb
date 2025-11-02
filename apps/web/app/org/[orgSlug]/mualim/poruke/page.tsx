@@ -25,7 +25,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Header } from "@/components/layout/Header";
-import { getCurrentSession, AuthSession } from "@/lib/auth/mockAuth";
+import { getCurrentSession, getLegacyUserId, AuthSession } from "@/lib/auth/session";
 import {
   getMessagesForMualim,
   getSentMessagesByMualim,
@@ -69,8 +69,8 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
   useEffect(() => {
     if (!session) return;
 
-    const received = getMessagesForMualim(session.userId);
-    const sent = getSentMessagesByMualim(session.userId);
+    const received = getMessagesForMualim(getLegacyUserId());
+    const sent = getSentMessagesByMualim(getLegacyUserId());
 
     // Sortiraj po datumu (najnovije prvo)
     received.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -109,7 +109,7 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
     setShowDetailDialog(true);
 
     // Označi kao pročitano ako je primljena poruka i nije pročitana
-    if (message.receiverId === session?.userId && !message.read) {
+    if (message.receiverId === getLegacyUserId() && !message.read) {
       markMessageAsRead(message.id);
       // Ažuriraj lokalni state
       setReceivedMessages((prev) =>
@@ -146,7 +146,7 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
     setTimeout(() => {
       // Dodaj novu poruku kao odgovor
       const newMessage = addNewMessage({
-        senderId: session.userId,
+        senderId: getLegacyUserId(),
         senderType: "mualim",
         receiverId: selectedMessage.senderId,
         receiverType: selectedMessage.senderType,
@@ -346,7 +346,7 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
               <DialogHeader>
                 <DialogTitle className="text-xl">{selectedMessage.subject}</DialogTitle>
                 <DialogDescription>
-                  {selectedMessage.receiverId === session.userId ? (
+                  {selectedMessage.receiverId === getLegacyUserId() ? (
                     <>
                       Od:{" "}
                       {getParentById(selectedMessage.senderId)?.firstName}{" "}
@@ -387,7 +387,7 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
               </div>
 
               <DialogFooter className="flex gap-2">
-                {selectedMessage.receiverId === session.userId && (
+                {selectedMessage.receiverId === getLegacyUserId() && (
                   <Button onClick={handleReply}>Odgovori</Button>
                 )}
                 <Button variant="outline" onClick={() => setShowDetailDialog(false)}>

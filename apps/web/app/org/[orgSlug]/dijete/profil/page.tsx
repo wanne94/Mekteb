@@ -1,19 +1,77 @@
 "use client"
 
-import { use } from "react"
+import { use, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { getCurrentSession } from "@/lib/auth/mockAuth"
+import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
-import { getStudentById } from '@mekteb/shared'
+import { formatDistanceToNow } from "date-fns"
+import { bs } from "date-fns/locale"
+import { toast } from "sonner"
+import { getStudentById, getUnreadStudentNotes, markNoteAsRead } from '@mekteb/shared'
 
 export default function StudentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = use(params);
-  const session = getCurrentSession()
-  const studentId = session?.userId || 1
+  const { session, isLoading } = useAuth();
+  const studentId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
   const student = getStudentById(studentId)
+
+  // State za napomene
+  const [unreadNotes, setUnreadNotes] = useState(() => {
+    if (!student) return [];
+    return getUnreadStudentNotes(student.id);
+  });
+
+  // Funkcija za označavanje napomene kao pročitane
+  const handleMarkAsRead = (noteId: number) => {
+    const success = markNoteAsRead(noteId);
+    if (success) {
+      setUnreadNotes(prev => prev.filter(note => note.id !== noteId));
+      toast.success("Napomena označena kao pročitana");
+    }
+  };
+
+  // Helper funkcije za kategorije
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case "progress":
+        return "📚";
+      case "behavior":
+        return "👤";
+      case "general":
+      default:
+        return "📋";
+    }
+  };
+
+  const getCategoryLabel = (category: string) => {
+    switch (category) {
+      case "progress":
+        return "Napredak";
+      case "behavior":
+        return "Ponašanje";
+      case "general":
+      default:
+        return "Općenito";
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <>
+        <Header role="dijete" orgSlug={orgSlug} />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (!student) {
     return (
@@ -95,7 +153,7 @@ export default function StudentProfilePage({ params }: { params: Promise<{ orgSl
           </Card>
 
           {/* Profile Data Card */}
-          <Card>
+          <Card className="mb-6">
             <CardHeader>
               <CardTitle>Lični podaci</CardTitle>
             </CardHeader>
@@ -179,6 +237,63 @@ export default function StudentProfilePage({ params }: { params: Promise<{ orgSl
               </div>
             </CardContent>
           </Card>
+
+          {/* Napomene od mualima */}
+          {unreadNotes.length > 0 && (
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <CardTitle>📝 Napomene od mualima</CardTitle>
+                  <Badge variant="destructive" className="text-lg">
+                    {unreadNotes.length} {unreadNotes.length === 1 ? "nova" : "novih"}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {unreadNotes.map((note) => {
+                    const timeAgo = formatDistanceToNow(new Date(note.createdAt), {
+                      addSuffix: true,
+                      locale: bs,
+                    });
+
+                    return (
+                      <Card key={note.id} className="border-2 border-blue-500 bg-blue-50">
+                        <CardHeader className="pb-3">
+                          <div className="flex items-start justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-2xl">{getCategoryIcon(note.category)}</span>
+                              <div>
+                                <CardTitle className="text-lg">
+                                  {getCategoryLabel(note.category)}
+                                </CardTitle>
+                                <CardDescription className="text-xs">
+                                  {timeAgo}
+                                </CardDescription>
+                              </div>
+                            </div>
+                            <Badge variant="default">Novo</Badge>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <p className="text-slate-900 whitespace-pre-wrap">
+                            {note.content}
+                          </p>
+                          <Button
+                            onClick={() => handleMarkAsRead(note.id)}
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                          >
+                            ✓ Označiti kao pročitano
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
     </>

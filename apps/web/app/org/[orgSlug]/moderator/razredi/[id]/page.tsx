@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Header } from "@/components/layout/Header";
-import { getCurrentSession } from "@/lib/auth/mockAuth";
+import { getCurrentSession } from "@/lib/auth/session";
 import {
   Select,
   SelectContent,
