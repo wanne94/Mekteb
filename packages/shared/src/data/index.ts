@@ -10,12 +10,22 @@ export { razredi } from './razredi';
 export { messages } from './messages';
 export { studentNotes } from './notes';
 export { subjectCompletions } from './completions';
+export { classSessions } from './classSessions';
+export { attendanceRecords } from './attendanceRecords';
+export { absenceReports } from './absenceReports';
+export { lessonCompletions } from './lessonCompletions';
+export { notifications } from './notifications';
 
 // Export stepen plans
 export * from './stepenPlans';
 
 // Export all helper functions
 export * from './helpers';
+export * from '../classSessionHelpers';
+export * from '../attendanceHelpers';
+export * from '../absenceHelpers';
+export * from '../lessonCompletionHelpers';
+export * from '../notificationHelpers';
 
 // Export student notes functions
 export * from './notes';
