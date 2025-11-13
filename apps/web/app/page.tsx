@@ -141,7 +141,7 @@ function HomeContent() {
       </div>
 
       {/* Sekcija za upis djeteta */}
-      <div id="upis" className="relative bg-gradient-to-br from-blue-50 via-purple-50 to-slate-50 py-24 px-4 scroll-mt-16 overflow-hidden">
+      <div id="upis" className="relative bg-gradient-to-br from-blue-50 to-slate-100 py-24 px-4 scroll-mt-16 overflow-hidden">
         {/* Decorative background elements */}
         <div className="absolute top-0 left-0 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
         <div className="absolute top-0 right-0 w-96 h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
@@ -150,7 +150,7 @@ function HomeContent() {
         <div className="max-w-7xl mx-auto relative z-10">
           {/* Naslov sekcije */}
           <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-6xl font-bold text-slate-900 mb-4">
+            <h2 className="text-3xl md:text-5xl font-bold text-slate-900 mb-4">
               {t("enrollment.sectionTitle")}
             </h2>
             <p className="text-xl text-slate-600 max-w-3xl mx-auto">
@@ -190,7 +190,7 @@ function HomeContent() {
 
               {/* Benefit 3 */}
               <div className="flex items-start gap-4 group hover:translate-x-2 transition-transform duration-300">
-                <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-purple-400 to-purple-600 flex items-center justify-center text-3xl shadow-lg shadow-purple-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-3xl shadow-lg shadow-blue-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
                   🕐
                 </div>
                 <div className="flex-1">
@@ -201,7 +201,7 @@ function HomeContent() {
 
               {/* Benefit 4 */}
               <div className="flex items-start gap-4 group hover:translate-x-2 transition-transform duration-300">
-                <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-3xl shadow-lg shadow-pink-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                <div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center text-3xl shadow-lg shadow-teal-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
                   💻
                 </div>
                 <div className="flex-1">
@@ -214,10 +214,10 @@ function HomeContent() {
             {/* Desna strana: CTA Kartica */}
             <div className="relative">
               {/* Decorative glow */}
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-600 rounded-3xl blur-2xl opacity-20"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-400 to-blue-600 rounded-3xl blur-2xl opacity-20"></div>
 
               <Card className="relative shadow-2xl border-2 border-white/50 backdrop-blur-sm bg-white/90 hover:shadow-[0_20px_60px_-15px_rgba(79,70,229,0.3)] hover:scale-[1.02] transition-all duration-500">
-                <CardHeader className="text-center bg-gradient-to-r from-blue-500 via-purple-500 to-blue-600 text-white rounded-t-xl">
+                <CardHeader className="text-center bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-t-xl">
                   <div className="text-6xl mb-4 animate-bounce">📝</div>
                   <CardTitle className="text-3xl font-bold">{t("enrollment.cardTitle")}</CardTitle>
                   <CardDescription className="text-blue-50 text-lg mt-2">
@@ -227,7 +227,7 @@ function HomeContent() {
                 <CardContent className="pt-8 pb-8 px-8">
                   <Button
                     onClick={() => setIsEnrollDialogOpen(true)}
-                    className="w-full text-xl py-8 bg-gradient-to-r from-blue-500 via-purple-500 to-blue-600 hover:from-blue-600 hover:via-purple-600 hover:to-blue-700 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 font-semibold"
+                    className="w-full text-xl py-8 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 font-semibold"
                   >
                     {t("enrollment.buttonText")} ✨
                   </Button>

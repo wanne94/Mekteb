@@ -9,6 +9,11 @@ import type {
   OblastPredmet,
   Message,
   SubjectCompletion,
+  ClassSession,
+  CreateSessionInput,
+  UpdateSessionInput,
+  StudentAttendance,
+  StudentGrade,
 } from '../types';
 import { students } from './students';
 import { mualims } from './mualims';
@@ -19,6 +24,7 @@ import { razredi } from './razredi';
 import { messages } from './messages';
 import { studentNotes } from './notes';
 import { subjectCompletions } from './completions';
+import { sessions } from './sessions';
 
 // ==================== HELPER FUNKCIJE ====================
 
@@ -1322,3 +1328,218 @@ export function updateAdminProfileImage(adminId: number, imageUrl: string): bool
   return true;
 }
 
+// ==================== HELPER FUNKCIJE ZA SESIJE ČASOVA ====================
+
+/**
+ * Vraća aktivnu sesiju za određeni razred
+ * @param razredId - ID razreda
+ * @returns ClassSession | undefined - Aktivna sesija ili undefined ako nema aktivne
+ */
+export function getActiveSessionByRazredId(razredId: string): ClassSession | undefined {
+  return sessions.find(s => s.razredId === razredId && s.status === 'active');
+}
+
+/**
+ * Vraća sve sesije za određeni razred
+ * @param razredId - ID razreda
+ * @returns ClassSession[] - Lista svih sesija razreda
+ */
+export function getSessionsByRazredId(razredId: string): ClassSession[] {
+  return sessions
+    .filter(s => s.razredId === razredId)
+    .sort((a, b) => b.startTime.getTime() - a.startTime.getTime()); // Najnovije prvo
+}
+
+/**
+ * Vraća sve sesije za određenog mualima
+ * @param mualimId - ID mualima
+ * @returns ClassSession[] - Lista svih sesija mualima
+ */
+export function getSessionsByMualimId(mualimId: string): ClassSession[] {
+  return sessions
+    .filter(s => s.mualimId === mualimId)
+    .sort((a, b) => b.startTime.getTime() - a.startTime.getTime()); // Najnovije prvo
+}
+
+/**
+ * Vraća sesiju po ID-u
+ * @param sessionId - ID sesije
+ * @returns ClassSession | undefined - Sesija ili undefined ako ne postoji
+ */
+export function getSessionById(sessionId: string): ClassSession | undefined {
+  return sessions.find(s => s.id === sessionId);
+}
+
+/**
+ * Kreira novu sesiju časa
+ * @param input - Podaci za kreiranje sesije
+ * @returns ClassSession - Nova sesija
+ */
+export function createSession(input: CreateSessionInput): ClassSession {
+  // Provjeri da li već postoji aktivna sesija za razred
+  const activeSession = getActiveSessionByRazredId(input.razredId);
+  if (activeSession) {
+    throw new Error('Već postoji aktivna sesija za ovaj razred');
+  }
+
+  // Generiši novi ID
+  const newId = sessions.length > 0
+    ? `session_${Math.max(...sessions.map(s => parseInt(s.id.split('_')[1]))) + 1}`
+    : 'session_1';
+
+  // Inicijalizuj prisustvo sa svim učenicima razreda (svi prisutni po defaultu)
+  const razred = razredi.find(r => r.id === input.razredId);
+  const initialAttendance: StudentAttendance[] = razred
+    ? students
+        .filter(s => razred.studentIds.includes(s.id))
+        .map(s => ({
+          studentId: `ucenik_${s.id}`,
+          present: true,
+        }))
+    : [];
+
+  const now = new Date();
+  const newSession: ClassSession = {
+    id: newId,
+    razredId: input.razredId,
+    mualimId: input.mualimId,
+    status: 'active',
+    startTime: now,
+    endTime: undefined,
+    attendance: initialAttendance,
+    topics: input.topics || [],
+    notes: input.notes || '',
+    grades: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  sessions.push(newSession);
+  return newSession;
+}
+
+/**
+ * Ažurira postojeću sesiju
+ * @param sessionId - ID sesije
+ * @param updates - Podaci za ažuriranje
+ * @returns boolean - true ako je uspješno, false ako sesija ne postoji
+ */
+export function updateSession(sessionId: string, updates: UpdateSessionInput): boolean {
+  const session = sessions.find(s => s.id === sessionId);
+  if (!session) return false;
+
+  if (updates.attendance !== undefined) session.attendance = updates.attendance;
+  if (updates.topics !== undefined) session.topics = updates.topics;
+  if (updates.notes !== undefined) session.notes = updates.notes;
+  if (updates.grades !== undefined) session.grades = updates.grades;
+
+  session.updatedAt = new Date();
+  return true;
+}
+
+/**
+ * Završava aktivnu sesiju
+ * @param sessionId - ID sesije
+ * @returns boolean - true ako je uspješno, false ako sesija ne postoji ili nije aktivna
+ */
+export function endSession(sessionId: string): boolean {
+  const session = sessions.find(s => s.id === sessionId);
+  if (!session || session.status !== 'active') return false;
+
+  session.status = 'completed';
+  session.endTime = new Date();
+  session.updatedAt = new Date();
+  return true;
+}
+
+/**
+ * Ažurira prisustvo učenika u sesiji
+ * @param sessionId - ID sesije
+ * @param studentId - ID učenika
+ * @param present - Da li je učenik prisutan
+ * @returns boolean - true ako je uspješno
+ */
+export function updateAttendance(
+  sessionId: string,
+  studentId: string,
+  present: boolean
+): boolean {
+  const session = sessions.find(s => s.id === sessionId);
+  if (!session) return false;
+
+  const attendanceRecord = session.attendance.find(a => a.studentId === studentId);
+  if (attendanceRecord) {
+    attendanceRecord.present = present;
+  } else {
+    session.attendance.push({ studentId, present });
+  }
+
+  session.updatedAt = new Date();
+  return true;
+}
+
+/**
+ * Dodaje ocjenu učeniku u sesiji
+ * @param sessionId - ID sesije
+ * @param studentId - ID učenika
+ * @param grade - Ocjena
+ * @param comment - Opcioni komentar
+ * @returns boolean - true ako je uspješno
+ */
+export function addGradeToSession(
+  sessionId: string,
+  studentId: string,
+  grade: number,
+  comment?: string
+): boolean {
+  const session = sessions.find(s => s.id === sessionId);
+  if (!session) return false;
+
+  const existingGrade = session.grades.find(g => g.studentId === studentId);
+  if (existingGrade) {
+    existingGrade.grade = grade;
+    existingGrade.comment = comment;
+  } else {
+    session.grades.push({ studentId, grade, comment });
+  }
+
+  session.updatedAt = new Date();
+  return true;
+}
+
+/**
+ * Dodaje temu u sesiju
+ * @param sessionId - ID sesije
+ * @param topic - Tema
+ * @returns boolean - true ako je uspješno
+ */
+export function addTopicToSession(sessionId: string, topic: string): boolean {
+  const session = sessions.find(s => s.id === sessionId);
+  if (!session) return false;
+
+  if (!session.topics.includes(topic)) {
+    session.topics.push(topic);
+    session.updatedAt = new Date();
+  }
+
+  return true;
+}
+
+/**
+ * Uklanja temu iz sesije
+ * @param sessionId - ID sesije
+ * @param topic - Tema
+ * @returns boolean - true ako je uspješno
+ */
+export function removeTopicFromSession(sessionId: string, topic: string): boolean {
+  const session = sessions.find(s => s.id === sessionId);
+  if (!session) return false;
+
+  const index = session.topics.indexOf(topic);
+  if (index > -1) {
+    session.topics.splice(index, 1);
+    session.updatedAt = new Date();
+  }
+
+  return true;
+}

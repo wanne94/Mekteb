@@ -9,9 +9,13 @@ import {
   getClassById,
   getStudentById,
   calculateProgressPercentage,
+  type Student,
 } from '@mekteb/shared';
 import { ClassStudentsTab } from "@/components/dashboard/mualim/ClassStudentsTab";
 import { ClassSubjectsTab } from "@/components/dashboard/mualim/ClassSubjectsTab";
+import { ClassSessionProvider, useClassSession } from "@/contexts/ClassSessionContext";
+import { StartClassButton, ActiveClassSession } from "@/components/class-session";
+import { useAuth } from "@/hooks/useAuth";
 
 interface PageProps {
   params: Promise<{
@@ -20,37 +24,63 @@ interface PageProps {
   }>;
 }
 
-export default function RazredDetailsPage({ params }: PageProps) {
-  const [orgSlug, setOrgSlug] = useState<string>("");
-  const [razredId, setRazredId] = useState<number | null>(null);
+// Unutrašnja komponenta koja koristi ClassSession context
+function RazredContent({
+  orgSlug,
+  razredId,
+}: {
+  orgSlug: string;
+  razredId: number;
+}) {
+  const { session } = useAuth();
+  const {
+    activeSession,
+    isLoading: sessionLoading,
+    startClass,
+    endClass,
+    toggleAttendance,
+    addTopic,
+    removeTopic,
+    updateNotes,
+    addGrade,
+  } = useClassSession();
+
   const [razred, setRazred] = useState<ReturnType<typeof getClassById>>(undefined);
-  const [students, setStudents] = useState<Array<ReturnType<typeof getStudentById>>>([]);
+  const [students, setStudents] = useState<Student[]>([]);
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Učitaj podatke
   useEffect(() => {
-    params.then(({ orgSlug: slug, id }) => {
-      setOrgSlug(slug);
-      const parsedId = parseInt(id);
-      setRazredId(parsedId);
+    const loadedRazred = getClassById(razredId);
+    setRazred(loadedRazred);
 
-      const loadedRazred = getClassById(parsedId);
-      setRazred(loadedRazred);
-
-      if (loadedRazred) {
-        const loadedStudents = loadedRazred.studentIds
-          .map((studentId) => getStudentById(studentId))
-          .filter((s) => s !== undefined);
-        setStudents(loadedStudents);
-      }
-    });
-  }, [params, refreshKey]);
+    if (loadedRazred) {
+      const loadedStudents = loadedRazred.studentIds
+        .map((studentId) => getStudentById(studentId))
+        .filter((s): s is Student => s !== undefined);
+      setStudents(loadedStudents);
+    }
+  }, [razredId, refreshKey]);
 
   const handleRefresh = () => {
     setRefreshKey(prev => prev + 1);
   };
 
-  if (razredId === null || !razred) {
+  const handleStartClass = () => {
+    if (session?.userId) {
+      // Konvertuj user_X u mualim_X
+      const mualimId = session.userId.replace('user_', 'mualim_');
+      startClass(`razred_${razredId}`, mualimId);
+    }
+  };
+
+  const handleEndClass = () => {
+    if (confirm('Da li ste sigurni da želite završiti čas?')) {
+      endClass();
+    }
+  };
+
+  if (!razred) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <div className="max-w-7xl mx-auto">
@@ -96,17 +126,63 @@ export default function RazredDetailsPage({ params }: PageProps) {
               Stepen {razred.stepen} • {students.length} učenika • Prosječan napredak: {avgProgress}%
             </p>
           </div>
-          <Button asChild variant="outline">
-            <Link href={`/org/${orgSlug}/mualim`}>← Nazad</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild variant="outline">
+              <Link href={`/org/${orgSlug}/mualim/razred/${razredId}/casovi`}>
+                📅 Historija časova
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={`/org/${orgSlug}/mualim`}>← Nazad</Link>
+            </Button>
+          </div>
         </div>
 
         {/* Tabs navigacija */}
-        <Tabs defaultValue="students" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-8">
+        <Tabs defaultValue="class" className="w-full">
+          <TabsList className="grid w-full grid-cols-3 mb-8">
+            <TabsTrigger value="class">🎓 Čas</TabsTrigger>
             <TabsTrigger value="students">👥 Učenici</TabsTrigger>
             <TabsTrigger value="subjects">📚 Predmeti</TabsTrigger>
           </TabsList>
+
+          {/* TAB 0: ČAS */}
+          <TabsContent value="class" className="space-y-6">
+            {sessionLoading ? (
+              <Card>
+                <CardContent className="pt-6">
+                  <p className="text-center text-slate-600">Učitavanje...</p>
+                </CardContent>
+              </Card>
+            ) : activeSession ? (
+              <ActiveClassSession
+                session={activeSession}
+                students={students}
+                onToggleAttendance={toggleAttendance}
+                onAddTopic={addTopic}
+                onRemoveTopic={removeTopic}
+                onNotesChange={updateNotes}
+                onAddGrade={addGrade}
+                onEndClass={handleEndClass}
+              />
+            ) : (
+              <Card>
+                <CardContent className="pt-6 text-center space-y-4">
+                  <div>
+                    <h3 className="text-xl font-semibold mb-2">Nema aktivnog časa</h3>
+                    <p className="text-slate-600">
+                      Započnite čas kako biste mogli evidentirati prisustvo, dodati teme i
+                      ocjenjivati učenike
+                    </p>
+                  </div>
+                  <StartClassButton
+                    razredId={`razred_${razredId}`}
+                    onStartClass={handleStartClass}
+                  />
+                </CardContent>
+              </Card>
+            )}
+          </TabsContent>
 
           {/* TAB 1: UČENICI */}
           <TabsContent value="students" className="space-y-6">
@@ -132,5 +208,39 @@ export default function RazredDetailsPage({ params }: PageProps) {
         </Tabs>
       </div>
     </div>
+  );
+}
+
+// Glavna komponenta sa Provider-om
+export default function RazredDetailsPage({ params }: PageProps) {
+  const [orgSlug, setOrgSlug] = useState<string>("");
+  const [razredId, setRazredId] = useState<number | null>(null);
+
+  // Učitaj params
+  useEffect(() => {
+    params.then(({ orgSlug: slug, id }) => {
+      setOrgSlug(slug);
+      setRazredId(parseInt(id));
+    });
+  }, [params]);
+
+  if (razredId === null) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          <Card>
+            <CardContent className="pt-6">
+              <p className="text-center text-slate-600">Učitavanje...</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ClassSessionProvider razredId={`razred_${razredId}`}>
+      <RazredContent orgSlug={orgSlug} razredId={razredId} />
+    </ClassSessionProvider>
   );
 }

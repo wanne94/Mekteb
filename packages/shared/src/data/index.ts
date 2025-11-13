@@ -10,6 +10,7 @@ export { razredi } from './razredi';
 export { messages } from './messages';
 export { studentNotes } from './notes';
 export { subjectCompletions } from './completions';
+export { sessions } from './sessions';
 
 // Export stepen plans
 export * from './stepenPlans';

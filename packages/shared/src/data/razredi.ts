@@ -62,5 +62,22 @@ export const razredi: Razred[] = [
     ],
     createdAt: "2025-09-02T09:00:00",
   },
+  {
+    id: 5,
+
+    organization_id: "org_1",
+    naziv: "Razred E - Početni nivo",
+    stepen: 1,
+    mualimId: 3,
+    studentIds: [8, 9, 10],
+    subjectIds: [1, 2, 3, 4],
+    oblastiPredmeti: [
+      { oblastNaziv: "Teuhid", subjectId: 1, opis: "Osnove islamskog vjerovanja i šest temelja imana" },
+      { oblastNaziv: "Abdest", subjectId: 2, opis: "Taharet i propisi uzimanja abdesta" },
+      { oblastNaziv: "Namaz", subjectId: 3, opis: "Pet dnevnih namaza i njihovi propisi" },
+      { oblastNaziv: "Kur'an", subjectId: 4, opis: "Učenje Fatihe i kratkih sura" },
+    ],
+    createdAt: "2025-11-06T10:00:00",
+  },
 ];
 

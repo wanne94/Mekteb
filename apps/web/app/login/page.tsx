@@ -115,11 +115,11 @@ export default function LoginPage() {
   // Prikaz odabira organizacije
   if (!selectedOrg) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
         <div className="w-full max-w-5xl">
           <div className="text-center mb-8">
             <div className="flex items-center justify-center gap-3 mb-2">
-              <div className="bg-gradient-to-br from-blue-500 to-indigo-600 p-3 rounded-lg shadow-lg">
+              <div className="bg-blue-500 p-3 rounded-lg shadow-lg">
                 <BookOpen className="w-10 h-10 text-white" strokeWidth={2.5} />
               </div>
               <h1 className="text-4xl font-bold text-gray-900">
@@ -148,7 +148,7 @@ export default function LoginPage() {
 
   // Prikaz login forme za odabranu organizaciju
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <div className="flex items-center justify-between mb-2">
