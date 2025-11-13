@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { OrganizationCard } from "@/components/shared/OrganizationCard";
-import { organizations, authenticateUser, getMembershipByUserAndOrg, type Organization } from "@mekteb/shared";
+import { organizations, type Organization } from "@mekteb/shared";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -66,37 +66,46 @@ export default function LoginPage() {
       return;
     }
 
-    // Autentifikacija korisnika
-    const user = authenticateUser(email, password);
+    try {
+      // Pozovi API za autentifikaciju
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          password,
+          organizationId: selectedOrg.id,
+        }),
+      });
 
-    if (!user) {
-      setError("Pogrešan email ili lozinka");
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.error || 'Greška prilikom prijave');
+        setIsLoading(false);
+        return;
+      }
+
+      // Postavi cookie za middleware
+      const sessionData = {
+        userId: data.user.id,
+        organizationId: data.membership.organizationId,
+        organizationSlug: data.membership.organizationSlug,
+        role: data.membership.role.toLowerCase(),
+      };
+
+      document.cookie = `mekteb_auth_session=${JSON.stringify(sessionData)}; path=/; max-age=86400`;
+
+      // Redirect na organization dashboard sa mappingom role
+      const roleUrl = getRoleUrl(data.membership.role.toLowerCase());
+      router.push(`/org/${data.membership.organizationSlug}/${roleUrl}`);
+    } catch (err) {
+      console.error('Login error:', err);
+      setError('Greška prilikom povezivanja sa serverom');
       setIsLoading(false);
-      return;
     }
-
-    // Provjeri da li korisnik ima pristup ovoj organizaciji
-    const membership = getMembershipByUserAndOrg(user.id, selectedOrg.id);
-
-    if (!membership) {
-      setError("Nemate pristup ovoj organizaciji");
-      setIsLoading(false);
-      return;
-    }
-
-    // Postavi cookie za middleware
-    const sessionData = {
-      userId: user.id,
-      organizationId: selectedOrg.id,
-      organizationSlug: selectedOrg.slug,
-      role: membership.role,
-    };
-
-    document.cookie = `mekteb_auth_session=${JSON.stringify(sessionData)}; path=/; max-age=86400`;
-
-    // Redirect na organization dashboard sa mappingom role
-    const roleUrl = getRoleUrl(membership.role);
-    router.push(`/org/${selectedOrg.slug}/${roleUrl}`);
   };
 
   const handleQuickLogin = (userEmail: string, userPassword: string) => {
