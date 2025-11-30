@@ -4,18 +4,38 @@ import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Mualim, getStudentById } from '@mekteb/shared'
+
+interface MualimStudent {
+  id: string
+  firstName: string
+  lastName: string
+  stepen: number
+  profileImage?: string | null
+}
+
+interface MualimForView {
+  id: number | string
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  profileImage: string
+  students?: MualimStudent[]
+}
 
 interface ViewMualimProfileProps {
-  mualim: Mualim
+  mualim: MualimForView
   orgSlug: string
   showBackButton?: boolean
   backUrl?: string
 }
 
 export function ViewMualimProfile({ mualim, orgSlug, showBackButton, backUrl }: ViewMualimProfileProps) {
-  // Dohvati učenike
-  const students = mualim.studentIds.map(id => getStudentById(id)).filter(Boolean)
+  // Koristi students direktno iz mualim objekta (dolazi iz API-ja)
+  const students = mualim.students || []
+
+  // Izvuci jedinstvene stepene iz učenika
+  const uniqueStepeni = [...new Set(students.map(s => s.stepen))].sort()
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -131,10 +151,10 @@ export function ViewMualimProfile({ mualim, orgSlug, showBackButton, backUrl }: 
                 Predaje stepene
               </label>
               <div className="flex flex-wrap gap-2">
-                {mualim.stepenIds.length > 0 ? (
-                  mualim.stepenIds.map((stepenId) => (
-                    <Badge key={stepenId} variant="secondary">
-                      {stepenId}. stepen
+                {uniqueStepeni.length > 0 ? (
+                  uniqueStepeni.map((stepen) => (
+                    <Badge key={stepen} variant="secondary">
+                      {stepen}. stepen
                     </Badge>
                   ))
                 ) : (

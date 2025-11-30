@@ -1,17 +1,113 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import type { ClassSession } from '@mekteb/shared';
-import {
-  getActiveSessionByRazredId,
-  createSession,
-  updateSession,
-  endSession,
-  updateAttendance,
-  addGradeToSession,
-  addTopicToSession,
-  removeTopicFromSession,
-} from '@mekteb/shared';
+import type { ClassSession, CreateSessionInput, UpdateSessionInput } from '@/types/session';
+
+// TODO: Replace with actual API calls when session API is implemented
+// For now, using local state as placeholder
+const localSessions: Map<string, ClassSession> = new Map();
+
+function getActiveSessionByRazredId(razredId: string): ClassSession | undefined {
+  for (const session of localSessions.values()) {
+    if (session.razredId === razredId && session.status === 'active') {
+      return session;
+    }
+  }
+  return undefined;
+}
+
+function createSession(input: CreateSessionInput): ClassSession {
+  const existingSession = getActiveSessionByRazredId(input.razredId);
+  if (existingSession) {
+    throw new Error('Već postoji aktivna sesija za ovaj razred');
+  }
+
+  const newSession: ClassSession = {
+    id: `session_${Date.now()}`,
+    razredId: input.razredId,
+    mualimId: input.mualimId,
+    status: 'active',
+    startTime: new Date(),
+    attendance: [],
+    topics: input.topics || [],
+    notes: input.notes || '',
+    grades: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  localSessions.set(newSession.id, newSession);
+  return newSession;
+}
+
+function updateSession(sessionId: string, updates: UpdateSessionInput): boolean {
+  const session = localSessions.get(sessionId);
+  if (!session) return false;
+
+  if (updates.attendance) session.attendance = updates.attendance;
+  if (updates.topics) session.topics = updates.topics;
+  if (updates.notes !== undefined) session.notes = updates.notes;
+  if (updates.grades) session.grades = updates.grades;
+  session.updatedAt = new Date();
+
+  localSessions.set(sessionId, session);
+  return true;
+}
+
+function endSession(sessionId: string): boolean {
+  const session = localSessions.get(sessionId);
+  if (!session) return false;
+
+  session.status = 'completed';
+  session.endTime = new Date();
+  session.updatedAt = new Date();
+  localSessions.set(sessionId, session);
+  return true;
+}
+
+function updateAttendance(sessionId: string, studentId: string, present: boolean): boolean {
+  const session = localSessions.get(sessionId);
+  if (!session) return false;
+
+  const existingIndex = session.attendance.findIndex(a => a.studentId === studentId);
+  if (existingIndex >= 0) {
+    session.attendance[existingIndex].present = present;
+  } else {
+    session.attendance.push({ studentId, present });
+  }
+  session.updatedAt = new Date();
+  localSessions.set(sessionId, session);
+  return true;
+}
+
+function addGradeToSession(sessionId: string, studentId: string, grade: number, comment?: string): boolean {
+  const session = localSessions.get(sessionId);
+  if (!session) return false;
+
+  session.grades.push({ studentId, grade, comment });
+  session.updatedAt = new Date();
+  localSessions.set(sessionId, session);
+  return true;
+}
+
+function addTopicToSession(sessionId: string, topic: string): boolean {
+  const session = localSessions.get(sessionId);
+  if (!session || session.topics.includes(topic)) return false;
+
+  session.topics.push(topic);
+  session.updatedAt = new Date();
+  localSessions.set(sessionId, session);
+  return true;
+}
+
+function removeTopicFromSession(sessionId: string, topic: string): boolean {
+  const session = localSessions.get(sessionId);
+  if (!session) return false;
+
+  session.topics = session.topics.filter(t => t !== topic);
+  session.updatedAt = new Date();
+  localSessions.set(sessionId, session);
+  return true;
+}
 
 interface ClassSessionContextValue {
   activeSession: ClassSession | null;

@@ -1,12 +1,12 @@
 "use client"
 
-import { use } from "react"
-import { redirect } from "next/navigation"
+import { use, useEffect, useState, useRef } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
-import { getCurrentSession, canViewMualimProfile } from "@/lib/auth/session"
+import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
 import { ViewMualimProfile } from "@/components/profile-views/ViewMualimProfile"
-import { getMualimById } from '@mekteb/shared'
+import { useMualims, Mualim } from "@/hooks/useMualims"
 
 export default function ModeratorViewMualimPage({
   params
@@ -14,53 +14,76 @@ export default function ModeratorViewMualimPage({
   params: Promise<{ orgSlug: string; id: string }>
 }) {
   const { orgSlug, id } = use(params)
-  const session = getCurrentSession()
+  const router = useRouter()
+  const { user, isLoading: authLoading, isAuthenticated, getOrganizationIdBySlug, getRoleInOrganization } = useAuth()
+  const organizationId = getOrganizationIdBySlug(orgSlug)
+  const userRole = getRoleInOrganization(orgSlug)?.toLowerCase()
+  const { getMualimById } = useMualims({ autoFetch: false })
+  const [mualim, setMualim] = useState<Mualim | null>(null)
+  const [mualimError, setMualimError] = useState(false)
+  const [mualimLoading, setMualimLoading] = useState(false)
+  const hasFetchedRef = useRef(false)
 
-  // Provjeri autentifikaciju
-  if (!session) {
-    redirect(`/org/${orgSlug}/login`)
-  }
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.push("/login")
+    }
+  }, [authLoading, isAuthenticated, router])
 
-  // Provjeri da li je korisnik moderator
-  if (session.role !== "moderator") {
-    redirect(`/org/${orgSlug}/${session.role}`)
-  }
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && userRole && userRole !== "moderator") {
+      router.push(`/org/${orgSlug}/${userRole.toLowerCase()}`)
+    }
+  }, [authLoading, isAuthenticated, userRole, orgSlug, router])
 
-  const mualimId = parseInt(id)
+  // Fetch mualim data
+  useEffect(() => {
+    if (isAuthenticated && userRole === "moderator" && id && organizationId && !hasFetchedRef.current) {
+      hasFetchedRef.current = true
+      setMualimLoading(true)
+      getMualimById(id, organizationId)
+        .then(data => setMualim(data))
+        .catch(() => setMualimError(true))
+        .finally(() => setMualimLoading(false))
+    }
+  }, [isAuthenticated, userRole, id, organizationId, getMualimById])
 
-  // Provjeri dozvolu
-  if (!canViewMualimProfile()) {
+  // Loading state - wait for auth, organizationId, and mualim data
+  const isLoading = authLoading ||
+    (isAuthenticated && userRole === "moderator" && (!organizationId || mualimLoading))
+
+  if (isLoading) {
     return (
-      <>
-        <Header
-          role="moderator"
-          userName={`${session.firstName} ${session.lastName}`}
-          userEmail={session.email}
-          orgSlug={orgSlug}
-        />
-        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-          <div className="max-w-2xl mx-auto">
-            <Card>
-              <CardContent className="pt-6">
-                <p className="text-red-600">Nemate dozvolu da vidite ovaj profil.</p>
-              </CardContent>
-            </Card>
-          </div>
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje...</p>
         </div>
-      </>
+      </div>
     )
   }
 
-  // Dohvati mualima
-  const mualim = getMualimById(mualimId)
+  // Not authenticated
+  if (!isAuthenticated || !user) {
+    return null
+  }
 
-  if (!mualim) {
+  // Wrong role
+  if (userRole !== "moderator") {
+    return null
+  }
+
+  const userName = user.name || user.email || ""
+  const userEmail = user.email || ""
+
+  // Mualim not found
+  if (mualimError || !mualim) {
     return (
       <>
         <Header
           role="moderator"
-          userName={`${session.firstName} ${session.lastName}`}
-          userEmail={session.email}
+          userName={userName}
+          userEmail={userEmail}
           orgSlug={orgSlug}
         />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -76,17 +99,28 @@ export default function ModeratorViewMualimPage({
     )
   }
 
+  // Transform mualim data to match ViewMualimProfile expectations
+  const mualimForView = {
+    id: mualim.id,
+    firstName: mualim.firstName,
+    lastName: mualim.lastName,
+    email: mualim.email,
+    phone: mualim.phone || "",
+    profileImage: mualim.profileImage || "",
+    students: mualim.students,
+  }
+
   return (
     <>
       <Header
         role="moderator"
-        userName={`${session.firstName} ${session.lastName}`}
-        userEmail={session.email}
+        userName={userName}
+        userEmail={userEmail}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <ViewMualimProfile
-          mualim={mualim}
+          mualim={mualimForView}
           orgSlug={orgSlug}
           showBackButton={true}
           backUrl={`/org/${orgSlug}/moderator`}

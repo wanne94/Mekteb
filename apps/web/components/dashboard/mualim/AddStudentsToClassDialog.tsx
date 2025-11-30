@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,62 +13,73 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { Plus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import {
-  getUnassignedStudents,
-  addStudentToClass,
-  stepenNames,
-} from "@mekteb/shared";
+import { useStudents, type Student } from "@/hooks/useStudents";
+import { getStepenLabel } from "@/lib/constants";
 
 interface AddStudentsToClassDialogProps {
-  classId: number;
+  classId: string;
+  organizationId: string;
+  mualimId: string;
   onStudentAdded?: () => void;
 }
 
 export function AddStudentsToClassDialog({
   classId,
+  organizationId,
+  mualimId,
   onStudentAdded,
 }: AddStudentsToClassDialogProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [unassignedStudents, setUnassignedStudents] = useState(() =>
-    getUnassignedStudents()
-  );
+  const { students, fetchStudents, updateStudent } = useStudents({
+    organizationId,
+    autoFetch: false,
+  });
 
-  const handleAddStudent = (studentId: number, studentName: string) => {
-    const success = addStudentToClass(studentId, classId);
+  // Filter unassigned students (mualimId is null)
+  const unassignedStudents = useMemo(() => {
+    return students.filter(student => !student.mualimId);
+  }, [students]);
 
-    if (success) {
+  // Fetch students when dialog opens
+  useEffect(() => {
+    if (isOpen) {
+      fetchStudents();
+    }
+  }, [isOpen, fetchStudents]);
+
+  const handleAddStudent = async (studentId: string, studentName: string) => {
+    try {
+      // Assign student to mualim (which also assigns to class)
+      await updateStudent(studentId, {
+        mualimId: mualimId,
+      });
+
       toast.success("Učenik dodan u razred!", {
         description: `${studentName} je uspješno dodan u razred.`,
       });
 
-      // Refresh listu nesvrstanih učenika
-      setUnassignedStudents(getUnassignedStudents());
+      // Refresh student list
+      await fetchStudents();
 
-      // Pozovi callback za refresh parent komponente
-      if (onStudentAdded) {
-        onStudentAdded();
-      }
+      // Notify parent component
+      onStudentAdded?.();
 
-      // Ako nema više učenika, zatvori dialog
-      const remainingStudents = getUnassignedStudents();
-      if (remainingStudents.length === 0) {
+      // Close dialog if no more unassigned students
+      if (unassignedStudents.length <= 1) {
         setIsOpen(false);
       }
-    } else {
+    } catch (error) {
       toast.error("Greška prilikom dodavanja učenika", {
-        description: "Molimo pokušajte ponovo.",
+        description: error instanceof Error ? error.message : "Molimo pokušajte ponovo.",
       });
     }
   };
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
-    if (open) {
-      // Refresh listu kada se otvori dialog
-      setUnassignedStudents(getUnassignedStudents());
-    }
   };
 
   return (
@@ -89,19 +100,12 @@ export function AddStudentsToClassDialog({
 
         <div className="py-4">
           {unassignedStudents.length === 0 ? (
-            <Card>
-              <CardContent className="py-12">
-                <div className="text-center">
-                  <UserPlus className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">
-                    Nema nesvrstanih učenika
-                  </h3>
-                  <p className="text-muted-foreground">
-                    Svi učenici su već dodijeljeni u razrede.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            <EmptyState
+              icon={UserPlus}
+              title="Nema nesvrstanih učenika"
+              description="Svi učenici su već dodijeljeni u razrede."
+              variant="card"
+            />
           ) : (
             <div className="space-y-3">
               <p className="text-sm text-slate-600 mb-4">
@@ -128,11 +132,7 @@ export function AddStudentsToClassDialog({
                             </p>
                             <div className="flex items-center gap-2 mt-1">
                               <Badge variant="outline" className="text-xs">
-                                {
-                                  stepenNames[
-                                    student.stepen as keyof typeof stepenNames
-                                  ]
-                                }
+                                {getStepenLabel(student.stepen)}
                               </Badge>
                               <span className="text-xs text-slate-600">
                                 {student.parentName} (otac)

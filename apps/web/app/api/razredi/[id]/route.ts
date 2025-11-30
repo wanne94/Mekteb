@@ -61,10 +61,10 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     logger.info(`Updated razred: ${id}`);
     return NextResponse.json(razred);
-  } catch (error: any) {
+  } catch (error) {
     logger.error('Error updating razred:', error);
 
-    if (error.message?.includes('not found')) {
+    if (error instanceof Error && error.message?.includes('not found')) {
       return NextResponse.json({ error: 'Razred not found' }, { status: 404 });
     }
 
@@ -92,10 +92,10 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     logger.info(`Deleted razred: ${id}`);
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error) {
     logger.error('Error deleting razred:', error);
 
-    if (error.message?.includes('not found')) {
+    if (error instanceof Error && error.message?.includes('not found')) {
       return NextResponse.json({ error: 'Razred not found' }, { status: 404 });
     }
 

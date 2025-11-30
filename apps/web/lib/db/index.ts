@@ -12,3 +12,6 @@ export * from './razredi';
 export * from './subjects';
 export * from './messages';
 export * from './notes';
+export * from './users';
+export * from './statistics';
+export * from './materials';

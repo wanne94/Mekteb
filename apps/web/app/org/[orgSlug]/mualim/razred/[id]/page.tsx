@@ -5,17 +5,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  getClassById,
-  getStudentById,
-  calculateProgressPercentage,
-  type Student,
-} from '@mekteb/shared';
 import { ClassStudentsTab } from "@/components/dashboard/mualim/ClassStudentsTab";
-import { ClassSubjectsTab } from "@/components/dashboard/mualim/ClassSubjectsTab";
-import { ClassSessionProvider, useClassSession } from "@/contexts/ClassSessionContext";
-import { StartClassButton, ActiveClassSession } from "@/components/class-session";
 import { useAuth } from "@/hooks/useAuth";
+import { useRazredi, type Razred } from "@/hooks/useRazredi";
+import { useStudents, type Student } from "@/hooks/useStudents";
+import { useLessons } from "@/hooks/useLessons";
+import { calculateProgressPercentage } from "@/lib/utils/progress";
 
 interface PageProps {
   params: Promise<{
@@ -30,55 +25,77 @@ function RazredContent({
   razredId,
 }: {
   orgSlug: string;
-  razredId: number;
+  razredId: string;
 }) {
-  const { session } = useAuth();
-  const {
-    activeSession,
-    isLoading: sessionLoading,
-    startClass,
-    endClass,
-    toggleAttendance,
-    addTopic,
-    removeTopic,
-    updateNotes,
-    addGrade,
-  } = useClassSession();
+  const { user, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
+  const userId = user?.id;
 
-  const [razred, setRazred] = useState<ReturnType<typeof getClassById>>(undefined);
+  const { getRazredById } = useRazredi({
+    organizationId: organizationId || undefined,
+    autoFetch: false
+  });
+  const { students: allStudents, fetchStudents } = useStudents({
+    organizationId: organizationId || undefined,
+    razredId: razredId,
+    autoFetch: false
+  });
+  const { lessons, fetchLessons } = useLessons({
+    stepen: undefined,
+    autoFetch: false
+  });
+
+  const [razred, setRazred] = useState<Razred | null>(null);
   const [students, setStudents] = useState<Student[]>([]);
+  const [loading, setLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
   // Učitaj podatke
   useEffect(() => {
-    const loadedRazred = getClassById(razredId);
-    setRazred(loadedRazred);
+    if (!organizationId) return;
 
-    if (loadedRazred) {
-      const loadedStudents = loadedRazred.studentIds
-        .map((studentId) => getStudentById(studentId))
-        .filter((s): s is Student => s !== undefined);
-      setStudents(loadedStudents);
-    }
-  }, [razredId, refreshKey]);
+    const loadData = async () => {
+      try {
+        setLoading(true);
+        const [loadedRazred] = await Promise.all([
+          getRazredById(razredId, organizationId),
+          fetchStudents(),
+          fetchLessons()
+        ]);
+        setRazred(loadedRazred);
+      } catch (error) {
+        console.error('Failed to load razred:', error);
+        setRazred(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, [razredId, refreshKey, getRazredById, fetchStudents, fetchLessons, organizationId]);
+
+  // Učenici su već filtrirani po razredu kroz useStudents hook
+  useEffect(() => {
+    setStudents(allStudents);
+  }, [allStudents]);
 
   const handleRefresh = () => {
     setRefreshKey(prev => prev + 1);
   };
 
-  const handleStartClass = () => {
-    if (session?.userId) {
-      // Konvertuj user_X u mualim_X
-      const mualimId = session.userId.replace('user_', 'mualim_');
-      startClass(`razred_${razredId}`, mualimId);
-    }
-  };
-
-  const handleEndClass = () => {
-    if (confirm('Da li ste sigurni da želite završiti čas?')) {
-      endClass();
-    }
-  };
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          <Card>
+            <CardContent className="pt-6">
+              <p className="text-center text-slate-600">Učitavanje...</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   if (!razred) {
     return (
@@ -105,10 +122,7 @@ function RazredContent({
       ? Math.round(
           students.reduce((sum, s) => {
             if (!s) return sum;
-            return (
-              sum +
-              calculateProgressPercentage(s.stepen, s.progress)
-            );
+            return sum + calculateProgressPercentage(s.progress);
           }, 0) / students.length
         )
       : 0;
@@ -126,63 +140,17 @@ function RazredContent({
               Stepen {razred.stepen} • {students.length} učenika • Prosječan napredak: {avgProgress}%
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button asChild variant="outline">
-              <Link href={`/org/${orgSlug}/mualim/razred/${razredId}/casovi`}>
-                📅 Historija časova
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href={`/org/${orgSlug}/mualim`}>← Nazad</Link>
-            </Button>
-          </div>
+          <Button asChild variant="outline">
+            <Link href={`/org/${orgSlug}/mualim`}>← Nazad</Link>
+          </Button>
         </div>
 
         {/* Tabs navigacija */}
-        <Tabs defaultValue="class" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8">
-            <TabsTrigger value="class">🎓 Čas</TabsTrigger>
+        <Tabs defaultValue="students" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-8">
             <TabsTrigger value="students">👥 Učenici</TabsTrigger>
-            <TabsTrigger value="subjects">📚 Predmeti</TabsTrigger>
+            <TabsTrigger value="lessons">📚 Lekcije</TabsTrigger>
           </TabsList>
-
-          {/* TAB 0: ČAS */}
-          <TabsContent value="class" className="space-y-6">
-            {sessionLoading ? (
-              <Card>
-                <CardContent className="pt-6">
-                  <p className="text-center text-slate-600">Učitavanje...</p>
-                </CardContent>
-              </Card>
-            ) : activeSession ? (
-              <ActiveClassSession
-                session={activeSession}
-                students={students}
-                onToggleAttendance={toggleAttendance}
-                onAddTopic={addTopic}
-                onRemoveTopic={removeTopic}
-                onNotesChange={updateNotes}
-                onAddGrade={addGrade}
-                onEndClass={handleEndClass}
-              />
-            ) : (
-              <Card>
-                <CardContent className="pt-6 text-center space-y-4">
-                  <div>
-                    <h3 className="text-xl font-semibold mb-2">Nema aktivnog časa</h3>
-                    <p className="text-slate-600">
-                      Započnite čas kako biste mogli evidentirati prisustvo, dodati teme i
-                      ocjenjivati učenike
-                    </p>
-                  </div>
-                  <StartClassButton
-                    razredId={`razred_${razredId}`}
-                    onStartClass={handleStartClass}
-                  />
-                </CardContent>
-              </Card>
-            )}
-          </TabsContent>
 
           {/* TAB 1: UČENICI */}
           <TabsContent value="students" className="space-y-6">
@@ -190,20 +158,32 @@ function RazredContent({
               key={`students-${refreshKey}`}
               students={students}
               razredId={razredId}
+              organizationId={organizationId || ''}
+              mualimId={userId || ''}
               orgSlug={orgSlug}
               onStudentRemoved={handleRefresh}
             />
           </TabsContent>
 
-          {/* TAB 2: PREDMETI */}
-          <TabsContent value="subjects" className="space-y-6">
-            <ClassSubjectsTab
-              key={`subjects-${refreshKey}`}
-              razred={razred}
-              students={students}
-              razredId={razredId}
-              orgSlug={orgSlug}
-            />
+          {/* TAB 2: LEKCIJE */}
+          <TabsContent value="lessons" className="space-y-6">
+            <Card>
+              <CardContent className="pt-6">
+                <h3 className="text-lg font-semibold mb-4">Lekcije za {razred.stepen}. stepen</h3>
+                <div className="space-y-2">
+                  {lessons
+                    .filter(l => l.stepen === razred.stepen)
+                    .map(lesson => (
+                      <div key={lesson.id} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <span>{lesson.title}</span>
+                      </div>
+                    ))}
+                  {lessons.filter(l => l.stepen === razred.stepen).length === 0 && (
+                    <p className="text-slate-500 text-center py-4">Nema lekcija za ovaj stepen</p>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
@@ -214,17 +194,17 @@ function RazredContent({
 // Glavna komponenta sa Provider-om
 export default function RazredDetailsPage({ params }: PageProps) {
   const [orgSlug, setOrgSlug] = useState<string>("");
-  const [razredId, setRazredId] = useState<number | null>(null);
+  const [razredId, setRazredId] = useState<string | null>(null);
 
   // Učitaj params
   useEffect(() => {
     params.then(({ orgSlug: slug, id }) => {
       setOrgSlug(slug);
-      setRazredId(parseInt(id));
+      setRazredId(id); // ID je sada string (npr. "razred_1")
     });
   }, [params]);
 
-  if (razredId === null) {
+  if (!razredId) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <div className="max-w-7xl mx-auto">
@@ -238,9 +218,5 @@ export default function RazredDetailsPage({ params }: PageProps) {
     );
   }
 
-  return (
-    <ClassSessionProvider razredId={`razred_${razredId}`}>
-      <RazredContent orgSlug={orgSlug} razredId={razredId} />
-    </ClassSessionProvider>
-  );
+  return <RazredContent orgSlug={orgSlug} razredId={razredId} />;
 }

@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,29 +12,47 @@ import {
   BookOpen,
   Settings
 } from 'lucide-react';
-import {
-  organizations,
-  userAccounts,
-  organizationMemberships,
-  getOrganizationStats
-} from '@mekteb/shared';
+import { useOrganizations } from '@/hooks/useOrganizations';
+import { useUsers } from '@/hooks/useUsers';
+import { useStatistics } from '@/hooks/useStatistics';
 
 export default function SuperAdminDashboard() {
+  // Hooks za podatke
+  const { organizations, loading: orgsLoading } = useOrganizations();
+  const { users, loading: usersLoading } = useUsers();
+  const { statistics, loading: statsLoading } = useStatistics();
+
   // Calculate global statistics
   const totalOrganizations = organizations.filter(org => org.status === 'active').length;
-  const totalUsers = userAccounts.filter(user => user.status === 'active').length;
+  const totalUsers = users.length;
 
-  // Count by role
-  const moderatorCount = organizationMemberships.filter(m => m.role === 'moderator').length;
-  const mualimiCount = organizationMemberships.filter(m => m.role === 'mualim').length;
-  const parentsCount = organizationMemberships.filter(m => m.role === 'parent').length;
-  const studentsCount = organizationMemberships.filter(m => m.role === 'dijete').length;
+  // Placeholder counts - trebat će implementirati kroz API
+  const moderatorCount = statistics?.moderators || 0;
+  const mualimiCount = statistics?.mualims || 0;
+  const parentsCount = statistics?.parents || 0;
+  const studentsCount = statistics?.students || 0;
 
-  // Get organization stats
+  // Get organization stats - za sada placeholder
   const orgStats = organizations.map(org => ({
     ...org,
-    stats: getOrganizationStats(org.id)
+    stats: {
+      students: 0,
+      mualimi: 0,
+      parents: 0,
+      total_members: 0
+    }
   }));
+
+  if (orgsLoading || usersLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6">

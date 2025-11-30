@@ -57,6 +57,28 @@ export async function getParentById(
 }
 
 /**
+ * Dohvati roditelja po userId (iz sesije)
+ */
+export async function getParentByUserId(
+  userId: string,
+  organizationId: string
+): Promise<Parent | null> {
+  return prisma.parent.findFirst({
+    where: {
+      userId,
+      organizationId,
+    },
+    include: {
+      children: {
+        include: {
+          mualim: true,
+        },
+      },
+    },
+  });
+}
+
+/**
  * Kreiraj novog roditelja
  */
 export async function createParent(data: CreateParentInput): Promise<Parent> {

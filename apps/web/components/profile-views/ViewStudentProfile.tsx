@@ -4,20 +4,42 @@ import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Student, getMualimById } from '@mekteb/shared'
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen"
+
+interface Mualim {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  profileImage?: string | null;
+}
+
+interface Student {
+  id: string;
+  firstName: string;
+  lastName: string;
+  parentName: string;
+  dateOfBirth: string;
+  city?: string;
+  phone?: string;
+  stepen: number;
+  profileImage?: string | null;
+  mualimId?: string;
+  progress?: Record<string, unknown>;
+  badges?: string[];
+  notes?: string;
+}
 
 interface ViewStudentProfileProps {
   student: Student
+  mualim?: Mualim | null
   orgSlug: string
   showBackButton?: boolean
   backUrl?: string
   viewerRole?: string
 }
 
-export function ViewStudentProfile({ student, orgSlug, showBackButton, backUrl, viewerRole }: ViewStudentProfileProps) {
-  // Dohvati mualima
-  const mualim = getMualimById(student.mualimId)
+export function ViewStudentProfile({ student, mualim, orgSlug, showBackButton, backUrl, viewerRole }: ViewStudentProfileProps) {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">

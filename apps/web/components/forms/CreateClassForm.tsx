@@ -11,7 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { mualims, stepenNames } from "@mekteb/shared"
+import { useMualims } from "@/hooks/useMualims"
+import { useAuth } from "@/hooks/useAuth"
+import { stepenNames } from "@/lib/constants"
 
 interface CreateClassFormProps {
   onSubmit: (data: ClassFormData) => void
@@ -25,6 +27,9 @@ export interface ClassFormData {
 }
 
 export function CreateClassForm({ onSubmit, onCancel }: CreateClassFormProps) {
+  const { organizationId } = useAuth()
+  const { mualims } = useMualims({ organizationId: organizationId || undefined })
+
   const [formData, setFormData] = React.useState<ClassFormData>({
     naziv: "",
     stepen: 1,
@@ -125,7 +130,7 @@ export function CreateClassForm({ onSubmit, onCancel }: CreateClassFormProps) {
               <SelectContent>
                 <SelectItem value="0">Bez mualima (dodijeliti kasnije)</SelectItem>
                 {mualims.map((mualim) => (
-                  <SelectItem key={mualim.id} value={mualim.id.toString()}>
+                  <SelectItem key={mualim.id} value={mualim.id}>
                     {mualim.firstName} {mualim.lastName}
                   </SelectItem>
                 ))}

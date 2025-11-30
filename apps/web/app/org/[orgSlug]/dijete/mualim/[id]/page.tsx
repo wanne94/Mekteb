@@ -1,12 +1,12 @@
 "use client"
 
-import { use } from "react"
-import { redirect } from "next/navigation"
+import { use, useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
-import { getCurrentSession, getLegacyUserId } from "@/lib/auth/session"
+import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
 import { ViewMualimProfile } from "@/components/profile-views/ViewMualimProfile"
-import { getMualimById, getStudentById } from '@mekteb/shared'
+import { useMualims, Mualim } from "@/hooks/useMualims"
 
 export default function StudentViewMualimPage({
   params
@@ -14,57 +14,66 @@ export default function StudentViewMualimPage({
   params: Promise<{ orgSlug: string; id: string }>
 }) {
   const { orgSlug, id } = use(params)
-  const session = getCurrentSession()
+  const router = useRouter()
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { getMualimById, loading: mualimLoading } = useMualims({ autoFetch: false })
+  const [mualim, setMualim] = useState<Mualim | null>(null)
+  const [mualimError, setMualimError] = useState(false)
 
-  // Provjeri autentifikaciju
-  if (!session) {
-    redirect(`/org/${orgSlug}/login`)
-  }
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.push("/login")
+    }
+  }, [authLoading, isAuthenticated, router])
 
-  // Provjeri da li je korisnik učenik
-  if (session.role !== "dijete") {
-    redirect(`/org/${orgSlug}/${session.role}`)
-  }
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && user?.role && user.role !== "dijete") {
+      router.push(`/org/${orgSlug}/${user.role}`)
+    }
+  }, [authLoading, isAuthenticated, user?.role, orgSlug, router])
 
-  const mualimId = parseInt(id)
+  // Fetch mualim data
+  useEffect(() => {
+    if (isAuthenticated && user?.role === "dijete" && id) {
+      getMualimById(id)
+        .then(data => setMualim(data))
+        .catch(() => setMualimError(true))
+    }
+  }, [isAuthenticated, user?.role, id, getMualimById])
 
-  // Dohvati učenika (koristimo getLegacyUserId za kompatibilnost sa number ID-ovima)
-  const studentId = getLegacyUserId();
-  const student = getStudentById(studentId)
-
-  // Provjeri da li je ovo zaista mualim ovog učenika
-  if (!student || student.mualimId !== mualimId) {
+  // Loading state
+  if (authLoading || mualimLoading) {
     return (
-      <>
-        <Header
-          role="dijete"
-          userName={`${session.firstName} ${session.lastName}`}
-          userEmail={session.email}
-          orgSlug={orgSlug}
-        />
-        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-          <div className="max-w-2xl mx-auto">
-            <Card>
-              <CardContent className="pt-6">
-                <p className="text-red-600">Nemate dozvolu da vidite ovaj profil. Možete vidjeti samo profil vašeg mualima.</p>
-              </CardContent>
-            </Card>
-          </div>
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje...</p>
         </div>
-      </>
+      </div>
     )
   }
 
-  // Dohvati mualima
-  const mualim = getMualimById(mualimId)
+  // Not authenticated
+  if (!isAuthenticated || !user) {
+    return null
+  }
 
-  if (!mualim) {
+  // Wrong role
+  if (user.role !== "dijete") {
+    return null
+  }
+
+  const userName = user.name || user.email || ""
+  const userEmail = user.email || ""
+
+  // Mualim not found or access denied
+  if (mualimError || !mualim) {
     return (
       <>
         <Header
           role="dijete"
-          userName={`${session.firstName} ${session.lastName}`}
-          userEmail={session.email}
+          userName={userName}
+          userEmail={userEmail}
           orgSlug={orgSlug}
         />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -80,17 +89,27 @@ export default function StudentViewMualimPage({
     )
   }
 
+  // Transform mualim data to match ViewMualimProfile expectations
+  const mualimForView = {
+    id: parseInt(mualim.id) || 0,
+    firstName: mualim.firstName,
+    lastName: mualim.lastName,
+    email: mualim.email,
+    phone: mualim.phone || "",
+    profileImage: mualim.profileImage || "",
+  }
+
   return (
     <>
       <Header
         role="dijete"
-        userName={`${session.firstName} ${session.lastName}`}
-        userEmail={session.email}
+        userName={userName}
+        userEmail={userEmail}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <ViewMualimProfile
-          mualim={mualim}
+          mualim={mualimForView}
           orgSlug={orgSlug}
           showBackButton={true}
           backUrl={`/org/${orgSlug}/dijete`}

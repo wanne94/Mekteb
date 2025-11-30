@@ -4,18 +4,34 @@ import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Parent, getStudentById } from '@mekteb/shared'
+
+interface Child {
+  id: string;
+  firstName: string;
+  lastName: string;
+  stepen: number;
+  dateOfBirth?: string;
+  profileImage?: string | null;
+}
+
+interface Parent {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  profileImage?: string | null;
+}
 
 interface ViewParentProfileProps {
   parent: Parent
+  children?: Child[]
   orgSlug: string
   showBackButton?: boolean
   backUrl?: string
 }
 
-export function ViewParentProfile({ parent, orgSlug, showBackButton, backUrl }: ViewParentProfileProps) {
-  // Dohvati djecu
-  const children = parent.childrenIds.map(id => getStudentById(id)).filter(Boolean)
+export function ViewParentProfile({ parent, children = [], orgSlug, showBackButton, backUrl }: ViewParentProfileProps) {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">

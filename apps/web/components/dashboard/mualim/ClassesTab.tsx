@@ -24,60 +24,83 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Razred,
-  Student,
-  createClass,
-  updateClass,
-  calculateProgressPercentage,
-} from "@mekteb/shared";
+import { useRazredi, type Razred } from "@/hooks/useRazredi";
+import { toast } from "sonner";
+import { getStepenLabel } from "@/lib/constants";
+import { calculateProgressPercentage } from "@/lib/utils/progress";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { School, Users, TrendingUp } from "lucide-react";
 
 interface ClassesTabProps {
   classes: Razred[];
-  students: Student[];
-  mualimId: number;
+  mualimId: string;
+  organizationId: string;
   orgSlug: string;
   onClassCreated?: () => void;
   onClassUpdated?: () => void;
 }
 
+
 export function ClassesTab({
   classes,
-  students,
   mualimId,
+  organizationId,
   orgSlug,
   onClassCreated,
   onClassUpdated,
 }: ClassesTabProps) {
+  const { createRazred, updateRazred, deleteRazred } = useRazredi({
+    organizationId,
+    mualimId,
+    autoFetch: false,
+  });
+
   // State za kreiranje novog razreda
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [newClassName, setNewClassName] = useState("");
   const [newClassStepen, setNewClassStepen] = useState<string>("");
+  const [isCreating, setIsCreating] = useState(false);
 
   // State za uređivanje razreda
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [editingClass, setEditingClass] = useState<Razred | null>(null);
   const [editClassName, setEditClassName] = useState("");
   const [editClassStepen, setEditClassStepen] = useState<string>("");
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  const handleCreateClass = () => {
+  const handleCreateClass = async () => {
     if (!newClassName || !newClassStepen) {
-      alert("Molimo popunite sva polja!");
+      toast.error("Molimo popunite sva polja!");
       return;
     }
 
-    const stepen = parseInt(newClassStepen) as 1 | 2 | 3 | 4 | 5;
-    createClass(mualimId, newClassName, stepen);
-    alert(`Razred "${newClassName}" uspješno kreiran!`);
+    setIsCreating(true);
 
-    // Reset i zatvori dialog
-    setNewClassName("");
-    setNewClassStepen("");
-    setIsCreateDialogOpen(false);
+    try {
+      const stepen = parseInt(newClassStepen);
+      await createRazred({
+        organizationId,
+        naziv: newClassName,
+        stepen,
+        mualimId,
+      });
 
-    // Notify parent component
-    onClassCreated?.();
+      toast.success(`Razred "${newClassName}" uspješno kreiran!`);
+
+      // Reset i zatvori dialog
+      setNewClassName("");
+      setNewClassStepen("");
+      setIsCreateDialogOpen(false);
+
+      // Notify parent component
+      onClassCreated?.();
+    } catch (error) {
+      toast.error("Greška pri kreiranju razreda", {
+        description: error instanceof Error ? error.message : "Pokušajte ponovo",
+      });
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   const handleOpenEditDialog = (razred: Razred) => {
@@ -87,27 +110,35 @@ export function ClassesTab({
     setIsEditDialogOpen(true);
   };
 
-  const handleUpdateClass = () => {
+  const handleUpdateClass = async () => {
     if (!editingClass || !editClassName || !editClassStepen) {
-      alert("Molimo popunite sva polja!");
+      toast.error("Molimo popunite sva polja!");
       return;
     }
 
-    const updates = {
-      naziv: editClassName,
-      stepen: parseInt(editClassStepen) as 1 | 2 | 3 | 4 | 5,
-    };
+    setIsUpdating(true);
 
-    const success = updateClass(editingClass.id, updates);
-    if (success) {
-      alert(`Razred "${editClassName}" uspješno ažuriran!`);
+    try {
+      const stepen = parseInt(editClassStepen);
+      await updateRazred(editingClass.id, {
+        naziv: editClassName,
+        stepen,
+      });
+
+      toast.success(`Razred "${editClassName}" uspješno ažuriran!`);
+
+      // Reset i zatvori dialog
       setIsEditDialogOpen(false);
       setEditingClass(null);
 
       // Notify parent component
       onClassUpdated?.();
-    } else {
-      alert("Greška pri ažuriranju razreda!");
+    } catch (error) {
+      toast.error("Greška pri ažuriranju razreda", {
+        description: error instanceof Error ? error.message : "Pokušajte ponovo",
+      });
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -160,10 +191,16 @@ export function ClassesTab({
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
+              <Button
+                variant="outline"
+                onClick={() => setIsCreateDialogOpen(false)}
+                disabled={isCreating}
+              >
                 Otkaži
               </Button>
-              <Button onClick={handleCreateClass}>Kreiraj razred</Button>
+              <Button onClick={handleCreateClass} disabled={isCreating}>
+                {isCreating ? "Kreiram..." : "Kreiraj razred"}
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -171,31 +208,28 @@ export function ClassesTab({
 
       {/* Razredi */}
       {classes.length === 0 ? (
-        <div className="text-center py-12 border-2 border-dashed rounded-lg">
-          <School className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-          <h3 className="text-lg font-semibold mb-2">Nema kreiranih razreda</h3>
-          <p className="text-muted-foreground mb-4">
-            Kreirajte svoj prvi razred da biste počeli sa radom
-          </p>
-          <Button onClick={() => setIsCreateDialogOpen(true)}>
-            Kreiraj prvi razred
-          </Button>
-        </div>
+        <EmptyState
+          icon={School}
+          title="Nema kreiranih razreda"
+          description="Kreirajte svoj prvi razred da biste počeli sa radom"
+          action={
+            <Button onClick={() => setIsCreateDialogOpen(true)}>
+              Kreiraj prvi razred
+            </Button>
+          }
+        />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {classes.map((razred) => {
-            const classStudents = students.filter((s) =>
-              razred.studentIds.includes(s.id)
-            );
+            // Koristi razredStudents relaciju za broj učenika
+            const studentCount = razred.razredStudents?.length || 0;
+
             const avgProgress =
-              classStudents.length > 0
+              studentCount > 0
                 ? Math.round(
-                    classStudents.reduce((sum, s) => {
-                      return (
-                        sum +
-                        calculateProgressPercentage(s.stepen, s.progress)
-                      );
-                    }, 0) / classStudents.length
+                    (razred.razredStudents || []).reduce((sum, rs) => {
+                      return sum + calculateProgressPercentage(rs.student.progress);
+                    }, 0) / studentCount
                   )
                 : 0;
 
@@ -208,11 +242,7 @@ export function ClassesTab({
                         {razred.naziv}
                       </CardTitle>
                       <Badge variant="secondary">
-                        {razred.stepen === 1 && "I Stepen"}
-                        {razred.stepen === 2 && "II Stepen"}
-                        {razred.stepen === 3 && "III Stepen"}
-                        {razred.stepen === 4 && "IV Stepen"}
-                        {razred.stepen === 5 && "V Stepen"}
+                        {getStepenLabel(razred.stepen)}
                       </Badge>
                     </div>
                   </div>
@@ -224,7 +254,7 @@ export function ClassesTab({
                       <Users className="w-4 h-4 text-blue-600" />
                       <div>
                         <p className="text-xs text-muted-foreground">Učenici</p>
-                        <p className="text-sm font-semibold">{razred.studentIds.length}</p>
+                        <p className="text-sm font-semibold">{studentCount}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 p-2 bg-slate-50 rounded">
@@ -243,25 +273,6 @@ export function ClassesTab({
                       <span>{avgProgress}%</span>
                     </div>
                     <Progress value={avgProgress} className="h-2" />
-                  </div>
-
-                  {/* Oblasti/Predmeti */}
-                  <div>
-                    <p className="text-xs font-medium text-muted-foreground mb-2">
-                      Oblasti ({razred.oblastiPredmeti.length})
-                    </p>
-                    <div className="flex flex-wrap gap-1">
-                      {razred.oblastiPredmeti.slice(0, 3).map((oblast, index) => (
-                        <Badge key={index} variant="outline" className="text-xs">
-                          {oblast.oblastNaziv}
-                        </Badge>
-                      ))}
-                      {razred.oblastiPredmeti.length > 3 && (
-                        <Badge variant="outline" className="text-xs">
-                          +{razred.oblastiPredmeti.length - 3}
-                        </Badge>
-                      )}
-                    </div>
                   </div>
 
                   {/* Actions */}
@@ -320,10 +331,16 @@ export function ClassesTab({
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>
+            <Button
+              variant="outline"
+              onClick={() => setIsEditDialogOpen(false)}
+              disabled={isUpdating}
+            >
               Otkaži
             </Button>
-            <Button onClick={handleUpdateClass}>Sačuvaj promjene</Button>
+            <Button onClick={handleUpdateClass} disabled={isUpdating}>
+              {isUpdating ? "Sačuvavam..." : "Sačuvaj promjene"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { getActiveOrganizations } from "@mekteb/shared"
+import { useOrganizations } from "@/hooks/useOrganizations"
 
 interface EnrollStudentFormProps {
   onSubmit: (data: StudentFormData) => void
@@ -64,7 +64,7 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
   })
 
   const [errors, setErrors] = React.useState<Partial<Record<keyof StudentFormData, string>>>({})
-  const organizations = getActiveOrganizations()
+  const { organizations } = useOrganizations()
 
   const handleChange = (field: keyof StudentFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))

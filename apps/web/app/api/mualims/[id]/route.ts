@@ -62,10 +62,10 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
     logger.info(`Updated mualim: ${id}`);
     return NextResponse.json(mualim);
-  } catch (error: any) {
+  } catch (error) {
     logger.error('Error updating mualim:', error);
 
-    if (error.message?.includes('not found')) {
+    if (error instanceof Error && error.message?.includes('not found')) {
       return NextResponse.json({ error: 'Mualim not found' }, { status: 404 });
     }
 
@@ -93,10 +93,10 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     logger.info(`Deleted mualim: ${id}`);
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error) {
     logger.error('Error deleting mualim:', error);
 
-    if (error.message?.includes('not found')) {
+    if (error instanceof Error && error.message?.includes('not found')) {
       return NextResponse.json({ error: 'Mualim not found' }, { status: 404 });
     }
 

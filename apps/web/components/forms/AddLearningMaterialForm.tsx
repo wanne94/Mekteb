@@ -20,26 +20,32 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { LearningMaterialType, addMaterial } from "@mekteb/shared";
+import { useMaterials, MaterialType } from "@/hooks/useMaterials";
 import { FileImage, FileText, Link2, Upload } from "lucide-react";
 
+type LearningMaterialType = "text" | "link" | "image" | "pdf";
+
 interface AddLearningMaterialFormProps {
-  classId: number;
-  oblastNaziv: string;
-  subjectId: number;
-  mualimId: number;
-  orgId: string;
+  subjectId: string;
+  razredId?: string;
+  orgSlug: string;
   isOpen: boolean;
   onSuccess: () => void;
   onCancel: () => void;
 }
 
+// Map local type to API type
+const typeToApiType: Record<LearningMaterialType, MaterialType> = {
+  text: "TEXT",
+  link: "LINK",
+  image: "IMAGE",
+  pdf: "PDF",
+};
+
 export function AddLearningMaterialForm({
-  classId,
-  oblastNaziv,
   subjectId,
-  mualimId,
-  orgId,
+  razredId,
+  orgSlug,
   isOpen,
   onSuccess,
   onCancel,
@@ -52,6 +58,8 @@ export function AddLearningMaterialForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
+  const { createMaterial } = useMaterials({ organizationId: orgSlug, autoFetch: false });
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -62,7 +70,7 @@ export function AddLearningMaterialForm({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
@@ -93,18 +101,17 @@ export function AddLearningMaterialForm({
 
     // Dodaj materijal
     try {
-      const newMaterial = addMaterial({
-        classId,
-        oblastNaziv,
+      const newMaterial = await createMaterial({
+        organizationId: orgSlug,
+        razredId: razredId,
         subjectId,
-        type,
+        type: typeToApiType[type],
         title: title.trim(),
         description: description.trim() || undefined,
         content: content.trim() || undefined,
         fileUrl: fileUrl || undefined,
         thumbnailUrl: type === "image" ? fileUrl : undefined,
-        uploadedBy: mualimId,
-        organization_id: orgId,
+        uploadedBy: "", // Will be set by API based on session
       });
 
       console.log("Material added:", newMaterial);

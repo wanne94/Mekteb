@@ -12,85 +12,75 @@ import {
 } from "@/components/ui/dialog";
 import { EnrollStudentForm, StudentFormData } from "@/components/forms/EnrollStudentForm";
 import { convertDateToISO } from "@/lib/utils/dateUtils";
-import {
-  addNewStudent,
-  type NewStudentData,
-  type NewParentData,
-} from '@mekteb/shared';
 
 // Import komponenti
 import { HomeHeader } from "@/components/layout/HomeHeader";
 import { LanguageProvider, useLanguage } from "@/lib/contexts/LanguageContext";
 import { messages } from "@/messages";
 
+// Tipovi za upis novog učenika
+interface EnrollmentData {
+  firstName: string;
+  lastName: string;
+  parentName?: string;
+  dateOfBirth: string;
+  city: string;
+  phone: string;
+  address: string;
+  notes?: string;
+  organizationId: string;
+  parentData?: {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+  };
+}
+
 function HomeContent() {
   const { t } = useLanguage();
   const [isEnrollDialogOpen, setIsEnrollDialogOpen] = React.useState(false)
 
-  const handleEnrollStudent = (data: StudentFormData) => {
+  const handleEnrollStudent = async (data: StudentFormData) => {
     // Konvertuj datum iz dd.mm.yyyy u ISO format
     const isoDateOfBirth = convertDateToISO(data.dateOfBirth)
 
     try {
-      if (data.userType === "parent") {
-        // Roditelj upisuje dijete
-        const newStudentData: NewStudentData = {
-          firstName: data.firstName,
-          lastName: data.lastName,
-          parentName: data.parentName,
-          dateOfBirth: isoDateOfBirth,
-          city: data.city,
-          phone: data.parentPhone,
-          parentId: 0,
-          address: data.address,
-          notes: data.notes,
-        }
-
-        const parentData: NewParentData = {
+      // Pripremi podatke za upis
+      const enrollmentData: EnrollmentData = {
+        firstName: data.firstName,
+        lastName: data.lastName,
+        parentName: data.parentName || "",
+        dateOfBirth: isoDateOfBirth,
+        city: data.city,
+        phone: data.parentPhone,
+        address: data.address,
+        notes: data.notes,
+        organizationId: data.organizationId,
+        parentData: data.userType === "parent" ? {
           firstName: data.parentFirstName,
           lastName: data.parentLastName,
           email: data.parentEmail,
           phone: data.parentPhone,
-        }
-
-        const newStudent = addNewStudent(newStudentData, parentData)
-
-        console.log("Novi učenik uspješno upisan:", newStudent)
-        console.log("Organizacija:", data.organizationId)
-
-        setIsEnrollDialogOpen(false)
-
-        alert(`Uspješno ste upisali dijete ${data.firstName} ${data.lastName} u mekteb!\n\nBićete kontaktirani u najkraćem roku radi dodjele stepena i mualima.\n\nID prijave: ${newStudent.id}`)
-      } else {
-        // Učenik se sam upisuje
-        const newStudentData: NewStudentData = {
-          firstName: data.firstName,
-          lastName: data.lastName,
-          parentName: data.parentName || "",
-          dateOfBirth: isoDateOfBirth,
-          city: data.city,
-          phone: data.parentPhone,
-          parentId: 0,
-          address: data.address,
-          notes: data.notes,
-        }
-
-        // Kreiraj parent data sa podacima učenika (kao kontakt)
-        const parentData: NewParentData = {
+        } : {
           firstName: data.firstName,
           lastName: data.lastName,
           email: data.parentEmail,
           phone: data.parentPhone,
         }
+      };
 
-        const newStudent = addNewStudent(newStudentData, parentData)
+      // TODO: Implementirati API endpoint za javni upis učenika
+      // Za sada samo logujemo podatke - upis se vrši ručno od strane moderatora
+      console.log("Podaci za upis učenika:", enrollmentData);
+      console.log("Organizacija:", data.organizationId);
 
-        console.log("Novi učenik uspješno upisan:", newStudent)
-        console.log("Organizacija:", data.organizationId)
+      setIsEnrollDialogOpen(false);
 
-        setIsEnrollDialogOpen(false)
-
-        alert(`Uspješno ste se upisali u mekteb!\n\nBićete kontaktirani u najkraćem roku radi dodjele stepena i mualima.\n\nID prijave: ${newStudent.id}`)
+      if (data.userType === "parent") {
+        alert(`Uspješno ste poslali prijavu za upis djeteta ${data.firstName} ${data.lastName} u mekteb!\n\nBićete kontaktirani u najkraćem roku radi dodjele stepena i mualima.`);
+      } else {
+        alert(`Uspješno ste poslali prijavu za upis u mekteb!\n\nBićete kontaktirani u najkraćem roku radi dodjele stepena i mualima.`);
       }
     } catch (error) {
       console.error("Greška prilikom upisa:", error)

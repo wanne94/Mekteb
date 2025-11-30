@@ -1,34 +1,65 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useRazredi } from "@/hooks/useRazredi";
+import { useMualims } from "@/hooks/useMualims";
 import { Header } from "@/components/layout/Header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  getStudentsByMualimId,
-  getClassesByMualimId,
-} from '@mekteb/shared';
 import { ClassesTab } from "@/components/dashboard/mualim/ClassesTab";
 import { MessagesTab } from "@/components/dashboard/mualim/MessagesTab";
+import { NaredniTerminCard } from "@/components/shared/NaredniTerminCard";
 
 export default function MualimPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const { session, isLoading } = useAuth();
-  const mualimId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
+  const { session, isLoading, getOrganizationIdBySlug } = useAuth();
+  const { getMualimByUserId } = useMualims();
+  const getMualimByUserIdRef = useRef(getMualimByUserId);
+  getMualimByUserIdRef.current = getMualimByUserId;
+
+  // Get current user's mualim ID and organization ID from session
+  const userId = session?.user?.id;
+  const [mualimId, setMualimId] = useState<string | null>(null);
+  // Get organizationId from URL slug
+  const organizationId = getOrganizationIdBySlug(orgSlug);
+
+  useEffect(() => {
+    async function fetchMualimId() {
+      if (userId && organizationId) {
+        // Fetch the actual mualim record for this user
+        try {
+          console.log('Fetching mualim for userId:', userId, 'organizationId:', organizationId);
+          const mualim = await getMualimByUserIdRef.current(userId, organizationId);
+          if (mualim) {
+            console.log('Found mualim:', mualim.id);
+            setMualimId(mualim.id);
+          }
+        } catch (error) {
+          // Mualim not found - might be logged in with different user type
+          console.log('Mualim not found for this user in this organization');
+        }
+      }
+    }
+    fetchMualimId();
+  }, [userId, organizationId]);
+
+  const { razredi: myClasses, loading: razrediLoading } = useRazredi({
+    organizationId: organizationId || undefined,
+    mualimId: mualimId || undefined,
+    autoFetch: !!organizationId && !!mualimId,
+  });
 
   // State za refresh komponenti nakon promjena
   const [refreshKey, setRefreshKey] = useState(0);
-
-  // Učitaj podatke
-  const myStudents = getStudentsByMualimId(mualimId);
-  const myClasses = getClassesByMualimId(mualimId);
 
   const handleRefresh = () => {
     setRefreshKey(prev => prev + 1);
   };
 
   // Loading state
-  if (isLoading) {
+  const loading = isLoading || razrediLoading || !mualimId || !organizationId;
+
+  if (loading) {
     return (
       <>
         <Header
@@ -49,8 +80,8 @@ export default function MualimPage({ params }: { params: Promise<{ orgSlug: stri
     <>
       <Header
         role="mualim"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
+        userName={session?.user ? `${session.user.name}` : undefined}
+        userEmail={session?.user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -61,9 +92,15 @@ export default function MualimPage({ params }: { params: Promise<{ orgSlug: stri
               Mualim Dashboard
             </h1>
             <p className="text-slate-600">
-              {session?.firstName} {session?.lastName}
+              {session?.user?.name}
             </p>
           </div>
+
+          {/* Naredni termin - statistika odsustva */}
+          <NaredniTerminCard
+            organizationId={organizationId}
+            mualimId={mualimId}
+          />
 
           {/* Tabs navigacija */}
           <Tabs defaultValue="classes" className="w-full">
@@ -77,8 +114,8 @@ export default function MualimPage({ params }: { params: Promise<{ orgSlug: stri
               <ClassesTab
                 key={`classes-${refreshKey}`}
                 classes={myClasses}
-                students={myStudents}
                 mualimId={mualimId}
+                organizationId={organizationId}
                 orgSlug={orgSlug}
                 onClassCreated={handleRefresh}
                 onClassUpdated={handleRefresh}
@@ -90,6 +127,7 @@ export default function MualimPage({ params }: { params: Promise<{ orgSlug: stri
               <MessagesTab
                 key={`messages-${refreshKey}`}
                 mualimId={mualimId}
+                organizationId={organizationId}
               />
             </TabsContent>
           </Tabs>

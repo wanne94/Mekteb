@@ -2,34 +2,45 @@
 
 import * as React from "react"
 import { Header } from "@/components/layout/Header"
-import { getCurrentSession } from "@/lib/auth/session"
+import { useAuth } from "@/hooks/useAuth"
+import { useParents } from "@/hooks/useParents"
+import { useStudents } from "@/hooks/useStudents"
 import { formatDateShort } from "@/lib/utils/dateUtils"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { AssignChildToParentDialog } from "@/components/dialogs/AssignChildToParentDialog"
-import {
-  getAllParentsWithChildren,
-  getStudentsWithoutParent,
-  getParentsWithoutChildren,
-  students,
-  removeChildFromParent,
-} from "@mekteb/shared"
 
 export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const session = getCurrentSession()
+  const { user, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
+
+  const { parents, loading: parentsLoading } = useParents(organizationId || undefined);
+  const { students, loading: studentsLoading } = useStudents(organizationId || undefined);
+
   const [dialogOpen, setDialogOpen] = React.useState(false)
-  const [dialogParentId, setDialogParentId] = React.useState<number | undefined>(undefined)
-  const [dialogChildId, setDialogChildId] = React.useState<number | undefined>(undefined)
+  const [dialogParentId, setDialogParentId] = React.useState<string | undefined>(undefined)
+  const [dialogChildId, setDialogChildId] = React.useState<string | undefined>(undefined)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [refresh, setRefresh] = React.useState(false)
 
-  // Podaci za prikaz
-  const parentsWithChildren = getAllParentsWithChildren()
-  const studentsWithoutParent = getStudentsWithoutParent()
-  const parentsWithoutChildren = getParentsWithoutChildren()
+  // Podaci za prikaz - izračunati iz hook podataka
+  const parentsWithChildren = React.useMemo(() => {
+    return parents.map(parent => ({
+      parent,
+      children: students.filter(s => s.parentId === parent.id)
+    }));
+  }, [parents, students]);
+
+  const studentsWithoutParent = React.useMemo(() => {
+    return students.filter(s => !s.parentId);
+  }, [students]);
+
+  const parentsWithoutChildren = React.useMemo(() => {
+    return parents.filter(p => !students.some(s => s.parentId === p.id));
+  }, [parents, students]);
 
   // Funkcija za refresh podataka nakon promjena
   const refreshData = () => {
@@ -37,19 +48,45 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
   }
 
   // Funkcija za otvaranje dialoga
-  const openAssignDialog = (parentId?: number, childId?: number) => {
+  const openAssignDialog = (parentId?: string, childId?: string) => {
     setDialogParentId(parentId)
     setDialogChildId(childId)
     setDialogOpen(true)
+  }
+
+  // Funkcija za uklanjanje djeteta od roditelja
+  const handleRemoveChildFromParent = async (childId: string) => {
+    // TODO: Implementirati API za uklanjanje veze roditelj-dijete
+    console.log("Uklanjanje djeteta od roditelja:", childId);
+    refreshData();
+  };
+
+  // Učitavanje
+  if (parentsLoading || studentsLoading) {
+    return (
+      <>
+        <Header
+          role="moderator"
+          userName={user?.name || undefined}
+          userEmail={user?.email || undefined}
+          orgSlug={orgSlug}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje podataka...</p>
+          </div>
+        </div>
+      </>
+    );
   }
 
   return (
     <>
       <Header
         role="moderator"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={user?.name || undefined}
+        userEmail={user?.email || undefined}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -166,8 +203,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                                   variant="ghost"
                                   onClick={() => {
                                     if (confirm(`Da li ste sigurni da želite ukloniti ${child.firstName} ${child.lastName} od roditelja ${parent.firstName} ${parent.lastName}?`)) {
-                                      removeChildFromParent(child.id)
-                                      refreshData()
+                                      handleRemoveChildFromParent(child.id)
                                     }
                                   }}
                                 >
@@ -248,8 +284,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                               className="flex-1"
                               onClick={() => {
                                 if (confirm(`Da li ste sigurni da želite ukloniti roditelja od ${student.firstName} ${student.lastName}?`)) {
-                                  removeChildFromParent(student.id)
-                                  refreshData()
+                                  handleRemoveChildFromParent(student.id)
                                 }
                               }}
                             >

@@ -3,19 +3,26 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getParents, createParent } from '../../../lib/db/parents';
+import { getParents, createParent, getParentByUserId } from '../../../lib/db/parents';
 import { logger } from '../../../lib/utils/logger';
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
     const organizationId = searchParams.get('organizationId');
+    const userId = searchParams.get('userId');
 
     if (!organizationId) {
       return NextResponse.json(
         { error: 'organizationId is required' },
         { status: 400 }
       );
+    }
+
+    // Ako je specificiran userId, vrati samo tog roditelja sa djecom
+    if (userId) {
+      const parent = await getParentByUserId(userId, organizationId);
+      return NextResponse.json(parent);
     }
 
     const parents = await getParents(organizationId);

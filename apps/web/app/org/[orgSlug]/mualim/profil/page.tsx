@@ -1,20 +1,38 @@
 "use client"
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 import Link from "next/link"
 import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
+import { useMualims, Mualim } from "@/hooks/useMualims"
 import { Header } from "@/components/layout/Header"
-import { getMualimById } from '@mekteb/shared'
 
 export default function MualimProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const { session, isLoading } = useAuth();
-  const mualimId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
-  const mualim = getMualimById(mualimId)
+  const { session, isLoading: authLoading } = useAuth();
+  const [mualim, setMualim] = useState<Mualim | null>(null);
+
+  const { getMualimById, loading: mualimLoading } = useMualims({ autoFetch: false });
+
+  // Fetch mualim data
+  useEffect(() => {
+    async function fetchMualim() {
+      if (session?.mualimId && session?.organizationId) {
+        try {
+          const data = await getMualimById(session.mualimId, session.organizationId);
+          setMualim(data);
+        } catch (error) {
+          console.error('Error fetching mualim:', error);
+        }
+      }
+    }
+    fetchMualim();
+  }, [session?.mualimId, session?.organizationId, getMualimById]);
+
+  const isLoading = authLoading || mualimLoading;
 
   if (isLoading) {
     return (

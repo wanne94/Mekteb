@@ -4,22 +4,51 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditChildProfileForm, type ChildProfileData } from "@/components/forms/profile/EditChildProfileForm"
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
-import { getCurrentSession, getLegacyUserId } from "@/lib/auth/session"
+import { useAuth } from "@/hooks/useAuth"
+import { useStudents, Student } from "@/hooks/useStudents"
 import { Header } from "@/components/layout/Header"
-import { getStudentById, updateStudent, updateStudentProfileImage } from '@mekteb/shared'
-import { useState } from "react"
-import { use } from "react"
+import { useState, useEffect, use } from "react"
 
 export default function EditChildProfilePage({ params }: { params: Promise<{ orgSlug: string; id: string }> }) {
   const router = useRouter()
   const { orgSlug, id } = use(params)
-  const childId = parseInt(id)
 
-  const session = getCurrentSession()
-  const parentId = getLegacyUserId() || 1
+  const { session, isLoading: authLoading } = useAuth();
+  const [child, setChild] = useState<Student | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
 
-  const child = getStudentById(childId)
-  const [showSuccess, setShowSuccess] = useState(false)
+  const { getStudentById, updateStudent, loading: studentLoading } = useStudents({ autoFetch: false });
+
+  // Fetch child data
+  useEffect(() => {
+    async function fetchChild() {
+      if (id && session?.organizationId) {
+        try {
+          const data = await getStudentById(id, session.organizationId);
+          setChild(data);
+        } catch (error) {
+          console.error('Error fetching child:', error);
+        }
+      }
+    }
+    fetchChild();
+  }, [id, session?.organizationId, getStudentById]);
+
+  const isLoading = authLoading || studentLoading;
+
+  if (isLoading) {
+    return (
+      <>
+        <Header role="parent" orgSlug={orgSlug} />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje...</p>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (!child) {
     return (
@@ -28,9 +57,8 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
           role="parent"
           userName={session ? `${session.firstName} ${session.lastName}` : undefined}
           userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -45,16 +73,15 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
   }
 
   // Security: Roditelj može mijenjati samo podatke svoje djece
-  if (child.parentId !== parentId) {
+  if (child.parentId !== session?.parentId) {
     return (
       <>
         <Header
           role="parent"
           userName={session ? `${session.firstName} ${session.lastName}` : undefined}
           userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -68,34 +95,32 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
     )
   }
 
-  const handleProfileDataSubmit = (data: ChildProfileData) => {
-    const success = updateStudent(childId, data)
-
-    if (success) {
-      setShowSuccess(true)
+  const handleProfileDataSubmit = async (data: ChildProfileData) => {
+    try {
+      await updateStudent(id, data);
+      setShowSuccess(true);
       setTimeout(() => {
-        router.push(`/roditelj/dijete/${childId}`)
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju podataka. Pokušajte ponovo.")
+        router.push(`/org/${orgSlug}/roditelj/dijete/${id}`);
+      }, 1500);
+    } catch {
+      alert("Greška pri čuvanju podataka. Pokušajte ponovo.");
     }
   }
 
-  const handleProfileImageSubmit = (imageUrl: string) => {
-    const success = updateStudentProfileImage(childId, imageUrl)
-
-    if (success) {
-      setShowSuccess(true)
+  const handleProfileImageSubmit = async (imageUrl: string) => {
+    try {
+      await updateStudent(id, { profileImage: imageUrl });
+      setShowSuccess(true);
       setTimeout(() => {
-        router.push(`/roditelj/dijete/${childId}`)
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju slike. Pokušajte ponovo.")
+        router.push(`/org/${orgSlug}/roditelj/dijete/${id}`);
+      }, 1500);
+    } catch {
+      alert("Greška pri čuvanju slike. Pokušajte ponovo.");
     }
   }
 
   const handleCancel = () => {
-    router.push(`/roditelj/dijete/${childId}`)
+    router.push(`/org/${orgSlug}/roditelj/dijete/${id}`)
   }
 
   return (

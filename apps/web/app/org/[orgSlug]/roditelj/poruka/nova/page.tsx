@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -18,20 +18,48 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Header } from "@/components/layout/Header";
-import { getCurrentSession, getLegacyUserId, AuthSession } from "@/lib/auth/session";
-import {
-  getChildrenByParentId,
-  getMualimById,
-  addNewMessage,
-  getUnreadMessagesCount,
-  Student,
-} from '@mekteb/shared';
+import { useAuth } from "@/hooks/useAuth";
+import { useStudents } from "@/hooks/useStudents";
+import { useMualims } from "@/hooks/useMualims";
+import { useMessages } from "@/hooks/useMessages";
+
+// Tipovi
+interface Student {
+  id: string;
+  firstName: string;
+  lastName: string;
+  mualimId?: string;
+}
+
+interface Mualim {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
 
 export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter();
-  const [session, setSession] = useState<AuthSession | null>(null);
-  const [myChildren, setMyChildren] = useState<Student[]>([]);
+  const { user, isAuthenticated, isLoading: authLoading, getOrganizationIdBySlug, getRoleInOrganization } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
+  const role = getRoleInOrganization(orgSlug);
+
+  // Hooks za podatke
+  const { students } = useStudents(organizationId || undefined);
+  const { mualims } = useMualims(organizationId || undefined);
+  const { messages, sendMessage } = useMessages({
+    organizationId: organizationId || '',
+    userId: user?.id,
+    autoFetch: !!organizationId && !!user?.id
+  });
+
+  // Filtrirana djeca ovog roditelja
+  const myChildren = useMemo(() => {
+    if (!user?.id) return [];
+    // TODO: Povezati preko parent.userId umjesto parentId
+    return students.filter(s => s.parentId === user.id);
+  }, [students, user?.id]);
 
   const [selectedChildId, setSelectedChildId] = useState<string>("");
   const [subject, setSubject] = useState("");
@@ -44,21 +72,16 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
     content?: string;
   }>({});
 
-  // Učitaj session i djecu
+  // Redirect ako nije parent
   useEffect(() => {
-    const currentSession = getCurrentSession();
-    if (!currentSession || currentSession.role !== "parent") {
+    if (!authLoading && (!isAuthenticated || role !== "parent")) {
       router.push("/login");
-      return;
     }
-    setSession(currentSession);
-    const children = getChildrenByParentId(getLegacyUserId());
-    setMyChildren(children);
-  }, [router]);
+  }, [authLoading, isAuthenticated, role, router]);
 
   // Pronađi mualima izabranog djeteta
-  const selectedChild = myChildren.find((c) => c.id === Number(selectedChildId));
-  const mualim = selectedChild ? getMualimById(selectedChild.mualimId) : null;
+  const selectedChild = myChildren.find((c) => c.id === selectedChildId);
+  const mualim = selectedChild ? mualims.find(m => m.id === selectedChild.mualimId) : null;
 
   const validateForm = (): boolean => {
     const newErrors: typeof errors = {};
@@ -81,10 +104,10 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!session) {
+    if (!user) {
       return;
     }
 
@@ -92,22 +115,19 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
       return;
     }
 
-    if (!selectedChild || !mualim) {
+    if (!selectedChild || !mualim || !organizationId) {
       setErrors({ childId: "Dijete ili mualim nisu pronađeni" });
       return;
     }
 
     setIsSubmitting(true);
 
-    // Simuliraj slanje poruke
-    setTimeout(() => {
-      addNewMessage({
-        senderId: getLegacyUserId(),
-        senderType: "parent",
-        receiverId: mualim.id,
-        receiverType: "mualim",
-        studentId: selectedChild.id,
-        subject: subject.trim(),
+    try {
+      await sendMessage({
+        organizationId,
+        fromUserId: user.id,
+        toUserId: mualim.id,
+        title: subject.trim(),
         content: content.trim(),
       });
 
@@ -116,28 +136,30 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
 
       // Redirect nakon 2 sekunde
       setTimeout(() => {
-        router.push("/roditelj/poruke");
+        router.push(`/org/${orgSlug}/roditelj/poruke`);
       }, 2000);
-    }, 500);
+    } catch (error) {
+      console.error("Greška pri slanju poruke:", error);
+      setIsSubmitting(false);
+    }
   };
 
-  if (!session) {
+  if (authLoading) {
     return null;
   }
 
-  const unreadCount = getUnreadMessagesCount(getLegacyUserId(), "parent");
+  const unreadCount = messages.filter(m => m.toUserId === user?.id && !m.read).length;
 
   if (showSuccess) {
     return (
       <>
         <Header
           role="parent"
-          userName={`${session.firstName} ${session.lastName}`}
-          userEmail={session.email}
+          userName={user?.name || undefined}
+          userEmail={user?.email || undefined}
           unreadMessagesCount={unreadCount}
-        
-        orgSlug={orgSlug}
-      />
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
           <Card className="max-w-md w-full">
             <CardContent className="pt-6">
@@ -168,10 +190,9 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
     <>
       <Header
         role="parent"
-        userName={`${session.firstName} ${session.lastName}`}
-        userEmail={session.email}
+        userName={user?.name || undefined}
+        userEmail={user?.email || undefined}
         unreadMessagesCount={unreadCount}
-      
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

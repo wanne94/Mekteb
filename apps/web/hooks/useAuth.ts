@@ -1,38 +1,65 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { getCurrentUserProfile, getCurrentSession } from '@/lib/auth/session';
+import { useSession } from 'next-auth/react';
+import { useCallback } from 'react';
+
+interface Membership {
+  id: string;
+  organizationId: string;
+  role: string;
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+}
 
 /**
  * Hook for accessing current authenticated user
- * Wraps mockAuth for easier usage in components
+ * Uses NextAuth.js v5 with OAuth 2.0/OIDC support
  */
 export function useAuth() {
-  const [user, setUser] = useState<ReturnType<typeof getCurrentUserProfile>>(null);
-  const [session, setSession] = useState<ReturnType<typeof getCurrentSession>>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: session, status } = useSession();
 
-  useEffect(() => {
-    try {
-      const currentSession = getCurrentSession();
-      const currentUser = getCurrentUserProfile();
-      setSession(currentSession);
-      setUser(currentUser);
-    } catch (error) {
-      console.error('Failed to get current user:', error);
-      setSession(null);
-      setUser(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+  const isLoading = status === 'loading';
+  const isAuthenticated = status === 'authenticated';
 
-  const isAuthenticated = session !== null;
+  // Get memberships from session
+  const memberships = (session?.user?.memberships || []) as Membership[];
+
+  // Find organization by slug
+  const getOrganizationBySlug = useCallback((slug: string) => {
+    const membership = memberships.find(m => m.organization?.slug === slug);
+    return membership?.organization || null;
+  }, [memberships]);
+
+  // Find membership by org slug
+  const getMembershipByOrgSlug = useCallback((slug: string) => {
+    return memberships.find(m => m.organization?.slug === slug) || null;
+  }, [memberships]);
+
+  // Get organization ID by slug
+  const getOrganizationIdBySlug = useCallback((slug: string): string | null => {
+    const membership = memberships.find(m => m.organization?.slug === slug);
+    return membership?.organizationId || null;
+  }, [memberships]);
+
+  // Get user role in specific organization
+  const getRoleInOrganization = useCallback((slug: string): string | null => {
+    const membership = memberships.find(m => m.organization?.slug === slug);
+    return membership?.role || null;
+  }, [memberships]);
 
   return {
-    user,
-    session,
+    user: session?.user || null,
+    session: session || null,
+    memberships,
     isLoading,
     isAuthenticated,
+    status,
+    getOrganizationBySlug,
+    getMembershipByOrgSlug,
+    getOrganizationIdBySlug,
+    getRoleInOrganization,
   };
 }

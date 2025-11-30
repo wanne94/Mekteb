@@ -132,7 +132,6 @@ export const createSubjectCompletionSchema = z.object({
   certificateIssued: z.boolean().optional(),
   notes: z.string().optional(),
   classId: z.string().uuid(),
-  oblastNaziv: z.string(),
 });
 
 /**

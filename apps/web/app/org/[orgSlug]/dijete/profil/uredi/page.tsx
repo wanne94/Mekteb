@@ -1,23 +1,38 @@
 "use client"
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { useAuth } from "@/hooks/useAuth"
+import { useStudents, Student } from "@/hooks/useStudents"
 import { Header } from "@/components/layout/Header"
-import { getStudentById, updateStudentProfileImage } from '@mekteb/shared'
-import { useState } from "react"
 
 export default function EditStudentProfileImagePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const { session, isLoading } = useAuth();
+  const { session, isLoading: authLoading } = useAuth();
+  const [student, setStudent] = useState<Student | null>(null);
 
-  // Dije može mijenjati samo svoj profil
-  const studentId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
-  const student = getStudentById(studentId)
+  const { getStudentById, updateStudent, loading: studentLoading } = useStudents({ autoFetch: false });
+
+  // Fetch student data
+  useEffect(() => {
+    async function fetchStudent() {
+      if (session?.studentId && session?.organizationId) {
+        try {
+          const data = await getStudentById(session.studentId, session.organizationId);
+          setStudent(data);
+        } catch (error) {
+          console.error('Error fetching student:', error);
+        }
+      }
+    }
+    fetchStudent();
+  }, [session?.studentId, session?.organizationId, getStudentById]);
+
+  const isLoading = authLoading || studentLoading;
 
   const [showSuccess, setShowSuccess] = useState(false)
 
@@ -58,23 +73,23 @@ export default function EditStudentProfileImagePage({ params }: { params: Promis
     )
   }
 
-  const handleSubmit = (imageUrl: string) => {
-    // Security: Dijete može mijenjati samo svoju sliku
-    const success = updateStudentProfileImage(studentId, imageUrl)
+  const handleSubmit = async (imageUrl: string) => {
+    if (!session?.studentId) return;
 
-    if (success) {
-      setShowSuccess(true)
+    try {
+      await updateStudent(session.studentId, { profileImage: imageUrl });
+      setShowSuccess(true);
       // Redirect to student dashboard after 1.5 seconds
       setTimeout(() => {
-        router.push("/dijete")
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju slike. Pokušajte ponovo.")
+        router.push(`/org/${orgSlug}/dijete`);
+      }, 1500);
+    } catch {
+      alert("Greška pri čuvanju slike. Pokušajte ponovo.");
     }
   }
 
   const handleCancel = () => {
-    router.push("/dijete")
+    router.push(`/org/${orgSlug}/dijete`)
   }
 
   return (

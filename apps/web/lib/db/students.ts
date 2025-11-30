@@ -46,6 +46,7 @@ export interface GetStudentsFilter {
   stepen?: number;
   mualimId?: string;
   parentId?: string;
+  razredId?: string;
   search?: string;
 }
 
@@ -69,6 +70,14 @@ export async function getStudents(
 
   if (filter.parentId) {
     where.parentId = filter.parentId;
+  }
+
+  if (filter.razredId) {
+    where.razredStudents = {
+      some: {
+        razredId: filter.razredId,
+      },
+    };
   }
 
   if (filter.search) {
@@ -198,6 +207,45 @@ export async function updateStudentProgress(
   return prisma.student.update({
     where: { id },
     data: { progress },
+  });
+}
+
+/**
+ * Dohvati studenta po userId (iz sesije)
+ */
+export async function getStudentByUserId(
+  userId: string,
+  organizationId: string
+): Promise<Student | null> {
+  return prisma.student.findFirst({
+    where: {
+      userId,
+      organizationId,
+    },
+    include: {
+      mualim: true,
+      parent: true,
+      razredStudents: {
+        include: {
+          razred: {
+            include: {
+              mualim: true,
+              razredStudents: {
+                include: {
+                  student: true,
+                },
+              },
+            },
+          },
+        },
+      },
+      subjectCompletions: {
+        include: {
+          subject: true,
+          mualim: true,
+        },
+      },
+    },
   });
 }
 

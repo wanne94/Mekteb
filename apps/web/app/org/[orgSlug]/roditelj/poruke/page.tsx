@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -26,27 +26,40 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Header } from "@/components/layout/Header";
-import { getCurrentSession, getLegacyUserId, AuthSession } from "@/lib/auth/session";
-import {
-  getMessagesForParent,
-  getSentMessagesByParent,
-  getMualimById,
-  getStudentById,
-  markMessageAsRead,
-  addNewMessage,
-  Message,
-} from "@mekteb/shared";
+import { useAuth } from "@/hooks/useAuth";
+import { useMessages } from "@/hooks/useMessages";
+import { useMualims } from "@/hooks/useMualims";
+import { useStudents } from "@/hooks/useStudents";
 import { formatDistanceToNow } from "date-fns";
 import { bs } from "date-fns/locale";
+
+// Tip za poruku
+interface Message {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  title: string;
+  content: string;
+  read: boolean;
+  createdAt: Date;
+}
 
 export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter();
-  const [session, setSession] = useState<AuthSession | null>(null);
-  const [receivedMessages, setReceivedMessages] = useState<Message[]>([]);
-  const [sentMessages, setSentMessages] = useState<Message[]>([]);
-  const [filteredReceived, setFilteredReceived] = useState<Message[]>([]);
-  const [filteredSent, setFilteredSent] = useState<Message[]>([]);
+  const { user, isAuthenticated, isLoading: authLoading, getOrganizationIdBySlug, getRoleInOrganization } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
+  const role = getRoleInOrganization(orgSlug);
+
+  // Hooks za podatke
+  const { messages, loading: messagesLoading, markAsRead, sendMessage } = useMessages({
+    organizationId: organizationId || '',
+    userId: user?.id,
+    autoFetch: !!organizationId && !!user?.id
+  });
+  const { mualims } = useMualims(organizationId || undefined);
+  const { students } = useStudents(organizationId || undefined);
+
   const [filterReceived, setFilterReceived] = useState<"all" | "unread" | "read">("all");
   const [filterSent, setFilterSent] = useState<"all" | "unread" | "read">("all");
   const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
@@ -56,32 +69,25 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
   const [replyError, setReplyError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Učitaj session
+  // Redirect ako nije parent
   useEffect(() => {
-    const currentSession = getCurrentSession();
-    if (!currentSession || currentSession.role !== "parent") {
+    if (!authLoading && (!isAuthenticated || role !== "parent")) {
       router.push("/login");
-      return;
     }
-    setSession(currentSession);
-  }, [router]);
+  }, [authLoading, isAuthenticated, role, router]);
 
-  // Učitaj poruke
-  useEffect(() => {
-    if (!session) return;
+  // Podijeli poruke na primljene i poslane
+  const receivedMessages = useMemo(() => {
+    return messages.filter(m => m.toUserId === user?.id).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }, [messages, user?.id]);
 
-    const received = getMessagesForParent(getLegacyUserId());
-    const sent = getSentMessagesByParent(getLegacyUserId());
-
-    // Sortiraj po datumu (najnovije prvo)
-    received.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    sent.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-
-    setReceivedMessages(received);
-    setSentMessages(sent);
-    setFilteredReceived(received);
-    setFilteredSent(sent);
-  }, [session]);
+  const sentMessages = useMemo(() => {
+    return messages.filter(m => m.fromUserId === user?.id).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }, [messages, user?.id]);
 
   // Primijeni filter na primljene poruke
   useEffect(() => {

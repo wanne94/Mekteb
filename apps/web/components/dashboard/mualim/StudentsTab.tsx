@@ -11,14 +11,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { StudentCard } from "./StudentCard";
-import { Student, Razred } from "@mekteb/shared";
+import { StudentCard } from "@/components/shared/StudentCard";
+import type { Student } from "@/hooks/useStudents";
+import type { Razred } from "@/hooks/useRazredi";
 import { Search, Users } from "lucide-react";
 
 interface StudentsTabProps {
   students: Student[];
   razredi: Razred[];
-  mualimId: number;
+  mualimId: string;
   orgSlug: string;
 }
 
@@ -47,16 +48,17 @@ export function StudentsTab({ students, razredi, mualimId, orgSlug }: StudentsTa
         student.stepen === parseInt(selectedStepen);
 
       // Filter po razredu
+      // Note: Za sada ne možemo filterirati po razredu jer razredi ne dolaze sa studentIds
+      // TODO: Dodati RazredStudent relaciju u fetch ili promijeniti logiku
       let matchesRazred = true;
       if (selectedRazred !== "all") {
-        const razredId = parseInt(selectedRazred);
-        const razred = razredi.find(r => r.id === razredId);
-        matchesRazred = razred ? razred.studentIds.includes(student.id) : false;
+        // Za sada prikazuj sve dok ne implementiramo RazredStudent relaciju
+        matchesRazred = true;
       }
 
       return matchesSearch && matchesStepen && matchesRazred;
     });
-  }, [mualimStudents, searchQuery, selectedStepen, selectedRazred, razredi]);
+  }, [mualimStudents, searchQuery, selectedStepen, selectedRazred]);
 
   // Brojanje po stepenima
   const stepenCounts = useMemo(() => {
@@ -135,8 +137,8 @@ export function StudentsTab({ students, razredi, mualimId, orgSlug }: StudentsTa
               Svi razredi
             </SelectItem>
             {mualimRazredi.map((razred) => (
-              <SelectItem key={razred.id} value={razred.id.toString()}>
-                {razred.naziv} ({razred.studentIds.length})
+              <SelectItem key={razred.id} value={razred.id}>
+                {razred.naziv}
               </SelectItem>
             ))}
           </SelectContent>
@@ -189,6 +191,7 @@ export function StudentsTab({ students, razredi, mualimId, orgSlug }: StudentsTa
               key={student.id}
               student={student}
               orgSlug={orgSlug}
+              viewerRole="mualim"
             />
           ))}
         </div>

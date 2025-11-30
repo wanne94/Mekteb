@@ -1,19 +1,11 @@
 // Razred (Class) types
 
-export interface OblastPredmet {
-  oblastNaziv: string;
-  subjectId: number;
-  opis?: string;
-}
-
 export interface Razred {
   id: number;
-  organization_id?: string;    // ADDED: Tenant isolation
+  organization_id?: string;
   naziv: string;
-  stepen: 1 | 2 | 3 | 4 | 5;
+  stepen: 1 | 2 | 3 | 4; // Sada samo 4 stepena
   mualimId: number;
   studentIds: number[];
-  subjectIds: number[];
-  oblastiPredmeti: OblastPredmet[];
   createdAt: string;
 }

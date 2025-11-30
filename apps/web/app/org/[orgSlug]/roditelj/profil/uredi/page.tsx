@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -8,18 +8,34 @@ import { EditParentProfileForm } from "@/components/forms/profile/EditParentProf
 import type { ParentProfileData } from "@/components/forms/profile/EditParentProfileForm"
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { useAuth } from "@/hooks/useAuth"
+import { useParents, Parent } from "@/hooks/useParents"
 import { Header } from "@/components/layout/Header"
-import { getParentById, updateParent, updateParentProfileImage } from '@mekteb/shared'
-import { useState } from "react"
 
 export default function EditParentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const { session, isLoading } = useAuth();
-  const parentId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
+  const { session, isLoading: authLoading } = useAuth();
+  const [parent, setParent] = useState<Parent | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
 
-  const parent = getParentById(parentId)
-  const [showSuccess, setShowSuccess] = useState(false)
+  const { getParentById, updateParent, loading: parentLoading } = useParents({ autoFetch: false });
+
+  // Fetch parent data
+  useEffect(() => {
+    async function fetchParent() {
+      if (session?.parentId && session?.organizationId) {
+        try {
+          const data = await getParentById(session.parentId, session.organizationId);
+          setParent(data);
+        } catch (error) {
+          console.error('Error fetching parent:', error);
+        }
+      }
+    }
+    fetchParent();
+  }, [session?.parentId, session?.organizationId, getParentById]);
+
+  const isLoading = authLoading || parentLoading;
 
   if (isLoading) {
     return (
@@ -58,35 +74,36 @@ export default function EditParentProfilePage({ params }: { params: Promise<{ or
     )
   }
 
-  const handleProfileDataSubmit = (data: ParentProfileData) => {
-    const success = updateParent(parentId, data)
+  const handleProfileDataSubmit = async (data: ParentProfileData) => {
+    if (!session?.parentId || !session?.organizationId) return;
 
-    if (success) {
-      setShowSuccess(true)
-      // Redirect to parent dashboard after 1.5 seconds
+    try {
+      await updateParent(session.parentId, data, session.organizationId);
+      setShowSuccess(true);
       setTimeout(() => {
-        router.push("/roditelj")
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju podataka. Pokušajte ponovo.")
+        router.push(`/org/${orgSlug}/roditelj`);
+      }, 1500);
+    } catch {
+      alert("Greška pri čuvanju podataka. Pokušajte ponovo.");
     }
   }
 
-  const handleProfileImageSubmit = (imageUrl: string) => {
-    const success = updateParentProfileImage(parentId, imageUrl)
+  const handleProfileImageSubmit = async (imageUrl: string) => {
+    if (!session?.parentId || !session?.organizationId) return;
 
-    if (success) {
-      setShowSuccess(true)
+    try {
+      await updateParent(session.parentId, { profileImage: imageUrl }, session.organizationId);
+      setShowSuccess(true);
       setTimeout(() => {
-        router.push("/roditelj")
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju slike. Pokušajte ponovo.")
+        router.push(`/org/${orgSlug}/roditelj`);
+      }, 1500);
+    } catch {
+      alert("Greška pri čuvanju slike. Pokušajte ponovo.");
     }
   }
 
   const handleCancel = () => {
-    router.push("/roditelj")
+    router.push(`/org/${orgSlug}/roditelj`);
   }
 
   return (

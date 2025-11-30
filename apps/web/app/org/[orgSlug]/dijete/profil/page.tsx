@@ -1,38 +1,63 @@
 "use client"
 
-import { use, useState } from "react"
+import { use, useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
+import { useStudents, Student } from "@/hooks/useStudents"
+import { useNotes } from "@/hooks/useNotes"
 import { Header } from "@/components/layout/Header"
 import { formatDistanceToNow } from "date-fns"
 import { bs } from "date-fns/locale"
 import { toast } from "sonner"
-import { getStudentById, getUnreadStudentNotes, markNoteAsRead } from '@mekteb/shared'
 
 export default function StudentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = use(params);
-  const { session, isLoading } = useAuth();
-  const studentId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
-  const student = getStudentById(studentId)
+  const { session, isLoading: authLoading } = useAuth();
+  const [student, setStudent] = useState<Student | null>(null);
 
-  // State za napomene
-  const [unreadNotes, setUnreadNotes] = useState(() => {
-    if (!student) return [];
-    return getUnreadStudentNotes(student.id);
+  const { getStudentById, loading: studentLoading } = useStudents({ autoFetch: false });
+
+  // Fetch student data
+  useEffect(() => {
+    async function fetchStudent() {
+      if (session?.studentId && session?.organizationId) {
+        try {
+          const data = await getStudentById(session.studentId, session.organizationId);
+          setStudent(data);
+        } catch (error) {
+          console.error('Error fetching student:', error);
+        }
+      }
+    }
+    fetchStudent();
+  }, [session?.studentId, session?.organizationId, getStudentById]);
+
+  // Fetch notes for student
+  const { notes, markAsRead, loading: notesLoading } = useNotes({
+    organizationId: session?.organizationId || '',
+    studentId: session?.studentId || '',
+    isPrivate: false, // samo javne napomene za učenika
+    autoFetch: !!session?.organizationId && !!session?.studentId,
   });
 
+  // Filter unread notes
+  const unreadNotes = notes.filter(note => !note.read);
+
   // Funkcija za označavanje napomene kao pročitane
-  const handleMarkAsRead = (noteId: number) => {
-    const success = markNoteAsRead(noteId);
-    if (success) {
-      setUnreadNotes(prev => prev.filter(note => note.id !== noteId));
+  const handleMarkAsRead = async (noteId: string) => {
+    try {
+      await markAsRead(noteId);
       toast.success("Napomena označena kao pročitana");
+    } catch {
+      toast.error("Greška pri označavanju napomene");
     }
   };
+
+  const isLoading = authLoading || studentLoading || notesLoading;
 
   // Helper funkcije za kategorije
   const getCategoryIcon = (category: string) => {

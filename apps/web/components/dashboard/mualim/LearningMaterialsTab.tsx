@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,11 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  LearningMaterial,
-  getMaterialsForSubject,
-  deleteMaterial,
-} from "@mekteb/shared";
+import { useMaterials, Material } from "@/hooks/useMaterials";
 import { AddLearningMaterialForm } from "@/components/forms/AddLearningMaterialForm";
 import {
   FileText,
@@ -29,66 +25,61 @@ import {
   Eye,
   Download,
 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 
 interface LearningMaterialsTabProps {
-  classId: number;
-  oblastNaziv: string;
-  subjectId: number;
-  mualimId: number;
+  subjectId: string;
+  razredId?: string;
   orgSlug: string;
 }
 
 export function LearningMaterialsTab({
-  classId,
-  oblastNaziv,
   subjectId,
-  mualimId,
+  razredId,
   orgSlug,
 }: LearningMaterialsTabProps) {
-  const [materials, setMaterials] = useState<LearningMaterial[]>([]);
+  const { session } = useAuth();
+  const { materials, loading, fetchMaterials, deleteMaterial: deleteMatFromApi } = useMaterials({
+    organizationId: session?.organizationId || '',
+    subjectId,
+    autoFetch: !!session?.organizationId,
+  });
+
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [materialToDelete, setMaterialToDelete] = useState<number | null>(null);
-  const [refreshKey, setRefreshKey] = useState(0);
-
-  // Učitaj materijale
-  useEffect(() => {
-    const loadedMaterials = getMaterialsForSubject(classId, oblastNaziv, subjectId);
-    setMaterials(loadedMaterials);
-  }, [classId, oblastNaziv, subjectId, refreshKey]);
+  const [materialToDelete, setMaterialToDelete] = useState<string | null>(null);
 
   const handleAddSuccess = () => {
     setIsAddDialogOpen(false);
-    setRefreshKey((prev) => prev + 1);
+    fetchMaterials();
   };
 
-  const handleDeleteClick = (materialId: number) => {
+  const handleDeleteClick = (materialId: string) => {
     setMaterialToDelete(materialId);
     setDeleteDialogOpen(true);
   };
 
-  const handleDeleteConfirm = () => {
+  const handleDeleteConfirm = async () => {
     if (materialToDelete !== null) {
-      const success = deleteMaterial(materialToDelete);
-      if (success) {
-        setRefreshKey((prev) => prev + 1);
+      try {
+        await deleteMatFromApi(materialToDelete);
         setDeleteDialogOpen(false);
         setMaterialToDelete(null);
-      } else {
+      } catch {
         alert("Greška pri brisanju materijala!");
       }
     }
   };
 
   const getTypeIcon = (type: string) => {
-    switch (type) {
-      case "text":
+    switch (type.toUpperCase()) {
+      case "TEXT":
         return <FileText className="w-8 h-8" />;
-      case "link":
+      case "LINK":
         return <Link2 className="w-8 h-8" />;
-      case "image":
+      case "IMAGE":
         return <FileImage className="w-8 h-8" />;
-      case "pdf":
+      case "PDF":
         return <File className="w-8 h-8" />;
       default:
         return <FileText className="w-8 h-8" />;
@@ -96,29 +87,29 @@ export function LearningMaterialsTab({
   };
 
   const getTypeLabel = (type: string) => {
-    switch (type) {
-      case "text":
-        return "📝 Tekst";
-      case "link":
-        return "🔗 Link";
-      case "image":
-        return "🖼️ Slika";
-      case "pdf":
-        return "📄 PDF";
+    switch (type.toUpperCase()) {
+      case "TEXT":
+        return "Tekst";
+      case "LINK":
+        return "Link";
+      case "IMAGE":
+        return "Slika";
+      case "PDF":
+        return "PDF";
       default:
-        return "📄 Dokument";
+        return "Dokument";
     }
   };
 
   const getTypeBadgeColor = (type: string) => {
-    switch (type) {
-      case "text":
+    switch (type.toUpperCase()) {
+      case "TEXT":
         return "bg-blue-100 text-blue-700 border-blue-200";
-      case "link":
+      case "LINK":
         return "bg-purple-100 text-purple-700 border-purple-200";
-      case "image":
+      case "IMAGE":
         return "bg-green-100 text-green-700 border-green-200";
-      case "pdf":
+      case "PDF":
         return "bg-red-100 text-red-700 border-red-200";
       default:
         return "bg-slate-100 text-slate-700 border-slate-200";
@@ -134,16 +125,15 @@ export function LearningMaterialsTab({
     });
   };
 
-  const handleViewMaterial = (material: LearningMaterial) => {
-    if (material.type === "link" && material.content) {
+  const handleViewMaterial = (material: Material) => {
+    const typeUpper = material.type.toUpperCase();
+    if (typeUpper === "LINK" && material.content) {
       window.open(material.content, "_blank");
-    } else if (material.type === "image" && material.fileUrl) {
-      // U pravoj aplikaciji bi ovo otvorilo sliku u lightbox-u
+    } else if (typeUpper === "IMAGE" && material.fileUrl) {
       alert(`Otvaranje slike: ${material.fileUrl}\n\n(U pravoj aplikaciji bi se otvorila slika)`);
-    } else if (material.type === "pdf" && material.fileUrl) {
-      // U pravoj aplikaciji bi ovo otvorilo PDF u novom tabu
+    } else if (typeUpper === "PDF" && material.fileUrl) {
       alert(`Otvaranje PDF-a: ${material.fileUrl}\n\n(U pravoj aplikaciji bi se otvorio PDF)`);
-    } else if (material.type === "text" && material.content) {
+    } else if (typeUpper === "TEXT" && material.content) {
       alert(`Sadržaj:\n\n${material.content}`);
     }
   };
@@ -214,11 +204,11 @@ export function LearningMaterialsTab({
               <CardContent className="space-y-4">
                 {/* Datum */}
                 <div className="text-xs text-muted-foreground">
-                  📅 Dodato: {formatDate(material.uploadedAt)}
+                  Dodato: {formatDate(material.createdAt)}
                 </div>
 
                 {/* Preview sadržaja */}
-                {material.type === "text" && material.content && (
+                {material.type.toUpperCase() === "TEXT" && material.content && (
                   <div className="p-3 bg-slate-50 rounded-md border">
                     <p className="text-xs text-slate-600 line-clamp-3">
                       {material.content}
@@ -226,7 +216,7 @@ export function LearningMaterialsTab({
                   </div>
                 )}
 
-                {material.type === "link" && material.content && (
+                {material.type.toUpperCase() === "LINK" && material.content && (
                   <div className="p-3 bg-purple-50 rounded-md border border-purple-200">
                     <p className="text-xs text-purple-700 truncate flex items-center gap-2">
                       <ExternalLink className="w-3 h-3" />
@@ -235,14 +225,14 @@ export function LearningMaterialsTab({
                   </div>
                 )}
 
-                {material.type === "image" && material.thumbnailUrl && (
+                {material.type.toUpperCase() === "IMAGE" && material.thumbnailUrl && (
                   <div className="aspect-video bg-slate-100 rounded-md border flex items-center justify-center">
                     <FileImage className="w-12 h-12 text-slate-400" />
                     <p className="text-xs text-slate-500 ml-2">Preview slike</p>
                   </div>
                 )}
 
-                {material.type === "pdf" && (
+                {material.type.toUpperCase() === "PDF" && (
                   <div className="p-3 bg-red-50 rounded-md border border-red-200 flex items-center gap-2">
                     <File className="w-5 h-5 text-red-600" />
                     <p className="text-xs text-red-700 flex-1 truncate">
@@ -259,12 +249,12 @@ export function LearningMaterialsTab({
                     className="flex-1"
                     onClick={() => handleViewMaterial(material)}
                   >
-                    {material.type === "link" ? (
+                    {material.type.toUpperCase() === "LINK" ? (
                       <>
                         <ExternalLink className="w-4 h-4 mr-1" />
                         Otvori
                       </>
-                    ) : material.type === "pdf" ? (
+                    ) : material.type.toUpperCase() === "PDF" ? (
                       <>
                         <Download className="w-4 h-4 mr-1" />
                         Preuzmi
@@ -313,11 +303,9 @@ export function LearningMaterialsTab({
 
       {/* Add Material Dialog */}
       <AddLearningMaterialForm
-        classId={classId}
-        oblastNaziv={oblastNaziv}
         subjectId={subjectId}
-        mualimId={mualimId}
-        orgId={orgSlug}
+        razredId={razredId}
+        orgSlug={orgSlug}
         isOpen={isAddDialogOpen}
         onSuccess={handleAddSuccess}
         onCancel={() => setIsAddDialogOpen(false)}

@@ -3,15 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useTenantContext } from './context';
-import {
-  getOrganizationBySlug,
-  getMembershipByUserAndOrg,
-  getMembershipsByUserId,
-  getOrganizationsForUser,
-  getUserById,
-  type Organization,
-  type OrganizationMembership,
-} from '@mekteb/shared';
+import { useOrganizations, type Organization } from '@/hooks/useOrganizations';
+import type { OrganizationMembership } from '@/types/tenant';
 
 /**
  * Main hook for accessing tenant context
@@ -35,8 +28,18 @@ export function useOrganizationSwitcher() {
       return;
     }
 
+    // Map role to URL path
+    const rolePathMap: Record<string, string> = {
+      moderator: 'moderator',
+      mualim: 'mualim',
+      parent: 'roditelj',
+      dijete: 'dijete',
+    };
+
+    const rolePath = rolePathMap[currentRole] || currentRole;
+
     // Build new path with new organization slug
-    const newPath = `/org/${organizationSlug}/${currentRole}`;
+    const newPath = `/org/${organizationSlug}/${rolePath}`;
     router.push(newPath);
   };
 
@@ -47,31 +50,24 @@ export function useOrganizationSwitcher() {
  * Hook to get user's organizations
  */
 export function useUserOrganizations(userId: string | undefined) {
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
   const [memberships, setMemberships] = useState<OrganizationMembership[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Use the organizations hook
+  const { organizations, loading: orgsLoading } = useOrganizations();
+
   useEffect(() => {
     if (!userId) {
-      setOrganizations([]);
       setMemberships([]);
       setIsLoading(false);
       return;
     }
 
-    try {
-      const userOrgs = getOrganizationsForUser(userId);
-      const userMemberships = getMembershipsByUserId(userId);
-      setOrganizations(userOrgs);
-      setMemberships(userMemberships);
-    } catch (error) {
-      console.error('Failed to load user organizations:', error);
-      setOrganizations([]);
-      setMemberships([]);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [userId]);
+    // TODO: Fetch memberships from API when endpoint is available
+    // For now, we'll just use empty array
+    setMemberships([]);
+    setIsLoading(orgsLoading);
+  }, [userId, orgsLoading]);
 
   return { organizations, memberships, isLoading };
 }
@@ -84,10 +80,6 @@ export function useTenantAccess() {
 
   const hasAccess = (requiredRole?: string): boolean => {
     if (!tenantContext) return false;
-
-    // Super admin has access to everything
-    const user = getUserById(tenantContext.user_id);
-    if (user?.global_role === 'super_admin') return true;
 
     // If no specific role required, just check if user has any membership
     if (!requiredRole) return true;
@@ -104,7 +96,17 @@ export function useTenantAccess() {
     if (routeParts.length < 4) return false;
 
     const routeRole = routeParts[3]; // /org/slug/ROLE/...
-    return hasAccess(routeRole);
+
+    // Map URL role to data role
+    const roleMap: Record<string, string> = {
+      'roditelj': 'parent',
+      'moderator': 'moderator',
+      'mualim': 'mualim',
+      'dijete': 'dijete',
+    };
+
+    const mappedRole = roleMap[routeRole] || routeRole;
+    return hasAccess(mappedRole);
   };
 
   return { hasAccess, canAccessRoute };
@@ -129,6 +131,7 @@ export function useSyncTenantWithUrl(userId: string | undefined) {
   const pathname = usePathname();
   const { tenantContext, setTenantContext } = useTenantContext();
   const orgSlug = useOrganizationSlugFromPath();
+  const { organizations } = useOrganizations();
 
   useEffect(() => {
     if (!userId || !orgSlug) return;
@@ -136,19 +139,28 @@ export function useSyncTenantWithUrl(userId: string | undefined) {
     // If tenant context already matches, skip
     if (tenantContext?.organization_slug === orgSlug) return;
 
-    // Get organization from slug
-    const organization = getOrganizationBySlug(orgSlug);
+    // Find organization from fetched organizations
+    const organization = organizations.find(org => org.slug === orgSlug);
     if (!organization) {
-      console.error(`Organization not found for slug: ${orgSlug}`);
+      console.log(`Organization not found for slug: ${orgSlug}`);
       return;
     }
 
-    // Get user's membership in this organization
-    const membership = getMembershipByUserAndOrg(userId, organization.id);
-    if (!membership) {
-      console.error(`User ${userId} has no membership in organization ${organization.id}`);
-      return;
-    }
+    // Extract role from pathname
+    const pathMatch = pathname.match(/^\/org\/[^/]+\/([^/]+)/);
+    const urlRole = pathMatch ? pathMatch[1] : null;
+
+    if (!urlRole) return;
+
+    // Map URL role to data role
+    const roleMap: Record<string, string> = {
+      'roditelj': 'parent',
+      'moderator': 'moderator',
+      'mualim': 'mualim',
+      'dijete': 'dijete',
+    };
+
+    const mappedRole = roleMap[urlRole] || urlRole;
 
     // Update tenant context
     setTenantContext({
@@ -156,10 +168,10 @@ export function useSyncTenantWithUrl(userId: string | undefined) {
       organization_slug: organization.slug,
       organization_name: organization.name,
       user_id: userId,
-      user_role: membership.role,
-      membership_id: membership.id,
+      user_role: mappedRole as 'moderator' | 'mualim' | 'parent' | 'dijete',
+      membership_id: '', // TODO: Get from API when available
     });
-  }, [pathname, userId, orgSlug, tenantContext, setTenantContext]);
+  }, [pathname, userId, orgSlug, tenantContext, setTenantContext, organizations]);
 }
 
 /**
@@ -175,9 +187,6 @@ export function useRoleCheck() {
 
   const hasRole = (role: string | string[]): boolean => {
     if (!tenantContext) return false;
-
-    const user = getUserById(tenantContext.user_id);
-    if (user?.global_role === 'super_admin') return true;
 
     if (Array.isArray(role)) {
       return role.includes(tenantContext.user_role);

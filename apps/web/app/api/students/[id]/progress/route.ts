@@ -48,10 +48,10 @@ export async function PATCH(
     logger.info(`Updated progress for student: ${id}`);
 
     return NextResponse.json(student);
-  } catch (error: any) {
+  } catch (error) {
     logger.error('Error updating student progress:', error);
 
-    if (error.message?.includes('not found')) {
+    if (error instanceof Error && error.message?.includes('not found')) {
       return NextResponse.json(
         { error: 'Student not found' },
         { status: 404 }

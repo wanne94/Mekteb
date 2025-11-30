@@ -18,20 +18,18 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import {
-  getAllParents,
-  students,
-  assignChildToParent,
-} from "@mekteb/shared"
+import { useAuth } from "@/hooks/useAuth"
+import { useParents } from "@/hooks/useParents"
+import { useStudents } from "@/hooks/useStudents"
 
 interface AssignChildToParentDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSuccess?: () => void
   // Ako je parentId proslijeđen, dijete se dodaje tom roditelju (parentId je fiksiran)
-  parentId?: number
+  parentId?: string
   // Ako je childId proslijeđen, taj učenik se dodaje roditelju (childId je fiksiran)
-  childId?: number
+  childId?: string
 }
 
 export function AssignChildToParentDialog({
@@ -44,31 +42,31 @@ export function AssignChildToParentDialog({
   const [selectedParentId, setSelectedParentId] = React.useState<string>("")
   const [selectedChildId, setSelectedChildId] = React.useState<string>("")
 
-  const allParents = getAllParents()
-  // Djeca koja nemaju roditelja ili već imaju drugog roditelja
-  const availableStudents = students
+  const { organizationId } = useAuth()
+  const { parents } = useParents({ organizationId: organizationId || undefined })
+  const { students, updateStudent } = useStudents({ organizationId: organizationId || undefined })
 
   // Reset forme kada se otvori/zatvori dialog
   React.useEffect(() => {
     if (open) {
-      setSelectedParentId(fixedParentId ? String(fixedParentId) : "")
-      setSelectedChildId(fixedChildId ? String(fixedChildId) : "")
+      setSelectedParentId(fixedParentId || "")
+      setSelectedChildId(fixedChildId || "")
     } else {
       setSelectedParentId("")
       setSelectedChildId("")
     }
   }, [open, fixedParentId, fixedChildId])
 
-  const handleAssign = () => {
-    const parentId = fixedParentId || parseInt(selectedParentId)
-    const childId = fixedChildId || parseInt(selectedChildId)
+  const handleAssign = async () => {
+    const parentId = fixedParentId || selectedParentId
+    const childId = fixedChildId || selectedChildId
 
     if (!parentId || !childId) {
       alert("Molimo odaberite i roditelja i dijete")
       return
     }
 
-    const parent = allParents.find((p) => p.id === parentId)
+    const parent = parents.find((p) => p.id === parentId)
     const child = students.find((s) => s.id === childId)
 
     if (!parent || !child) {
@@ -82,14 +80,15 @@ export function AssignChildToParentDialog({
       return
     }
 
-    // Dodijeli dijete roditelju
-    const success = assignChildToParent(childId, parentId)
+    try {
+      // Dodijeli dijete roditelju
+      await updateStudent(childId, { parentId })
 
-    if (success) {
       alert(`${child.firstName} ${child.lastName} je uspješno dodijeljen/a roditelju ${parent.firstName} ${parent.lastName}`)
       onOpenChange(false)
       onSuccess?.()
-    } else {
+    } catch (error) {
+      console.error("Error assigning child to parent:", error)
       alert("Greška prilikom dodjeljivanja djeteta roditelju")
     }
   }
@@ -111,11 +110,11 @@ export function AssignChildToParentDialog({
             {fixedParentId ? (
               <div className="p-2 bg-slate-100 rounded-md">
                 <p className="font-medium">
-                  {allParents.find((p) => p.id === fixedParentId)?.firstName}{" "}
-                  {allParents.find((p) => p.id === fixedParentId)?.lastName}
+                  {parents.find((p) => p.id === fixedParentId)?.firstName}{" "}
+                  {parents.find((p) => p.id === fixedParentId)?.lastName}
                 </p>
                 <p className="text-sm text-slate-600">
-                  {allParents.find((p) => p.id === fixedParentId)?.email}
+                  {parents.find((p) => p.id === fixedParentId)?.email}
                 </p>
               </div>
             ) : (
@@ -124,8 +123,8 @@ export function AssignChildToParentDialog({
                   <SelectValue placeholder="Odaberite roditelja" />
                 </SelectTrigger>
                 <SelectContent>
-                  {allParents.map((parent) => (
-                    <SelectItem key={parent.id} value={String(parent.id)}>
+                  {parents.map((parent) => (
+                    <SelectItem key={parent.id} value={parent.id}>
                       {parent.firstName} {parent.lastName} - {parent.email}
                     </SelectItem>
                   ))}
@@ -153,10 +152,10 @@ export function AssignChildToParentDialog({
                   <SelectValue placeholder="Odaberite dijete" />
                 </SelectTrigger>
                 <SelectContent>
-                  {availableStudents.map((student) => (
-                    <SelectItem key={student.id} value={String(student.id)}>
+                  {students.map((student) => (
+                    <SelectItem key={student.id} value={student.id}>
                       {student.firstName} {student.lastName} (Stepen {student.stepen})
-                      {student.parentId > 0 && " - Ima roditelja"}
+                      {student.parentId && " - Ima roditelja"}
                     </SelectItem>
                   ))}
                 </SelectContent>

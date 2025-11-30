@@ -13,12 +13,18 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import type { StudentGrade } from '@mekteb/shared';
-import type { Student } from '@mekteb/shared';
+import type { StudentGrade } from '@/types/session';
 import { Award } from 'lucide-react';
 
+// Generički student tip koji radi sa oba izvora (shared i API)
+interface StudentBase {
+  id: string | number;
+  firstName: string;
+  lastName: string;
+}
+
 interface StudentGradingProps {
-  students: Student[];
+  students: StudentBase[];
   grades: StudentGrade[];
   onAddGrade: (studentId: string, grade: number, comment?: string) => void;
   readonly?: boolean;
@@ -48,8 +54,8 @@ export function StudentGrading({
   };
 
   const getStudentName = (studentId: string): string => {
-    const id = parseInt(studentId.replace('ucenik_', ''));
-    const student = students.find(s => s.id === id);
+    const idStr = studentId.replace('ucenik_', '');
+    const student = students.find(s => String(s.id) === idStr);
     return student ? `${student.firstName} ${student.lastName}` : 'Nepoznat učenik';
   };
 

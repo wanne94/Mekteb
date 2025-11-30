@@ -1,20 +1,38 @@
 "use client"
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 import Link from "next/link"
 import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
+import { useParents, Parent } from "@/hooks/useParents"
 import { Header } from "@/components/layout/Header"
-import { getParentById } from '@mekteb/shared'
 
 export default function ParentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const { session, isLoading } = useAuth();
-  const parentId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
-  const parent = getParentById(parentId)
+  const { session, isLoading: authLoading } = useAuth();
+  const [parent, setParent] = useState<Parent | null>(null);
+
+  const { getParentById, loading: parentLoading } = useParents({ autoFetch: false });
+
+  // Fetch parent data
+  useEffect(() => {
+    async function fetchParent() {
+      if (session?.parentId && session?.organizationId) {
+        try {
+          const data = await getParentById(session.parentId, session.organizationId);
+          setParent(data);
+        } catch (error) {
+          console.error('Error fetching parent:', error);
+        }
+      }
+    }
+    fetchParent();
+  }, [session?.parentId, session?.organizationId, getParentById]);
+
+  const isLoading = authLoading || parentLoading;
 
   if (isLoading) {
     return (

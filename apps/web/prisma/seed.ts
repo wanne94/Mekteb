@@ -1,7 +1,7 @@
 /**
  * Prisma Seed Script
  *
- * Migracija mock podataka iz packages/shared/src/data u PostgreSQL bazu
+ * Nova struktura: Lekcije direktno po stepenima (bez predmeta)
  *
  * Pokretanje: npm run prisma:seed
  */
@@ -14,10 +14,97 @@ import { students as mockStudents } from '../../../packages/shared/src/data/stud
 import { mualims as mockMualims } from '../../../packages/shared/src/data/mualims';
 import { parents as mockParents } from '../../../packages/shared/src/data/parents';
 import { razredi as mockRazredi } from '../../../packages/shared/src/data/razredi';
-import { subjects as mockSubjects } from '../../../packages/shared/src/data/subjects';
+import { messages as mockMessages } from '../../../packages/shared/src/data/messages';
+import { studentNotes as mockNotes } from '../../../packages/shared/src/data/notes';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
+
+// =============================================================================
+// LEKCIJE PO STEPENIMA (115 ukupno)
+// =============================================================================
+
+const LESSONS_BY_STEPEN = {
+  // I Stepen - Osnove (23 lekcije)
+  1: [
+    'Šehadet i njegovo značenje',
+    'Fatiha',
+    'Sura Ihlas',
+    'Sura Felek',
+    'Sura Nas',
+    'Sura Leheb',
+    'Sura EnNasr',
+    'Sura Kevser',
+    'Sura El Asr',
+    'Sura Fil',
+    'Sura Kurejš',
+    'Sura Maun',
+    'Islamski ruknovi',
+    'Imanski ruknovi',
+    'Abdest - Farzovi',
+    'Abdest - Sunneti',
+    'Ezan',
+    'Ikamet',
+    'Sabah namaz',
+    'Podne namaz',
+    'Ikindija namaz',
+    'Akšam namaz',
+    'Jacija namaz',
+  ],
+
+  // II Stepen - Sufara (28 slova)
+  2: [
+    'Elif - ا',
+    'Ba - ب',
+    'Ta - ت',
+    'Tha - ث',
+    'Džim - ج',
+    'Ha - ح',
+    'Kha - خ',
+    'Dal - د',
+    'Zal - ذ',
+    'Ra - ر',
+    'Za - ز',
+    'Sin - س',
+    'Šin - ش',
+    'Sad - ص',
+    'Dad - ض',
+    "Ta' - ط",
+    "Za' - ظ",
+    'Ain - ع',
+    'Ghain - غ',
+    'Fa - ف',
+    'Kaf - ق',
+    'Kef - ك',
+    'Lam - ل',
+    'Mim - م',
+    'Nun - ن',
+    'Vav - و',
+    'Ha - ه',
+    'Hemze - ء',
+  ],
+
+  // III Stepen - Kur'an (50 stranica)
+  3: Array.from({ length: 50 }, (_, i) => `Stranica ${i + 1}`),
+
+  // IV Stepen - Tedžvid (14 pravila)
+  4: [
+    'Izgovor harfova (makharidž)',
+    'Sifati harfova',
+    'Gunna',
+    'Idgham',
+    'Ikhfa',
+    'Iqlab',
+    'Izhar',
+    'Medovi (kratki i dugi)',
+    'Vukuf i ibtida (stajanje i početak)',
+    'Pravila tenvina i nun sâkina',
+    'Pravila mim sâkina',
+    'Teška i laka slova (tafhim i tarqiq)',
+    'Pravila vezana za ra i lam',
+    'Pravila stajanja (vakf) i početka (ibtida)',
+  ],
+};
 
 /**
  * Seed Organizations
@@ -58,7 +145,6 @@ async function seedUserAccounts() {
   console.log('👤 Seeding User Accounts...');
 
   for (const user of mockUserAccounts) {
-    // Koristimo bcrypt za pravi password hashing
     const passwordHash = await bcrypt.hash(user.password, 10);
 
     await prisma.userAccount.upsert({
@@ -115,17 +201,14 @@ async function seedMualims() {
   console.log('👨‍🏫 Seeding Mualims...');
 
   for (const mualim of mockMualims) {
-    // Pronađi ili kreiraj user account za ovog mualima
-    let userAccount = mockUserAccounts.find(
-      (user) => user.email === mualim.email
-    );
+    let existingUser = await prisma.userAccount.findUnique({
+      where: { email: mualim.email },
+    });
 
     let userId: string;
-
     let membershipId: string;
 
-    if (!userAccount) {
-      // Kreiraj novi user account za mualima
+    if (!existingUser) {
       const passwordHash = await bcrypt.hash('password123', 10);
       const newUser = await prisma.userAccount.create({
         data: {
@@ -141,7 +224,6 @@ async function seedMualims() {
 
       userId = newUser.id;
 
-      // Kreiraj membership za ovog korisnika
       const membership = await prisma.organizationMembership.create({
         data: {
           userId: newUser.id,
@@ -153,19 +235,25 @@ async function seedMualims() {
 
       membershipId = membership.id;
     } else {
-      userId = userAccount.id;
+      userId = existingUser.id;
 
-      // Pronađi postojeći membership
-      const membership = await prisma.organizationMembership.findFirst({
+      let membership = await prisma.organizationMembership.findFirst({
         where: {
-          userId: userAccount.id,
+          userId: existingUser.id,
           organizationId: mualim.organization_id,
           role: 'MUALIM',
         },
       });
 
       if (!membership) {
-        throw new Error(`No membership found for mualim user: ${userAccount.email}`);
+        membership = await prisma.organizationMembership.create({
+          data: {
+            userId: existingUser.id,
+            organizationId: mualim.organization_id,
+            role: 'MUALIM',
+            status: 'ACTIVE',
+          },
+        });
       }
 
       membershipId = membership.id;
@@ -197,16 +285,14 @@ async function seedParents() {
   console.log('👪 Seeding Parents...');
 
   for (const parent of mockParents) {
-    // Pronađi ili kreiraj user account za ovog roditelja
-    let userAccount = mockUserAccounts.find(
-      (user) => user.email === parent.email
-    );
+    let existingUser = await prisma.userAccount.findUnique({
+      where: { email: parent.email },
+    });
 
     let userId: string;
     let membershipId: string;
 
-    if (!userAccount) {
-      // Kreiraj novi user account za roditelja
+    if (!existingUser) {
       const passwordHash = await bcrypt.hash('password123', 10);
       const newUser = await prisma.userAccount.create({
         data: {
@@ -222,7 +308,6 @@ async function seedParents() {
 
       userId = newUser.id;
 
-      // Kreiraj membership za ovog korisnika
       const membership = await prisma.organizationMembership.create({
         data: {
           userId: newUser.id,
@@ -234,19 +319,25 @@ async function seedParents() {
 
       membershipId = membership.id;
     } else {
-      userId = userAccount.id;
+      userId = existingUser.id;
 
-      // Pronađi postojeći membership
-      const membership = await prisma.organizationMembership.findFirst({
+      let membership = await prisma.organizationMembership.findFirst({
         where: {
-          userId: userAccount.id,
+          userId: existingUser.id,
           organizationId: parent.organization_id,
           role: 'PARENT',
         },
       });
 
       if (!membership) {
-        throw new Error(`No membership found for parent user: ${userAccount.email}`);
+        membership = await prisma.organizationMembership.create({
+          data: {
+            userId: existingUser.id,
+            organizationId: parent.organization_id,
+            role: 'PARENT',
+            status: 'ACTIVE',
+          },
+        });
       }
 
       membershipId = membership.id;
@@ -278,16 +369,16 @@ async function seedStudents() {
   console.log('👦 Seeding Students...');
 
   for (const student of mockStudents) {
-    // Email je u formatu ime.prezime@mekteb.ba
     const email = `${student.firstName.toLowerCase()}.${student.lastName.toLowerCase()}@mekteb.ba`;
 
-    // Pronađi ili kreiraj user account za ovog studenta
-    let userAccount = mockUserAccounts.find((user) => user.email === email);
+    let existingUser = await prisma.userAccount.findUnique({
+      where: { email: email },
+    });
+
     let userId: string;
     let membershipId: string;
 
-    if (!userAccount) {
-      // Kreiraj novi user account za studenta
+    if (!existingUser) {
       const passwordHash = await bcrypt.hash('password123', 10);
       const newUser = await prisma.userAccount.create({
         data: {
@@ -303,7 +394,6 @@ async function seedStudents() {
 
       userId = newUser.id;
 
-      // Kreiraj membership za ovog korisnika
       const membership = await prisma.organizationMembership.create({
         data: {
           userId: newUser.id,
@@ -315,29 +405,33 @@ async function seedStudents() {
 
       membershipId = membership.id;
     } else {
-      userId = userAccount.id;
+      userId = existingUser.id;
 
-      // Pronađi postojeći membership
-      const membership = await prisma.organizationMembership.findFirst({
+      let membership = await prisma.organizationMembership.findFirst({
         where: {
-          userId: userAccount.id,
+          userId: existingUser.id,
           organizationId: student.organization_id,
           role: 'DIJETE',
         },
       });
 
       if (!membership) {
-        throw new Error(`No membership found for student user: ${email}`);
+        membership = await prisma.organizationMembership.create({
+          data: {
+            userId: existingUser.id,
+            organizationId: student.organization_id,
+            role: 'DIJETE',
+            status: 'ACTIVE',
+          },
+        });
       }
 
       membershipId = membership.id;
     }
 
-    // Pronađi parent ID
     const parent = mockParents.find((p) => p.id === student.parentId);
     const parentDbId = parent ? `parent_${parent.id}` : undefined;
 
-    // Pronađi mualim ID
     const mualim = mockMualims.find((m) => m.id === student.mualimId);
     const mualimDbId = mualim ? `mualim_${mualim.id}` : undefined;
 
@@ -368,53 +462,44 @@ async function seedStudents() {
 }
 
 /**
- * Seed Subjects
+ * Seed Lessons (Nova struktura - direktno po stepenima)
  */
-async function seedSubjects() {
-  console.log('📖 Seeding Subjects...');
+async function seedLessons() {
+  console.log('📚 Seeding Lessons...');
 
-  for (const subject of mockSubjects) {
-    await prisma.subject.upsert({
-      where: { id: `subject_${subject.id}` },
-      update: {},
-      create: {
-        id: `subject_${subject.id}`,
-        name: subject.name,
-        stepen: subject.stepen,
-        oblast: subject.oblast,
-        description: subject.description || '',
-        color: subject.color,
-      },
-    });
+  let totalLessons = 0;
 
-    // Seed lessons za ovaj subject
-    if (subject.lessons && subject.lessons.length > 0) {
-      for (const lesson of subject.lessons) {
-        await prisma.lesson.upsert({
-          where: { id: `lesson_${subject.id}_${lesson.id}` },
-          update: {},
-          create: {
-            id: `lesson_${subject.id}_${lesson.id}`,
-            subjectId: `subject_${subject.id}`,
-            title: lesson.title,
-            orderIndex: lesson.orderIndex || 0,
-          },
-        });
-      }
+  for (const [stepenStr, lessons] of Object.entries(LESSONS_BY_STEPEN)) {
+    const stepen = parseInt(stepenStr);
+
+    for (let i = 0; i < lessons.length; i++) {
+      const lessonId = `lesson_s${stepen}_${i + 1}`;
+
+      await prisma.lesson.upsert({
+        where: { id: lessonId },
+        update: {},
+        create: {
+          id: lessonId,
+          stepen: stepen,
+          title: lessons[i],
+          orderIndex: i + 1,
+        },
+      });
+
+      totalLessons++;
     }
   }
 
-  console.log(`✅ Created ${mockSubjects.length} subjects`);
+  console.log(`✅ Created ${totalLessons} lessons across 4 stepeni`);
 }
 
 /**
- * Seed Razredi (Classes) and their student memberships
+ * Seed Razredi (Classes)
  */
 async function seedRazredi() {
   console.log('🏫 Seeding Razredi...');
 
   for (const razred of mockRazredi) {
-    // Pronađi mualim ID
     const mualim = mockMualims.find((m) => m.id === razred.mualimId);
     const mualimDbId = mualim ? `mualim_${mualim.id}` : null;
 
@@ -431,7 +516,7 @@ async function seedRazredi() {
       },
     });
 
-    // Kreiraj RazredStudent relacije (many-to-many)
+    // Kreiraj RazredStudent relacije
     for (const studentId of razred.studentIds) {
       const studentDbId = `student_${studentId}`;
 
@@ -456,6 +541,104 @@ async function seedRazredi() {
 }
 
 /**
+ * Seed Messages
+ */
+async function seedMessages() {
+  console.log('💬 Seeding Messages...');
+
+  for (const message of mockMessages) {
+    let senderUserId: string | undefined;
+    let receiverUserId: string | undefined;
+
+    if (message.senderType === 'parent') {
+      const parent = mockParents.find((p) => p.id === message.senderId);
+      if (parent) {
+        const userAccount = mockUserAccounts.find((u) => u.email === parent.email);
+        senderUserId = userAccount?.id;
+      }
+    } else if (message.senderType === 'mualim') {
+      const mualim = mockMualims.find((m) => m.id === message.senderId);
+      if (mualim) {
+        const userAccount = mockUserAccounts.find((u) => u.email === mualim.email);
+        senderUserId = userAccount?.id;
+      }
+    }
+
+    if (message.receiverType === 'parent') {
+      const parent = mockParents.find((p) => p.id === message.receiverId);
+      if (parent) {
+        const userAccount = mockUserAccounts.find((u) => u.email === parent.email);
+        receiverUserId = userAccount?.id;
+      }
+    } else if (message.receiverType === 'mualim') {
+      const mualim = mockMualims.find((m) => m.id === message.receiverId);
+      if (mualim) {
+        const userAccount = mockUserAccounts.find((u) => u.email === mualim.email);
+        receiverUserId = userAccount?.id;
+      }
+    }
+
+    if (!senderUserId || !receiverUserId) {
+      console.warn(`⚠️  Skipping message ${message.id} - missing sender or receiver`);
+      continue;
+    }
+
+    const student = mockStudents.find((s) => s.id === message.studentId);
+    if (!student) {
+      console.warn(`⚠️  Skipping message ${message.id} - missing student`);
+      continue;
+    }
+
+    await prisma.message.upsert({
+      where: { id: `message_${message.id}` },
+      update: {},
+      create: {
+        id: `message_${message.id}`,
+        organizationId: student.organization_id,
+        fromUserId: senderUserId,
+        toUserId: receiverUserId,
+        title: message.subject,
+        content: message.content,
+        read: message.read,
+        createdAt: new Date(message.createdAt),
+      },
+    });
+  }
+
+  console.log(`✅ Created messages`);
+}
+
+/**
+ * Seed Student Notes
+ */
+async function seedStudentNotes() {
+  console.log('📝 Seeding Student Notes...');
+
+  for (const note of mockNotes) {
+    const studentDbId = `student_${note.studentId}`;
+    const mualimDbId = `mualim_${note.mualimId}`;
+
+    await prisma.studentNote.upsert({
+      where: { id: `note_${note.id}` },
+      update: {},
+      create: {
+        id: `note_${note.id}`,
+        organizationId: note.organization_id,
+        studentId: studentDbId,
+        mualimId: mualimDbId,
+        category: note.category.toUpperCase() as 'BEHAVIOR' | 'PROGRESS' | 'GENERAL',
+        content: note.content,
+        isPrivate: note.isPrivate,
+        read: note.read,
+        createdAt: new Date(note.createdAt),
+      },
+    });
+  }
+
+  console.log(`✅ Created ${mockNotes.length} student notes`);
+}
+
+/**
  * Main seed function
  */
 async function main() {
@@ -465,26 +648,32 @@ async function main() {
     // 1. Organizations
     await seedOrganizations();
 
-    // 2. User Accounts (sa bcrypt password hashing)
+    // 2. User Accounts
     await seedUserAccounts();
 
     // 3. Memberships
     await seedMemberships();
 
-    // 4. Mualims (Teachers)
+    // 4. Mualims
     await seedMualims();
 
     // 5. Parents
     await seedParents();
 
-    // 6. Students (sa progress objektima)
+    // 6. Students
     await seedStudents();
 
-    // 7. Subjects and Lessons
-    await seedSubjects();
+    // 7. Lessons (nova struktura - direktno po stepenima)
+    await seedLessons();
 
-    // 8. Razredi (Classes) and student enrollments
+    // 8. Razredi
     await seedRazredi();
+
+    // 9. Messages
+    await seedMessages();
+
+    // 10. Student Notes
+    await seedStudentNotes();
 
     console.log('\n✅ Database seed completed successfully!');
     console.log('\n📊 Summary:');
@@ -494,8 +683,10 @@ async function main() {
     console.log(`   - Mualims: ${mockMualims.length}`);
     console.log(`   - Parents: ${mockParents.length}`);
     console.log(`   - Students: ${mockStudents.length}`);
-    console.log(`   - Subjects: ${mockSubjects.length}`);
+    console.log(`   - Lessons: 115 (I:23, II:28, III:50, IV:14)`);
     console.log(`   - Razredi: ${mockRazredi.length}`);
+    console.log(`   - Messages: ${mockMessages.length}`);
+    console.log(`   - Student Notes: ${mockNotes.length}`);
   } catch (error) {
     console.error('❌ Error seeding database:', error);
     throw error;

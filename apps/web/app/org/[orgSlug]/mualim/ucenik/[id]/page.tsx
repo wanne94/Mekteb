@@ -1,8 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
@@ -20,7 +19,13 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
-import { getStudentById, getParentById, getMualimById, stepenNames, updateStudentProgress, addStudentNote, addNewMessage } from '@mekteb/shared';
+import { useAuth } from "@/hooks/useAuth";
+import { useStudents, Student } from "@/hooks/useStudents";
+import { useParents, Parent } from "@/hooks/useParents";
+import { useMualims, Mualim } from "@/hooks/useMualims";
+import { useNotes } from "@/hooks/useNotes";
+import { useMessages } from "@/hooks/useMessages";
+import { stepenNames } from "@/lib/constants";
 import { formatDateShort } from "@/lib/utils/dateUtils";
 import {
   Select,
@@ -34,10 +39,54 @@ import { Checkbox } from "@/components/ui/checkbox";
 export default function MualimStudentDetailPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const routeParams = useParams();
-  const studentId = parseInt(routeParams.id as string);
-  const student = getStudentById(studentId);
-  const parent = student ? getParentById(student.parentId) : null;
-  const mualim = student ? getMualimById(student.mualimId) : null;
+  const studentId = routeParams.id as string;
+  const { session } = useAuth();
+
+  const [student, setStudent] = useState<Student | null>(null);
+  const [parent, setParent] = useState<Parent | null>(null);
+  const [mualim, setMualim] = useState<Mualim | null>(null);
+
+  const { getStudentById, updateStudent, loading: studentLoading } = useStudents({ autoFetch: false });
+  const { getParentById, loading: parentLoading } = useParents({ autoFetch: false });
+  const { getMualimById, loading: mualimLoading } = useMualims({ autoFetch: false });
+  const { createNote } = useNotes({ organizationId: session?.organizationId || '', autoFetch: false });
+  const { sendMessage } = useMessages({ organizationId: session?.organizationId || '', autoFetch: false });
+
+  // Fetch student data
+  useEffect(() => {
+    async function fetchStudent() {
+      if (studentId && session?.organizationId) {
+        try {
+          const data = await getStudentById(studentId, session.organizationId);
+          setStudent(data);
+        } catch (error) {
+          console.error('Error fetching student:', error);
+        }
+      }
+    }
+    fetchStudent();
+  }, [studentId, session?.organizationId, getStudentById]);
+
+  // Fetch parent and mualim when student is loaded
+  useEffect(() => {
+    async function fetchRelatedData() {
+      if (student && session?.organizationId) {
+        try {
+          if (student.parentId) {
+            const parentData = await getParentById(student.parentId, session.organizationId);
+            setParent(parentData);
+          }
+          if (student.mualimId) {
+            const mualimData = await getMualimById(student.mualimId, session.organizationId);
+            setMualim(mualimData);
+          }
+        } catch (error) {
+          console.error('Error fetching related data:', error);
+        }
+      }
+    }
+    fetchRelatedData();
+  }, [student, session?.organizationId, getParentById, getMualimById]);
 
   // State za napomene
   const [notes, setNotes] = useState(student?.notes || "");
@@ -59,11 +108,11 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   const [noteError, setNoteError] = useState("");
 
   // Handler za ažuriranje progresa
-  const handleProgressUpdate = (updatedProgress: unknown) => {
+  const handleProgressUpdate = async (updatedProgress: unknown) => {
     if (!student) return;
 
-    const success = updateStudentProgress(student.id, updatedProgress);
-    if (success) {
+    try {
+      await updateStudent(student.id, { progress: updatedProgress as Record<string, unknown> });
       toast.success("Napredak uspješno ažuriran!", {
         description: `${student.firstName} ${student.lastName}`,
       });
@@ -71,12 +120,25 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
       setTimeout(() => {
         window.location.reload();
       }, 1000);
-    } else {
+    } catch {
       toast.error("Greška prilikom ažuriranja napretka!", {
         description: "Molimo pokušajte ponovo",
       });
     }
   };
+
+  const isLoading = studentLoading || parentLoading || mualimLoading;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje...</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!student) {
     return (
@@ -91,8 +153,8 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
     );
   }
 
-  const handleSendMessage = () => {
-    if (!student || !mualim || !parent) {
+  const handleSendMessage = async () => {
+    if (!student || !mualim || !parent || !session?.organizationId) {
       toast.error("Greška", {
         description: "Nedostaju potrebni podaci za slanje poruke",
       });
@@ -108,8 +170,9 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
     }
 
     try {
-      // Pošalji poruku roditelju koristeći helper funkciju
-      addNewMessage({
+      // Pošalji poruku roditelju koristeći API
+      await sendMessage({
+        organizationId: session.organizationId,
         senderId: mualim.id,
         senderType: "mualim",
         receiverId: parent.id,
@@ -123,13 +186,14 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
 
       // Ako je "both", dodaj i napomenu učeniku
       if (messageRecipient === "both") {
-        addStudentNote(
-          mualim.id,
-          student.id,
-          "general",
-          messageText,
-          false // javna napomena
-        );
+        await createNote({
+          organizationId: session.organizationId,
+          studentId: student.id,
+          mualimId: mualim.id,
+          category: "GENERAL",
+          content: messageText,
+          isPrivate: false,
+        });
       }
 
       toast.success(`Poruka poslana ${recipient}`, {
@@ -158,7 +222,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
     toast.success("Napomene sačuvane!");
   };
 
-  const handleSendNote = () => {
+  const handleSendNote = async () => {
     if (!noteContent.trim()) {
       setNoteError("Sadržaj napomene je obavezan");
       return;
@@ -169,29 +233,34 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
       return;
     }
 
-    if (!student) return;
+    if (!student || !session?.organizationId || !session?.mualimId) return;
 
-    // Dodaj napomenu
-    addStudentNote(
-      student.mualimId,
-      student.id,
-      noteCategory,
-      noteContent.trim(),
-      noteIsPrivate
-    );
+    try {
+      // Dodaj napomenu preko API
+      await createNote({
+        organizationId: session.organizationId,
+        studentId: student.id,
+        mualimId: session.mualimId,
+        category: noteCategory.toUpperCase() as "BEHAVIOR" | "PROGRESS" | "GENERAL",
+        content: noteContent.trim(),
+        isPrivate: noteIsPrivate,
+      });
 
-    toast.success("Napomena uspješno poslana!", {
-      description: noteIsPrivate
-        ? "Privatna napomena - vidljiva samo vama"
-        : `Napomena poslana učeniku ${student.firstName} ${student.lastName}`,
-    });
+      toast.success("Napomena uspješno poslana!", {
+        description: noteIsPrivate
+          ? "Privatna napomena - vidljiva samo vama"
+          : `Napomena poslana učeniku ${student.firstName} ${student.lastName}`,
+      });
 
-    // Reset state
-    setIsNoteDialogOpen(false);
-    setNoteContent("");
-    setNoteCategory("general");
-    setNoteIsPrivate(false);
-    setNoteError("");
+      // Reset state
+      setIsNoteDialogOpen(false);
+      setNoteContent("");
+      setNoteCategory("general");
+      setNoteIsPrivate(false);
+      setNoteError("");
+    } catch {
+      toast.error("Greška prilikom slanja napomene");
+    }
   };
 
 

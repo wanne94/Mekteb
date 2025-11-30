@@ -5,40 +5,76 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { use, useState } from "react";
+import { use, useState, useEffect } from "react";
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
 import { formatDistanceToNow } from "date-fns";
 import { bs } from "date-fns/locale";
 import { toast } from "sonner";
-import {
-  getStudentById,
-  getMualimById,
-  stepenNames,
-  calculateProgressPercentage,
-  getStudentNotes,
-  markNoteAsRead,
-} from '@mekteb/shared';
+import { useAuth } from "@/hooks/useAuth";
+import { useStudents, Student } from "@/hooks/useStudents";
+import { useMualims } from "@/hooks/useMualims";
+import { useNotes } from "@/hooks/useNotes";
+import { stepenNames, calculateProgressPercentage } from "@/lib/constants";
+
+interface Mualim {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
 
 export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug: string; id: string }> }) {
   const { orgSlug, id } = use(params);
-  const childId = parseInt(id);
-  const child = getStudentById(childId);
+  const { session } = useAuth();
+  const [child, setChild] = useState<Student | null>(null);
+  const [mualim, setMualim] = useState<Mualim | null>(null);
 
-  // State za napomene - dobavi sve napomene (javne i privatne)
-  const [allNotes, setAllNotes] = useState(() => {
-    if (!child) return [];
-    return getStudentNotes(child.id);
+  const { getStudentById, loading: studentLoading } = useStudents({ autoFetch: false });
+  const { getMualimById, loading: mualimLoading } = useMualims({ autoFetch: false });
+
+  // Fetch student data
+  useEffect(() => {
+    async function fetchChild() {
+      if (id && session?.organizationId) {
+        try {
+          const data = await getStudentById(id, session.organizationId);
+          setChild(data);
+        } catch (error) {
+          console.error('Error fetching child:', error);
+        }
+      }
+    }
+    fetchChild();
+  }, [id, session?.organizationId, getStudentById]);
+
+  // Fetch mualim data when child is loaded
+  useEffect(() => {
+    async function fetchMualim() {
+      if (child?.mualimId && session?.organizationId) {
+        try {
+          const data = await getMualimById(child.mualimId, session.organizationId);
+          setMualim(data);
+        } catch (error) {
+          console.error('Error fetching mualim:', error);
+        }
+      }
+    }
+    fetchMualim();
+  }, [child?.mualimId, session?.organizationId, getMualimById]);
+
+  // Fetch notes for this student
+  const { notes: allNotes, markAsRead, loading: notesLoading } = useNotes({
+    organizationId: session?.organizationId || '',
+    studentId: id,
+    autoFetch: !!session?.organizationId && !!id,
   });
 
   // Funkcija za označavanje napomene kao pročitane
-  const handleMarkAsRead = (noteId: number) => {
-    const success = markNoteAsRead(noteId);
-    if (success) {
-      // Ažuriraj state da reflektuje promjenu
-      setAllNotes(prev => prev.map(note =>
-        note.id === noteId ? { ...note, read: true } : note
-      ));
+  const handleMarkAsRead = async (noteId: string) => {
+    try {
+      await markAsRead(noteId);
       toast.success("Napomena označena kao pročitana");
+    } catch {
+      toast.error("Greška pri označavanju napomene");
     }
   };
 
@@ -67,6 +103,19 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
     }
   };
 
+  const isLoading = studentLoading || notesLoading;
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje...</p>
+        </div>
+      </div>
+    );
+  }
+
   if (!child) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -82,7 +131,6 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
     );
   }
 
-  const mualim = getMualimById(child.mualimId);
   const avgProgress = Math.round(
     calculateProgressPercentage(child.stepen, child.progress)
   );
@@ -106,12 +154,12 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
           </div>
           <div className="flex gap-2">
             <Button asChild variant="outline">
-              <Link href={`/roditelj/dijete/${childId}/uredi`}>
-                ✏️ Uredi
+              <Link href={`/org/${orgSlug}/roditelj/dijete/${id}/uredi`}>
+                Uredi
               </Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href={`/org/${orgSlug}/roditelj`}>← Nazad</Link>
+              <Link href={`/org/${orgSlug}/roditelj`}>Nazad</Link>
             </Button>
           </div>
         </div>

@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -17,16 +19,32 @@ import {
   XCircle,
   AlertCircle
 } from 'lucide-react';
-import {
-  organizations,
-  getOrganizationStats
-} from '@mekteb/shared';
+import { useOrganizations } from '@/hooks/useOrganizations';
 
 export default function OrganizationsPage() {
+  const { organizations, loading } = useOrganizations();
+
+  // Placeholder stats dok se ne implementira API
   const orgStats = organizations.map(org => ({
     ...org,
-    stats: getOrganizationStats(org.id)
+    stats: {
+      students: 0,
+      mualimi: 0,
+      parents: 0,
+      total_members: 0
+    }
   }));
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje organizacija...</p>
+        </div>
+      </div>
+    );
+  }
 
   const getStatusBadge = (status: string) => {
     switch (status) {

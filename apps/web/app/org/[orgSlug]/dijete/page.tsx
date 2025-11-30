@@ -1,54 +1,121 @@
-"use client"
+"use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
+import { useNotes } from "@/hooks/useNotes";
 import { Header } from "@/components/layout/Header";
 import { formatDateFull } from "@/lib/utils/dateUtils";
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
 import { formatDistanceToNow } from "date-fns";
 import { bs } from "date-fns/locale";
 import { toast } from "sonner";
-import {
-  getStudentById,
-  getUnreadStudentNotes,
-  markNoteAsRead,
-  getClassByStudentId,
-  getMualimById,
-  subjects,
-} from '@mekteb/shared';
+import { apiClient } from "@/lib/api/client";
+
+// Tipovi
+interface Mualim {
+  id: string;
+  firstName: string;
+  lastName: string;
+}
+
+interface RazredStudent {
+  id: string;
+  student: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    stepen: number;
+  };
+}
+
+interface Razred {
+  id: string;
+  naziv: string;
+  stepen: number;
+  mualim?: Mualim | null;
+  razredStudents: RazredStudent[];
+}
+
+interface StudentData {
+  id: string;
+  firstName: string;
+  lastName: string;
+  stepen: number;
+  progress: Record<string, unknown>;
+  mualim?: Mualim | null;
+  razredStudents: Array<{
+    razred: Razred;
+  }>;
+}
 
 export default function DijetePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const { session, isLoading } = useAuth();
-  // Dobavi student ID iz session-a
-  const studentId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
-  const student = getStudentById(studentId);
+  const { user, isLoading, getOrganizationIdBySlug } = useAuth();
 
-  // Dobavi razred, mualima, i ostale učenike
-  const razred = student ? getClassByStudentId(student.id) : undefined;
-  const mualim = razred ? getMualimById(razred.mualimId) : null;
-  const classmatesData = razred
-    ? razred.studentIds
-        .filter(id => id !== student?.id) // isključi trenutnog učenika
-        .map(id => getStudentById(id))
-        .filter((s): s is NonNullable<typeof s> => s !== undefined)
-    : [];
+  const [studentData, setStudentData] = useState<StudentData | null>(null);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // State za napomene
-  const [unreadNotes, setUnreadNotes] = useState(() => {
-    if (!student) return [];
-    return getUnreadStudentNotes(student.id);
+  const organizationId = getOrganizationIdBySlug(orgSlug);
+  const userId = user?.id;
+
+  // Fetch student data
+  useEffect(() => {
+    async function fetchStudentData() {
+      if (!organizationId || !userId) return;
+
+      try {
+        setDataLoading(true);
+        setError(null);
+
+        const data = await apiClient.get<StudentData>(
+          `/students?organizationId=${organizationId}&userId=${userId}`
+        );
+
+        setStudentData(data);
+      } catch (err) {
+        console.error('Error fetching student data:', err);
+        setError('Greska pri ucitavanju podataka');
+      } finally {
+        setDataLoading(false);
+      }
+    }
+
+    if (!isLoading && organizationId && userId) {
+      fetchStudentData();
+    }
+  }, [isLoading, organizationId, userId]);
+
+  // Fetch notes
+  const { notes, loading: notesLoading, markAsRead } = useNotes({
+    organizationId: organizationId || '',
+    studentId: studentData?.id,
+    isPrivate: false,
+    autoFetch: !!organizationId && !!studentData?.id,
   });
 
-  const handleMarkAsRead = (noteId: number) => {
-    const success = markNoteAsRead(noteId);
-    if (success) {
-      setUnreadNotes(prev => prev.filter(note => note.id !== noteId));
-      toast.success("Napomena označena kao pročitana");
+  const unreadNotes = notes.filter(n => !n.read);
+
+  // Dobavi razred iz studentData
+  const razred = studentData?.razredStudents?.[0]?.razred;
+  const mualim = razred?.mualim || studentData?.mualim;
+
+  // Drugovi iz razreda (isključi trenutnog učenika)
+  const classmatesData = razred?.razredStudents
+    ?.filter(rs => rs.student.id !== studentData?.id)
+    .map(rs => rs.student) || [];
+
+  // Handler za označavanje napomene kao pročitane
+  const handleMarkAsRead = async (noteId: string) => {
+    try {
+      await markAsRead(noteId);
+      toast.success("Napomena oznacena kao procitana");
+    } catch {
+      toast.error("Greska pri oznacavanju napomene");
     }
   };
 
@@ -70,15 +137,15 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
       case "progress":
         return "Napredak";
       case "behavior":
-        return "Ponašanje";
+        return "Ponasanje";
       case "general":
       default:
-        return "Općenito";
+        return "Opcenito";
     }
   };
 
   // Loading state
-  if (isLoading) {
+  if (isLoading || dataLoading) {
     return (
       <>
         <Header
@@ -88,39 +155,62 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-slate-600">Učitavanje...</p>
+            <p className="text-slate-600">Ucitavanje...</p>
           </div>
         </div>
       </>
     );
   }
 
-  if (!student) {
-    return <div className="p-8 text-center">Učenik nije pronađen</div>;
+  // Error state
+  if (error) {
+    return (
+      <>
+        <Header role="dijete" orgSlug={orgSlug} />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-red-600">{error}</p>
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  if (!studentData) {
+    return (
+      <>
+        <Header role="dijete" orgSlug={orgSlug} />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-slate-600">Ucenik nije pronadjen</p>
+          </div>
+        </div>
+      </>
+    );
   }
 
   return (
     <>
       <Header
         role="dijete"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
+        userName={user ? `${user.name}` : undefined}
+        userEmail={user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <div className="max-w-7xl mx-auto">
-          {/* SEKCIJA 1: DOBRODOŠLICA */}
+          {/* SEKCIJA 1: DOBRODOSLICA */}
           <div className="mb-8 flex justify-between items-start">
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                Selam alejkum, {student.firstName}!
+                Selam alejkum, {studentData.firstName}!
               </h1>
               <p className="text-slate-600">
                 {formatDateFull(new Date().toISOString())}
               </p>
             </div>
             <Button asChild variant="outline">
-              <Link href="/">← Nazad</Link>
+              <Link href="/">Nazad</Link>
             </Button>
           </div>
         </div>
@@ -129,17 +219,17 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
         <div className="mb-12 max-w-7xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Moj napredak</h2>
           <ProgressByStepen
-            stepen={student.stepen as 1 | 2 | 3 | 4}
-            progress={student.progress as never}
+            stepen={studentData.stepen as 1 | 2 | 3 | 4}
+            progress={studentData.progress as never}
             isEditable={false}
-            studentName={`${student.firstName} ${student.lastName}`}
+            studentName={`${studentData.firstName} ${studentData.lastName}`}
           />
         </div>
 
         {/* SEKCIJA: MOJ RAZRED */}
         {razred && (
           <div className="mb-12 max-w-7xl mx-auto">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">👥 Moj razred</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">Moj razred</h2>
 
             <div className="grid md:grid-cols-2 gap-6">
               {/* Informacije o razredu */}
@@ -165,17 +255,17 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
                     </div>
                   )}
                   <div>
-                    <p className="text-sm text-slate-600 mb-1">Ukupno učenika</p>
-                    <p className="font-semibold">{razred.studentIds.length}</p>
+                    <p className="text-sm text-slate-600 mb-1">Ukupno ucenika</p>
+                    <p className="font-semibold">{razred.razredStudents?.length || 0}</p>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Učenici u razredu */}
+              {/* Ucenici u razredu */}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg">Moji drugovi ({classmatesData.length})</CardTitle>
-                  <CardDescription>Učenici koji uče sa mnom</CardDescription>
+                  <CardDescription>Ucenici koji uce sa mnom</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {classmatesData.length > 0 ? (
@@ -198,61 +288,11 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
                     </div>
                   ) : (
                     <p className="text-slate-600 text-center py-4">
-                      Trenutno si jedini učenik u ovom razredu
+                      Trenutno si jedini ucenik u ovom razredu
                     </p>
                   )}
                 </CardContent>
               </Card>
-
-              {/* Oblasti i predmeti */}
-              {razred.oblastiPredmeti && razred.oblastiPredmeti.length > 0 && (
-                <Card className="md:col-span-2">
-                  <CardHeader>
-                    <CardTitle className="text-lg">📚 Oblasti i predmeti koje učim</CardTitle>
-                    <CardDescription>Predmeti podijeljeni po oblastima</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                      {/* Grupišemo po oblastima */}
-                      {Array.from(new Set(razred.oblastiPredmeti.map((op) => op.oblastNaziv))).map(
-                        (oblastNaziv) => {
-                          const oblastiSaIstimNazivom = razred.oblastiPredmeti.filter(
-                            (op) => op.oblastNaziv === oblastNaziv
-                          );
-
-                          return (
-                            <Card key={oblastNaziv} className="bg-gradient-to-br from-blue-50 to-slate-50">
-                              <CardHeader className="pb-3">
-                                <CardTitle className="text-base">{oblastNaziv}</CardTitle>
-                                <CardDescription className="text-xs line-clamp-2">
-                                  {oblastiSaIstimNazivom[0]?.opis || ""}
-                                </CardDescription>
-                              </CardHeader>
-                              <CardContent>
-                                <div className="flex flex-wrap gap-1">
-                                  {oblastiSaIstimNazivom.map((oblast) => {
-                                    const subject = subjects.find((s) => s.id === oblast.subjectId);
-                                    if (!subject) return null;
-                                    return (
-                                      <Badge
-                                        key={`${oblastNaziv}-${oblast.subjectId}`}
-                                        variant="secondary"
-                                        className="text-xs"
-                                      >
-                                        {subject.icon} {subject.name}
-                                      </Badge>
-                                    );
-                                  })}
-                                </div>
-                              </CardContent>
-                            </Card>
-                          );
-                        }
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
             </div>
           </div>
         )}
@@ -262,7 +302,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
           <div className="mb-12 max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-slate-900">
-                📝 Napomene od mualima
+                Napomene od mualima
               </h2>
               <Badge variant="destructive" className="text-lg">
                 {unreadNotes.length} {unreadNotes.length === 1 ? "nova" : "novih"}
@@ -303,7 +343,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
                         variant="outline"
                         className="w-full sm:w-auto"
                       >
-                        ✓ Označiti kao pročitano
+                        Oznaciti kao procitano
                       </Button>
                     </CardContent>
                   </Card>

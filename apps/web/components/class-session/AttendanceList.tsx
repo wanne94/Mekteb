@@ -3,12 +3,19 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import type { StudentAttendance } from '@mekteb/shared';
-import type { Student } from '@mekteb/shared';
+import type { StudentAttendance } from '@/types/session';
 import { Users } from 'lucide-react';
 
+// Generički student tip koji radi sa oba izvora (shared i API)
+interface StudentBase {
+  id: string | number;
+  firstName: string;
+  lastName: string;
+  stepen?: number | 1 | 2 | 3 | 4 | 5;
+}
+
 interface AttendanceListProps {
-  students: Student[];
+  students: StudentBase[];
   attendance: StudentAttendance[];
   onToggleAttendance: (studentId: string, present: boolean) => void;
   readonly?: boolean;

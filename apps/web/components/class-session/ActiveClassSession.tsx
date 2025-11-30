@@ -2,8 +2,15 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import type { ClassSession, Student } from '@mekteb/shared';
+import type { ClassSession } from '@/types/session';
 import { Clock } from 'lucide-react';
+
+// Generički student tip koji radi sa oba izvora (shared i API)
+interface StudentBase {
+  id: string | number;
+  firstName: string;
+  lastName: string;
+}
 import { AttendanceList } from './AttendanceList';
 import { LessonTopics } from './LessonTopics';
 import { ClassNotes } from './ClassNotes';
@@ -12,7 +19,7 @@ import { EndClassButton } from './EndClassButton';
 
 interface ActiveClassSessionProps {
   session: ClassSession;
-  students: Student[];
+  students: StudentBase[];
   onToggleAttendance: (studentId: string, present: boolean) => void;
   onAddTopic: (topic: string) => void;
   onRemoveTopic: (topic: string) => void;

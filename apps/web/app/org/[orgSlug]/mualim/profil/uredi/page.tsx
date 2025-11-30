@@ -1,26 +1,40 @@
 "use client"
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditMualimProfileForm, type MualimProfileData } from "@/components/forms/profile/EditMualimProfileForm"
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { useAuth } from "@/hooks/useAuth"
+import { useMualims, Mualim } from "@/hooks/useMualims"
 import { Header } from "@/components/layout/Header"
-import { getMualimById, updateMualim, updateMualimProfileImage } from '@mekteb/shared'
-import { useState } from "react"
 
 export default function EditMualimProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const { session, isLoading } = useAuth();
+  const { session, isLoading: authLoading } = useAuth();
+  const [mualim, setMualim] = useState<Mualim | null>(null);
+  const [showSuccess, setShowSuccess] = useState(false);
 
-  // Mualim može mijenjati samo svoj profil
-  const mualimId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
-  const mualim = getMualimById(mualimId)
+  const { getMualimById, updateMualim, loading: mualimLoading } = useMualims({ autoFetch: false });
 
-  const [showSuccess, setShowSuccess] = useState(false)
+  // Fetch mualim data
+  useEffect(() => {
+    async function fetchMualim() {
+      if (session?.mualimId && session?.organizationId) {
+        try {
+          const data = await getMualimById(session.mualimId, session.organizationId);
+          setMualim(data);
+        } catch (error) {
+          console.error('Error fetching mualim:', error);
+        }
+      }
+    }
+    fetchMualim();
+  }, [session?.mualimId, session?.organizationId, getMualimById]);
+
+  const isLoading = authLoading || mualimLoading;
 
   if (isLoading) {
     return (
@@ -59,36 +73,36 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
     )
   }
 
-  const handleProfileDataSubmit = (data: MualimProfileData) => {
-    // Security: Mualim može mijenjati samo svoj profil
-    const success = updateMualim(mualimId, data)
+  const handleProfileDataSubmit = async (data: MualimProfileData) => {
+    if (!session?.mualimId || !session?.organizationId) return;
 
-    if (success) {
-      setShowSuccess(true)
-      // Redirect to mualim dashboard after 1.5 seconds
+    try {
+      await updateMualim(session.mualimId, data, session.organizationId);
+      setShowSuccess(true);
       setTimeout(() => {
-        router.push("/mualim")
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju podataka. Pokušajte ponovo.")
+        router.push(`/org/${orgSlug}/mualim`);
+      }, 1500);
+    } catch {
+      alert("Greška pri čuvanju podataka. Pokušajte ponovo.");
     }
   }
 
-  const handleProfileImageSubmit = (imageUrl: string) => {
-    const success = updateMualimProfileImage(mualimId, imageUrl)
+  const handleProfileImageSubmit = async (imageUrl: string) => {
+    if (!session?.mualimId || !session?.organizationId) return;
 
-    if (success) {
-      setShowSuccess(true)
+    try {
+      await updateMualim(session.mualimId, { profileImage: imageUrl }, session.organizationId);
+      setShowSuccess(true);
       setTimeout(() => {
-        router.push("/mualim")
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju slike. Pokušajte ponovo.")
+        router.push(`/org/${orgSlug}/mualim`);
+      }, 1500);
+    } catch {
+      alert("Greška pri čuvanju slike. Pokušajte ponovo.");
     }
   }
 
   const handleCancel = () => {
-    router.push("/mualim")
+    router.push(`/org/${orgSlug}/mualim`)
   }
 
   return (

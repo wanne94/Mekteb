@@ -2,7 +2,7 @@
 
 export * from './user';
 export * from './razred';
-export * from './subject';
+export * from './lesson';
 export * from './message';
 export * from './organization';
 export * from './progress';

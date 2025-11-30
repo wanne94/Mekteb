@@ -16,66 +16,72 @@ import { EnrollStudentForm, StudentFormData } from "@/components/forms/EnrollStu
 import { convertDateToISO } from "@/lib/utils/dateUtils";
 import { useAuth } from "@/hooks/useAuth";
 import { Header } from "@/components/layout/Header";
-import {
-  students,
-  mualims,
-  parents,
-  getStudentsByStepen,
-  stepenNames,
-  addNewStudent,
-  getAllRazredi,
-  subjects,
-  type NewStudentData,
-  type NewParentData,
-} from '@mekteb/shared';
+import { NaredniTerminCard } from "@/components/shared/NaredniTerminCard";
+import { useMualims } from "@/hooks/useMualims";
+import { useStudents } from "@/hooks/useStudents";
+import { useParents } from "@/hooks/useParents";
+import { useRazredi } from "@/hooks/useRazredi";
+import { stepenNames } from "@/lib/constants";
+import { Loader2 } from "lucide-react";
 
 export default function ModeratorPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false)
-  const { session, isLoading } = useAuth();
-  const razredi = getAllRazredi();
+  const { user, organizationId, loading: authLoading } = useAuth();
 
-  const handleEnrollStudent = (data: StudentFormData) => {
+  // Fetch data using hooks
+  const { students, createStudent, loading: studentsLoading } = useStudents({
+    organizationId: organizationId || undefined,
+  });
+  const { parents, loading: parentsLoading } = useParents({
+    organizationId: organizationId || undefined,
+  });
+  const { razredi, loading: razrediLoading } = useRazredi({
+    organizationId: organizationId || undefined,
+  });
+  const { mualims, loading: mualimLoading } = useMualims({
+    organizationId: organizationId || undefined,
+  });
+
+  // Helper function to get students by stepen
+  const getStudentsByStepen = React.useCallback((stepen: number) => {
+    return students.filter(s => s.stepen === stepen);
+  }, [students]);
+
+  const handleEnrollStudent = async (data: StudentFormData) => {
+    if (!organizationId) return;
+
     // Konvertuj datum iz dd.mm.yyyy u ISO format
     const isoDateOfBirth = convertDateToISO(data.dateOfBirth)
 
-    // Pripremi podatke za novog učenika
-    const newStudentData: NewStudentData = {
-      firstName: data.firstName,
-      lastName: data.lastName,
-      parentName: data.parentName, // Ime roditelja
-      dateOfBirth: isoDateOfBirth,
-      city: data.city, // Grad
-      phone: data.parentPhone, // Telefon roditelja kao kontakt
-      parentId: 0, // Placeholder - biće popunjen u addNewStudent funkciji
-      address: data.address,
-      notes: data.notes,
-    }
-
-    // Pripremi podatke za roditelja
-    const parentData: NewParentData = {
-      firstName: data.parentFirstName,
-      lastName: data.parentLastName,
-      email: data.parentEmail,
-      phone: data.parentPhone,
-    }
-
     try {
-      // Dodaj novog učenika (funkcija će kreirati roditelja ako ne postoji)
-      const newStudent = addNewStudent(newStudentData, parentData)
+      // Kreiraj učenika preko API
+      const newStudent = await createStudent({
+        organizationId,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        parentName: data.parentName,
+        dateOfBirth: isoDateOfBirth,
+        city: data.city,
+        phone: data.parentPhone,
+        stepen: 1, // Default stepen
+        progress: {},
+      });
 
-      console.log("Novi učenik uspješno dodat:", newStudent)
+      if (newStudent) {
+        // Zatvorit će se dialog
+        setIsDialogOpen(false)
 
-      // Zatvorit će se dialog
-      setIsDialogOpen(false)
-
-      // Obavijesti korisnika
-      alert(`Dijete ${data.firstName} ${data.lastName} je uspješno upisano u mekteb!\n\nID: ${newStudent.id}\nRoditelj: ${data.parentFirstName} ${data.parentLastName}`)
+        // Obavijesti korisnika
+        alert(`Dijete ${data.firstName} ${data.lastName} je uspješno upisano u mekteb!\n\nID: ${newStudent.id}`)
+      }
     } catch (error) {
       console.error("Greška prilikom upisa djeteta:", error)
       alert("Došlo je do greške prilikom upisa djeteta. Molimo pokušajte ponovo.")
     }
   }
+
+  const isLoading = authLoading || studentsLoading || parentsLoading || razrediLoading || mualimLoading;
 
   // Loading state
   if (isLoading) {
@@ -87,7 +93,7 @@ export default function ModeratorPage({ params }: { params: Promise<{ orgSlug: s
         />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-blue-600" />
             <p className="text-slate-600">Učitavanje...</p>
           </div>
         </div>
@@ -99,8 +105,8 @@ export default function ModeratorPage({ params }: { params: Promise<{ orgSlug: s
     <>
       <Header
         role="moderator"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
+        userName={user ? `${user.firstName} ${user.lastName}` : undefined}
+        userEmail={user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -117,6 +123,11 @@ export default function ModeratorPage({ params }: { params: Promise<{ orgSlug: s
               Upiši novo dijete
             </Button>
           </div>
+
+          {/* Naredni termin - statistika odsustva za cijeli mekteb */}
+          {organizationId && (
+            <NaredniTerminCard organizationId={organizationId} />
+          )}
 
         {/* SEKCIJA: BRZI LINKOVI - ADMIN FUNKCIONALNOSTI */}
         <div className="mb-12">
@@ -169,7 +180,7 @@ export default function ModeratorPage({ params }: { params: Promise<{ orgSlug: s
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-slate-600">Ukupno učenika:</span>
                       <Badge variant="secondary">
-                        {razredi.reduce((sum, r) => sum + r.studentIds.length, 0)}
+                        {razredi.reduce((sum, r) => sum + (r.razredStudents?.length || 0), 0)}
                       </Badge>
                     </div>
                     <Button variant="outline" className="w-full mt-4">
@@ -240,7 +251,7 @@ export default function ModeratorPage({ params }: { params: Promise<{ orgSlug: s
           <h2 className="text-2xl font-bold text-slate-900 mb-6">Učenici po stepenima</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5].map((stepen) => {
-              const stepenStudents = getStudentsByStepen(stepen as 1 | 2 | 3 | 4 | 5);
+              const stepenStudents = getStudentsByStepen(stepen);
               return (
                 <Card key={stepen}>
                   <CardHeader>
@@ -271,41 +282,52 @@ export default function ModeratorPage({ params }: { params: Promise<{ orgSlug: s
             </Button>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {mualims.map((mualim) => (
-              <Card key={mualim.id}>
-                <CardHeader>
-                  <CardTitle>
-                    {mualim.firstName} {mualim.lastName}
-                  </CardTitle>
-                  <CardDescription>
-                    {mualim.studentIds.length} učenika
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <div className="text-sm">
-                    <p className="text-slate-500">Email:</p>
-                    <p className="font-medium">{mualim.email}</p>
-                  </div>
-                  <div className="text-sm">
-                    <p className="text-slate-500">Telefon:</p>
-                    <p className="font-medium">{mualim.phone}</p>
-                  </div>
-                  <div className="text-sm">
-                    <p className="text-slate-500">Stepeni:</p>
-                    <div className="flex gap-2 mt-1">
-                      {mualim.stepenIds.map((stepenId) => (
-                        <Badge key={stepenId} variant="outline">
-                          {["I", "II", "III", "IV", "V"][stepenId - 1]}
-                        </Badge>
-                      ))}
+            {mualims.map((mualim) => {
+              // Izvuci jedinstvene stepene iz učenika
+              const uniqueStepeni = mualim.students
+                ? [...new Set(mualim.students.map(s => s.stepen))].sort()
+                : [];
+
+              return (
+                <Card key={mualim.id}>
+                  <CardHeader>
+                    <CardTitle>
+                      {mualim.firstName} {mualim.lastName}
+                    </CardTitle>
+                    <CardDescription>
+                      {mualim.students?.length || 0} učenika
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <div className="text-sm">
+                      <p className="text-slate-500">Email:</p>
+                      <p className="font-medium">{mualim.email}</p>
                     </div>
-                  </div>
-                  <Button variant="outline" size="sm" className="w-full mt-4">
-                    Vidi detalje
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
+                    <div className="text-sm">
+                      <p className="text-slate-500">Telefon:</p>
+                      <p className="font-medium">{mualim.phone || '-'}</p>
+                    </div>
+                    {uniqueStepeni.length > 0 && (
+                      <div className="text-sm">
+                        <p className="text-slate-500">Stepeni:</p>
+                        <div className="flex gap-2 mt-1">
+                          {uniqueStepeni.map((stepen) => (
+                            <Badge key={stepen} variant="outline">
+                              {["I", "II", "III", "IV", "V"][stepen - 1]}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <Link href={`/org/${orgSlug}/moderator/korisnik/mualim/${mualim.id}`}>
+                      <Button variant="outline" size="sm" className="w-full mt-4">
+                        Vidi detalje
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
 

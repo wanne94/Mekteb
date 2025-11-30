@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,32 +15,90 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Student, removeStudentFromClass, calculateProgressPercentage, getParentById, addNewMessage } from "@mekteb/shared";
-import { Eye, MessageSquare, Trash2, UserX } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { UserAvatar } from "@/components/shared/UserAvatar";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { calculateProgressPercentage } from "@/lib/utils/progress";
+import type { Student } from "@/hooks/useStudents";
+import type { Parent } from "@/hooks/useParents";
+import { useStudents } from "@/hooks/useStudents";
+import { useParents } from "@/hooks/useParents";
+import { useMessages, type CreateMessageInput } from "@/hooks/useMessages";
+import { useOdsustva } from "@/hooks/useOdsustva";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Eye, MessageSquare, Trash2, UserX, CalendarOff, MoreHorizontal } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { AddStudentsToClassDialog } from "./AddStudentsToClassDialog";
+import { format, isSunday, nextSunday, addWeeks } from "date-fns";
+import { bs } from "date-fns/locale";
 
 interface ClassStudentsTabProps {
-  students: Array<Student | undefined>;
-  razredId: number;
+  students: Student[];
+  razredId: string;
+  organizationId: string;
+  mualimId: string;
   orgSlug: string;
   onStudentRemoved: () => void;
 }
 
+
 export function ClassStudentsTab({
   students,
   razredId,
+  organizationId,
+  mualimId,
   orgSlug,
   onStudentRemoved,
 }: ClassStudentsTabProps) {
+  const { updateStudent } = useStudents({ organizationId, autoFetch: false });
+  const { getParentById } = useParents({ organizationId, autoFetch: false });
+  const { sendMessage } = useMessages({ organizationId, autoFetch: false });
+
+  // Dohvati odsustva za naredne 4 nedjelje
+  const today = new Date();
+  const nextSundayDate = isSunday(today) ? today : nextSunday(today);
+  const maxDate = addWeeks(nextSundayDate, 4);
+
+  const { odsustva } = useOdsustva({
+    organizationId,
+    datumOd: nextSundayDate.toISOString(),
+    datumDo: maxDate.toISOString(),
+    autoFetch: !!organizationId,
+  });
+
+  // Mapiraj odsustva po studentId za brz lookup
+  const odsustvaByStudent = useMemo(() => {
+    const map: Record<string, { datum: Date; razlog?: string | null }[]> = {};
+    for (const o of odsustva) {
+      if (!map[o.studentId]) {
+        map[o.studentId] = [];
+      }
+      map[o.studentId].push({ datum: new Date(o.datum), razlog: o.razlog });
+    }
+    return map;
+  }, [odsustva]);
+
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false);
   const [studentToRemove, setStudentToRemove] = useState<{
-    id: number;
+    id: string;
     name: string;
   } | null>(null);
+  const [parentCache, setParentCache] = useState<Record<string, Parent>>({});
 
   // State za slanje poruke
   const [sendMessageDialogOpen, setSendMessageDialogOpen] = useState(false);
@@ -50,36 +108,53 @@ export function ClassStudentsTab({
   const [messageError, setMessageError] = useState("");
   const [isSubmittingMessage, setIsSubmittingMessage] = useState(false);
 
-  const handleRemoveStudent = (studentId: number, studentName: string) => {
+  const handleRemoveStudent = (studentId: string, studentName: string) => {
     setStudentToRemove({ id: studentId, name: studentName });
     setRemoveDialogOpen(true);
   };
 
-  const confirmRemoveStudent = () => {
+  const confirmRemoveStudent = async () => {
     if (!studentToRemove) return;
 
-    const success = removeStudentFromClass(studentToRemove.id, razredId);
+    try {
+      // Uklanjanje učenika iz razreda - postavi mualimId na null
+      await updateStudent(studentToRemove.id, {
+        mualimId: null,
+      });
 
-    if (success) {
-      alert(`Učenik "${studentToRemove.name}" uspješno uklonjen iz razreda i prebačen u nesvrstane!`);
+      toast.success(`Učenik "${studentToRemove.name}" uspješno uklonjen iz razreda!`, {
+        description: "Učenik je prebačen u nesvrstane učenike."
+      });
       onStudentRemoved(); // Notify parent to refresh
-    } else {
-      alert("Greška pri uklanjanju učenika!");
+    } catch (error) {
+      toast.error("Greška pri uklanjanju učenika!", {
+        description: error instanceof Error ? error.message : "Pokušajte ponovo"
+      });
     }
 
     setRemoveDialogOpen(false);
     setStudentToRemove(null);
   };
 
-  const handleSendMessage = (student: Student) => {
+  const handleSendMessage = async (student: Student) => {
     setSelectedStudentForMessage(student);
     setSendMessageDialogOpen(true);
     setMessageSubject("");
     setMessageContent("");
     setMessageError("");
+
+    // Dohvati parent podatke ako ih nema u cache-u
+    if (student.parentId && !parentCache[student.parentId]) {
+      try {
+        const parent = await getParentById(student.parentId);
+        setParentCache(prev => ({ ...prev, [parent.id]: parent }));
+      } catch (error) {
+        console.error("Failed to fetch parent:", error);
+      }
+    }
   };
 
-  const confirmSendMessage = (e: React.FormEvent) => {
+  const confirmSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!messageSubject.trim()) {
@@ -102,43 +177,52 @@ export function ClassStudentsTab({
       return;
     }
 
-    if (!selectedStudentForMessage) return;
-
-    // Pronađi roditelja učenika
-    const parent = getParentById(selectedStudentForMessage.parentId);
-    if (!parent) {
-      setMessageError("Roditelj nije pronađen");
+    if (!selectedStudentForMessage || !selectedStudentForMessage.parentId) {
+      setMessageError("Učenik nema dodijeljenog roditelja");
       return;
     }
 
     setMessageError("");
     setIsSubmittingMessage(true);
 
-    setTimeout(() => {
-      // Dodaj novu poruku
-      addNewMessage({
-        senderId: selectedStudentForMessage.mualimId, // Pretpostavljamo da mualim šalje
-        senderType: "mualim",
-        receiverId: parent.id,
-        receiverType: "parent",
-        studentId: selectedStudentForMessage.id,
-        subject: messageSubject.trim(),
+    try {
+      // Dohvati podatke o roditelju ako već nisu u cache-u
+      let parent = parentCache[selectedStudentForMessage.parentId];
+      if (!parent) {
+        parent = await getParentById(selectedStudentForMessage.parentId);
+        setParentCache(prev => ({ ...prev, [parent.id]: parent }));
+      }
+
+      // Pošalji poruku
+      const messageData: CreateMessageInput = {
+        organizationId,
+        fromUserId: mualimId,
+        toUserId: parent.userId,
+        title: messageSubject.trim(),
         content: messageContent.trim(),
-      });
+      };
+
+      await sendMessage(messageData);
 
       toast.success("Poruka uspješno poslana!", {
         description: `Poruka poslana roditelju ${parent.firstName} ${parent.lastName}`,
       });
 
-      setIsSubmittingMessage(false);
       setSendMessageDialogOpen(false);
       setSelectedStudentForMessage(null);
       setMessageSubject("");
       setMessageContent("");
-    }, 500);
+    } catch (error) {
+      toast.error("Greška pri slanju poruke!", {
+        description: error instanceof Error ? error.message : "Pokušajte ponovo"
+      });
+    } finally {
+      setIsSubmittingMessage(false);
+    }
   };
 
-  const validStudents = students.filter((s): s is Student => s !== undefined);
+  // Filter students to get only valid ones (though they should all be valid now)
+  const validStudents = students;
 
   return (
     <>
@@ -162,17 +246,17 @@ export function ClassStudentsTab({
         </CardHeader>
         <CardContent>
           {validStudents.length === 0 ? (
-            <div className="text-center py-12 border-2 border-dashed rounded-lg">
-              <UserX className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-semibold mb-2">Nema učenika u razredu</h3>
-              <p className="text-muted-foreground mb-4">
-                Dodajte učenike u razred da biste započeli sa radom
-              </p>
-              <AddStudentsToClassDialog
-                classId={razredId}
-                onStudentAdded={onStudentRemoved}
-              />
-            </div>
+            <EmptyState
+              icon={UserX}
+              title="Nema učenika u razredu"
+              description="Dodajte učenike u razred da biste započeli sa radom"
+              action={
+                <AddStudentsToClassDialog
+                  classId={razredId}
+                  onStudentAdded={onStudentRemoved}
+                />
+              }
+            />
           ) : (
             <Table>
               <TableHeader>
@@ -180,17 +264,14 @@ export function ClassStudentsTab({
                   <TableHead className="w-[60px]">#</TableHead>
                   <TableHead>Ime i prezime</TableHead>
                   <TableHead>Ime roditelja</TableHead>
-                  <TableHead>Grad</TableHead>
                   <TableHead className="text-right">Napredak</TableHead>
                   <TableHead className="w-[200px]"></TableHead>
-                  <TableHead className="w-[250px] text-center">Akcije</TableHead>
+                  <TableHead className="w-[60px] text-center"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {validStudents.map((student, index) => {
-                  const studentAvgProgress = Math.round(
-                    calculateProgressPercentage(student.stepen, student.progress)
-                  );
+                  const studentAvgProgress = calculateProgressPercentage(student.progress);
 
                   return (
                     <TableRow key={student.id}>
@@ -198,18 +279,43 @@ export function ClassStudentsTab({
                         {index + 1}
                       </TableCell>
                       <TableCell className="font-semibold">
-                        <Link
-                          href={`/org/${orgSlug}/mualim/ucenik/${student.id}`}
-                          className="hover:text-blue-600 hover:underline"
-                        >
-                          {student.firstName} {student.lastName}
-                        </Link>
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/org/${orgSlug}/mualim/ucenik/${student.id}`}
+                            className="hover:text-blue-600 hover:underline"
+                          >
+                            {student.firstName} {student.lastName}
+                          </Link>
+                          {odsustvaByStudent[student.id] && odsustvaByStudent[student.id].length > 0 && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge
+                                    variant="outline"
+                                    className="bg-orange-50 text-orange-700 border-orange-200 flex items-center gap-1"
+                                  >
+                                    <CalendarOff className="h-3 w-3" />
+                                    Odsustvo
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <div className="text-sm">
+                                    <p className="font-semibold mb-1">Najavljena odsustva:</p>
+                                    {odsustvaByStudent[student.id].map((o, idx) => (
+                                      <p key={idx} className="text-xs">
+                                        {format(o.datum, "EEEE, d. MMM", { locale: bs })}
+                                        {o.razlog && ` - ${o.razlog}`}
+                                      </p>
+                                    ))}
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
                         {student.parentName}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {student.city || "N/A"}
                       </TableCell>
                       <TableCell className="text-right">
                         <Badge
@@ -223,39 +329,39 @@ export function ClassStudentsTab({
                         <Progress value={studentAvgProgress} className="h-2" />
                       </TableCell>
                       <TableCell className="text-center">
-                        <div className="flex gap-2 justify-center flex-wrap">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            asChild
-                          >
-                            <Link href={`/org/${orgSlug}/mualim/ucenik/${student.id}`}>
-                              <Eye className="w-4 h-4 mr-1" />
-                              Profil
-                            </Link>
-                          </Button>
-                          <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => handleSendMessage(student)}
-                          >
-                            <MessageSquare className="w-4 h-4 mr-1" />
-                            Poruka
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() =>
-                              handleRemoveStudent(
-                                student.id,
-                                `${student.firstName} ${student.lastName}`
-                              )
-                            }
-                          >
-                            <Trash2 className="w-4 h-4 mr-1" />
-                            Ukloni
-                          </Button>
-                        </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                              <MoreHorizontal className="h-4 w-4" />
+                              <span className="sr-only">Otvori meni</span>
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link href={`/org/${orgSlug}/mualim/ucenik/${student.id}`}>
+                                <Eye className="w-4 h-4 mr-2" />
+                                Pogledaj profil
+                              </Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => handleSendMessage(student)}>
+                              <MessageSquare className="w-4 h-4 mr-2" />
+                              Pošalji poruku roditelju
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              className="text-red-600 focus:text-red-600"
+                              onClick={() =>
+                                handleRemoveStudent(
+                                  student.id,
+                                  `${student.firstName} ${student.lastName}`
+                                )
+                              }
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Ukloni iz razreda
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </TableCell>
                     </TableRow>
                   );
@@ -267,38 +373,26 @@ export function ClassStudentsTab({
       </Card>
 
       {/* Confirmation Dialog za uklanjanje učenika */}
-      <Dialog open={removeDialogOpen} onOpenChange={setRemoveDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Ukloni učenika iz razreda</DialogTitle>
-            <DialogDescription>
-              Da li ste sigurni da želite ukloniti učenika iz razreda?
-            </DialogDescription>
-          </DialogHeader>
-          <div className="py-4">
-            {studentToRemove && (
-              <div className="p-4 bg-slate-50 rounded-lg border">
-                <p className="text-sm text-muted-foreground mb-2">Učenik:</p>
-                <p className="text-lg font-semibold">
-                  {studentToRemove.name}
-                </p>
-                <p className="text-sm text-muted-foreground mt-4">
-                  Učenik će biti prebačen u listu nesvrstanih učenika i moći ćete ga ponovo
-                  dodati u neki razred.
-                </p>
-              </div>
-            )}
+      <ConfirmDialog
+        open={removeDialogOpen}
+        onOpenChange={setRemoveDialogOpen}
+        title="Ukloni učenika iz razreda"
+        description="Da li ste sigurni da želite ukloniti učenika iz razreda?"
+        confirmText="Ukloni učenika"
+        variant="destructive"
+        onConfirm={confirmRemoveStudent}
+      >
+        {studentToRemove && (
+          <div className="p-4 bg-slate-50 rounded-lg border">
+            <p className="text-sm text-muted-foreground mb-2">Učenik:</p>
+            <p className="text-lg font-semibold">{studentToRemove.name}</p>
+            <p className="text-sm text-muted-foreground mt-4">
+              Učenik će biti prebačen u listu nesvrstanih učenika i moći ćete ga ponovo
+              dodati u neki razred.
+            </p>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRemoveDialogOpen(false)}>
-              Otkaži
-            </Button>
-            <Button variant="destructive" onClick={confirmRemoveStudent}>
-              Ukloni učenika
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        )}
+      </ConfirmDialog>
 
       {/* Dialog za slanje poruke */}
       <Dialog open={sendMessageDialogOpen} onOpenChange={setSendMessageDialogOpen}>
@@ -351,12 +445,20 @@ export function ClassStudentsTab({
                 </div>
 
                 <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-                  <p className="text-sm text-blue-900">
-                    <strong>Primaoc:</strong> {getParentById(selectedStudentForMessage.parentId)?.firstName} {getParentById(selectedStudentForMessage.parentId)?.lastName}
-                  </p>
-                  <p className="text-sm text-blue-900 mt-1">
-                    <strong>Dijete:</strong> {selectedStudentForMessage.firstName} {selectedStudentForMessage.lastName}
-                  </p>
+                  {selectedStudentForMessage.parentId && parentCache[selectedStudentForMessage.parentId] ? (
+                    <>
+                      <p className="text-sm text-blue-900">
+                        <strong>Primaoc:</strong> {parentCache[selectedStudentForMessage.parentId].firstName} {parentCache[selectedStudentForMessage.parentId].lastName}
+                      </p>
+                      <p className="text-sm text-blue-900 mt-1">
+                        <strong>Dijete:</strong> {selectedStudentForMessage.firstName} {selectedStudentForMessage.lastName}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-blue-900">
+                      <strong>Dijete:</strong> {selectedStudentForMessage.firstName} {selectedStudentForMessage.lastName}
+                    </p>
+                  )}
                 </div>
 
                 <DialogFooter>

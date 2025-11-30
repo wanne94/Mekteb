@@ -5,13 +5,11 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import {
-  getClassById,
-  getSessionsByRazredId,
-  getStudentById,
-  type ClassSession,
-} from '@mekteb/shared';
-import { Calendar, Clock, Users, BookOpen, Award, FileText, ArrowLeft, Edit } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { useRazredi } from '@/hooks/useRazredi';
+import { useStudents } from '@/hooks/useStudents';
+import type { ClassSession } from '@/types/session';
+import { Calendar, Clock, Users, BookOpen, Award, FileText, ArrowLeft, Edit, Loader2 } from 'lucide-react';
 
 interface PageProps {
   params: Promise<{
@@ -22,25 +20,31 @@ interface PageProps {
 
 export default function CasoviHistoryPage({ params }: PageProps) {
   const [orgSlug, setOrgSlug] = useState<string>('');
-  const [razredId, setRazredId] = useState<number | null>(null);
-  const [sessions, setSessions] = useState<ClassSession[]>([]);
-  const [razred, setRazred] = useState<ReturnType<typeof getClassById>>(undefined);
+  const [razredId, setRazredId] = useState<string | null>(null);
+  const [sessions] = useState<ClassSession[]>([]); // TODO: Replace with useSessions hook when implemented
+
+  const { organizationId } = useAuth();
+  const { getRazredById, loading: razrediLoading } = useRazredi({
+    organizationId: organizationId || undefined,
+    autoFetch: false
+  });
+  const { students, loading: studentsLoading } = useStudents({
+    organizationId: organizationId || undefined
+  });
+
+  const [razred, setRazred] = useState<Awaited<ReturnType<typeof getRazredById>> | null>(null);
 
   useEffect(() => {
-    params.then(({ orgSlug: slug, id }) => {
+    params.then(async ({ orgSlug: slug, id }) => {
       setOrgSlug(slug);
-      const parsedId = parseInt(id);
-      setRazredId(parsedId);
+      setRazredId(id);
 
-      const loadedRazred = getClassById(parsedId);
-      setRazred(loadedRazred);
-
-      // Učitaj istoriju časova
-      const razredStringId = `razred_${parsedId}`;
-      const loadedSessions = getSessionsByRazredId(razredStringId);
-      setSessions(loadedSessions);
+      if (organizationId) {
+        const loadedRazred = await getRazredById(id, organizationId);
+        setRazred(loadedRazred);
+      }
     });
-  }, [params]);
+  }, [params, organizationId, getRazredById]);
 
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString('bs-BA', {
@@ -71,20 +75,18 @@ export default function CasoviHistoryPage({ params }: PageProps) {
   };
 
   const getStudentName = (studentId: string): string => {
-    const id = parseInt(studentId.replace('ucenik_', ''));
-    const student = getStudentById(id);
+    const id = studentId.replace('ucenik_', '');
+    const student = students.find(s => s.id === id);
     return student ? `${student.firstName} ${student.lastName}` : 'Nepoznat';
   };
 
-  if (razredId === null || !razred) {
+  const isLoading = razrediLoading || studentsLoading;
+
+  if (isLoading || razredId === null || !razred) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <Card>
-            <CardContent className="pt-6">
-              <p className="text-center text-slate-600">Učitavanje...</p>
-            </CardContent>
-          </Card>
+        <div className="max-w-7xl mx-auto flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin" />
         </div>
       </div>
     );

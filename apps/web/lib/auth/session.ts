@@ -1,8 +1,6 @@
 // Unified Session Management - Mekteb Aplikacija
-// Zamjena za mockAuth.ts - koristi multi-tenancy model
-
-import { getUserById } from "@mekteb/shared";
-import type { UserAccount } from "@mekteb/shared";
+// DEPRECATED: Koristi useAuth hook umjesto ovog fajla
+// Ovaj fajl je zadržan samo za backwards compatibility
 
 // ==================== TYPES ====================
 
@@ -71,6 +69,7 @@ function deleteCookie(name: string): void {
 // ==================== GET CURRENT SESSION ====================
 
 /**
+ * DEPRECATED: Koristi useAuth hook umjesto ove funkcije
  * Dobij trenutnu sesiju iz cookie-a
  * @returns AuthSession ili null ako nema aktivne sesije
  */
@@ -90,23 +89,15 @@ export function getCurrentSession(): AuthSession | null {
       return null;
     }
 
-    // Dobavi user account podatke
-    const user = getUserById(parsed.userId);
-
-    if (!user) {
-      console.error("User not found for session userId:", parsed.userId);
-      return null;
-    }
-
-    // Konstruiši punu sesiju sa podacima iz UserAccount
+    // Konstruiši punu sesiju sa podacima iz cookie-a (bez getUserById mock funkcije)
     const session: AuthSession = {
       userId: parsed.userId,
       organizationId: parsed.organizationId,
       organizationSlug: parsed.organizationSlug || "",
       role: parsed.role as UserRole,
-      email: user.email,
-      firstName: user.first_name,
-      lastName: user.last_name,
+      email: parsed.email || "",
+      firstName: parsed.firstName || "",
+      lastName: parsed.lastName || "",
     };
 
     return session;
@@ -119,30 +110,33 @@ export function getCurrentSession(): AuthSession | null {
 // ==================== CREATE SESSION ====================
 
 /**
+ * DEPRECATED: Koristi NextAuth signIn umjesto ove funkcije
  * Kreira novu sesiju (poziva se samo iz login stranice obično)
  * @param userId - User ID
  * @param organizationId - Organization ID
  * @param organizationSlug - Organization slug
  * @param role - User role
+ * @param email - User email
+ * @param firstName - User first name
+ * @param lastName - User last name
  */
 export function createSession(
   userId: string,
   organizationId: string,
   organizationSlug: string,
-  role: UserRole
+  role: UserRole,
+  email: string = "",
+  firstName: string = "",
+  lastName: string = ""
 ): AuthSession | null {
-  const user = getUserById(userId);
-
-  if (!user) {
-    console.error("Cannot create session - user not found:", userId);
-    return null;
-  }
-
   const sessionData = {
     userId,
     organizationId,
     organizationSlug,
     role,
+    email,
+    firstName,
+    lastName,
   };
 
   setCookie(SESSION_COOKIE_NAME, JSON.stringify(sessionData));
@@ -153,9 +147,9 @@ export function createSession(
     organizationId,
     organizationSlug,
     role,
-    email: user.email,
-    firstName: user.first_name,
-    lastName: user.last_name,
+    email,
+    firstName,
+    lastName,
   };
 }
 
@@ -203,18 +197,23 @@ export function hasAnyRole(roles: UserRole[]): boolean {
 // ==================== GET USER DATA ====================
 
 /**
+ * DEPRECATED: Koristi useAuth hook umjesto ove funkcije
  * Dobij pun profil korisnika na osnovu trenutne sesije
- * @returns Pun profil korisnika ili null
+ * @returns Parcijalni profil korisnika ili null
  */
-export function getCurrentUserProfile(): UserAccount | null {
+export function getCurrentUserProfile(): { userId: string; email: string; firstName: string; lastName: string } | null {
   const session = getCurrentSession();
 
   if (!session) {
     return null;
   }
 
-  const user = getUserById(session.userId);
-  return user || null;
+  return {
+    userId: session.userId,
+    email: session.email,
+    firstName: session.firstName,
+    lastName: session.lastName,
+  };
 }
 
 // ==================== PERMISSION CHECKS ====================

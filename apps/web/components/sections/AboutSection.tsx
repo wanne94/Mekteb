@@ -1,35 +1,43 @@
 "use client"
 
 import { Card, CardContent } from "@/components/ui/card";
-import { students, mualims, razredi } from "@mekteb/shared";
 import { useLanguage } from "@/lib/contexts/LanguageContext";
 
-export function AboutSection() {
+interface AboutSectionProps {
+  statsData?: {
+    studentsCount?: number;
+    mualimCount?: number;
+    razrediCount?: number;
+    stepeniCount?: number;
+  };
+}
+
+export function AboutSection({ statsData }: AboutSectionProps) {
   const { t } = useLanguage();
 
-  // Izračunaj statistike iz mock podataka
+  // Koristi proslijeđene statistike ili default vrijednosti za javnu landing stranicu
   const stats = [
     {
       icon: "👨‍🎓",
-      number: students.length,
+      number: statsData?.studentsCount ?? 150,
       label: t("about.stats.students"),
       description: t("about.stats.studentsDesc")
     },
     {
       icon: "👨‍🏫",
-      number: mualims.length,
+      number: statsData?.mualimCount ?? 12,
       label: t("about.stats.teachers"),
       description: t("about.stats.teachersDesc")
     },
     {
       icon: "📚",
-      number: razredi.length,
+      number: statsData?.razrediCount ?? 8,
       label: t("about.stats.classes"),
       description: t("about.stats.classesDesc")
     },
     {
       icon: "🎯",
-      number: 5,
+      number: statsData?.stepeniCount ?? 5,
       label: t("about.stats.levels"),
       description: t("about.stats.levelsDesc")
     }

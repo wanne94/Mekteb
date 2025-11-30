@@ -3,81 +3,90 @@ import type { Razred } from '../types';
 // ==================== RAZREDI ====================
 
 export const razredi: Razred[] = [
+  // ==================== ORG_1 RAZREDI ====================
   {
     id: 1,
-
     organization_id: "org_1",
     naziv: "Razred A - Početnici",
     stepen: 1,
     mualimId: 1,
-    studentIds: [1, 2, 3],
-    subjectIds: [1, 2, 3, 4],
-    oblastiPredmeti: [
-      { oblastNaziv: "Teuhid", subjectId: 1, opis: "Osnove islamskog vjerovanja i šest temelja imana" },
-      { oblastNaziv: "Abdest", subjectId: 2, opis: "Taharet i propisi uzimanja abdesta" },
-      { oblastNaziv: "Namaz", subjectId: 3, opis: "Pet dnevnih namaza i njihovi propisi" },
-      { oblastNaziv: "Kur'an", subjectId: 4, opis: "Učenje Fatihe i kratkih sura" },
-    ],
+    studentIds: [1, 2, 3, 4, 5],
+    subjectIds: [1, 2, 3, 4], // Teuhid, Abdest, Namaz, Kur'an
     createdAt: "2025-09-01T08:00:00",
   },
   {
     id: 2,
-
     organization_id: "org_1",
-    naziv: "Razred B - Napredni",
+    naziv: "Razred B - Sufara",
     stepen: 2,
     mualimId: 1,
-    studentIds: [4, 5, 6, 7],
-    subjectIds: [5],
-    oblastiPredmeti: [
-      { oblastNaziv: "Sufara", subjectId: 5, opis: "Učenje arapskih slova i osnove čitanja" },
-    ],
+    studentIds: [6, 7, 8, 9, 10],
+    subjectIds: [5], // Sufara
     createdAt: "2025-09-01T09:00:00",
   },
+
+  // ==================== ORG_2 RAZREDI ====================
   {
     id: 3,
-
     organization_id: "org_2",
-    naziv: "Razred C - Stepen 2",
-    stepen: 2,
+    naziv: "Razred C - Hatma",
+    stepen: 3,
     mualimId: 2,
-    studentIds: [8, 9, 10],
-    subjectIds: [5],
-    oblastiPredmeti: [
-      { oblastNaziv: "Sufara", subjectId: 5, opis: "Učenje arapskih slova i osnove čitanja" },
-    ],
+    studentIds: [11, 12, 13, 14, 15],
+    subjectIds: [6], // Hatma
     createdAt: "2025-09-02T08:00:00",
   },
   {
     id: 4,
-
     organization_id: "org_2",
-    naziv: "Razred D - Stepen 3",
-    stepen: 3,
-    mualimId: 2,
-    studentIds: [11, 12, 13, 14],
-    subjectIds: [6],
-    oblastiPredmeti: [
-      { oblastNaziv: "Hatma", subjectId: 6, opis: "Učenje Kur'ana stranica po stranica - Sura Al Beqara" },
-    ],
+    naziv: "Razred D - Tedžvid",
+    stepen: 4,
+    mualimId: 3,
+    studentIds: [16, 17, 18, 19],
+    subjectIds: [7], // Tedžvid
     createdAt: "2025-09-02T09:00:00",
   },
   {
     id: 5,
+    organization_id: "org_2",
+    naziv: "Razred E - Hifz",
+    stepen: 5,
+    mualimId: 4,
+    studentIds: [20],
+    subjectIds: [8], // Hifz
+    createdAt: "2025-09-03T08:00:00",
+  },
 
-    organization_id: "org_1",
-    naziv: "Razred E - Početni nivo",
+  // ==================== ORG_3 RAZREDI ====================
+  {
+    id: 6,
+    organization_id: "org_3",
+    naziv: "Razred F - Početnici",
     stepen: 1,
-    mualimId: 3,
-    studentIds: [8, 9, 10],
-    subjectIds: [1, 2, 3, 4],
-    oblastiPredmeti: [
-      { oblastNaziv: "Teuhid", subjectId: 1, opis: "Osnove islamskog vjerovanja i šest temelja imana" },
-      { oblastNaziv: "Abdest", subjectId: 2, opis: "Taharet i propisi uzimanja abdesta" },
-      { oblastNaziv: "Namaz", subjectId: 3, opis: "Pet dnevnih namaza i njihovi propisi" },
-      { oblastNaziv: "Kur'an", subjectId: 4, opis: "Učenje Fatihe i kratkih sura" },
-    ],
-    createdAt: "2025-11-06T10:00:00",
+    mualimId: 1,
+    studentIds: [29],
+    subjectIds: [1, 2, 3, 4], // Teuhid, Abdest, Namaz, Kur'an
+    createdAt: "2025-09-03T09:00:00",
+  },
+  {
+    id: 7,
+    organization_id: "org_3",
+    naziv: "Razred G - Sufara",
+    stepen: 2,
+    mualimId: 1,
+    studentIds: [30],
+    subjectIds: [5], // Sufara
+    createdAt: "2025-09-03T10:00:00",
+  },
+  {
+    id: 8,
+    organization_id: "org_3",
+    naziv: "Razred H - Hifz",
+    stepen: 5,
+    mualimId: 5,
+    studentIds: [21, 22, 23, 24, 25],
+    subjectIds: [8], // Hifz
+    createdAt: "2025-09-03T11:00:00",
   },
 ];
 

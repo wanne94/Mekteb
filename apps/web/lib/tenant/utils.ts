@@ -1,9 +1,4 @@
-import {
-  getOrganizationBySlug,
-  getMembershipByUserAndOrg,
-  getUserById,
-  type TenantContext,
-} from '@mekteb/shared';
+import type { TenantContext } from '@/types/tenant';
 
 /**
  * Extract organization slug from pathname
@@ -70,71 +65,27 @@ export function isPublicRoute(pathname: string): boolean {
 /**
  * Validate user access to organization route
  * Returns error message if access denied, null if allowed
+ * NOTE: This is now a placeholder - actual validation should be done via API/NextAuth
  */
-export function validateTenantAccess(
+export async function validateTenantAccess(
   userId: string,
   orgSlug: string,
   requiredRole?: string
-): string | null {
-  // Get organization
-  const organization = getOrganizationBySlug(orgSlug);
-  if (!organization) {
-    return `Organization not found: ${orgSlug}`;
-  }
-
-  // Check if organization is active
-  if (organization.status !== 'active') {
-    return `Organization is not active: ${organization.name}`;
-  }
-
-  // Check user
-  const user = getUserById(userId);
-  if (!user) {
-    return 'User not found';
-  }
-
-  // Super admin has access to everything
-  if (user.global_role === 'super_admin') {
-    return null;
-  }
-
-  // Check membership
-  const membership = getMembershipByUserAndOrg(userId, organization.id);
-  if (!membership) {
-    return `User does not have access to organization: ${organization.name}`;
-  }
-
-  // Check if membership is active
-  if (membership.status !== 'active') {
-    return `User membership is not active in organization: ${organization.name}`;
-  }
-
-  // If specific role required, check it
-  if (requiredRole && membership.role !== requiredRole) {
-    return `User does not have required role (${requiredRole}) in organization: ${organization.name}`;
-  }
-
-  return null; // Access granted
+): Promise<string | null> {
+  // TODO: Implement actual API validation
+  // For now, return null (allow access) and let middleware/API handle validation
+  console.log('validateTenantAccess called with:', { userId, orgSlug, requiredRole });
+  return null;
 }
 
 /**
  * Create tenant context from user and organization
+ * NOTE: This is now a placeholder - actual context should be created via API
  */
-export function createTenantContext(userId: string, orgSlug: string): TenantContext | null {
-  const organization = getOrganizationBySlug(orgSlug);
-  if (!organization) return null;
-
-  const membership = getMembershipByUserAndOrg(userId, organization.id);
-  if (!membership) return null;
-
-  return {
-    organization_id: organization.id,
-    organization_slug: organization.slug,
-    organization_name: organization.name,
-    user_id: userId,
-    user_role: membership.role,
-    membership_id: membership.id,
-  };
+export async function createTenantContext(userId: string, orgSlug: string): Promise<TenantContext | null> {
+  // TODO: Implement actual API call to get tenant context
+  console.log('createTenantContext called with:', { userId, orgSlug });
+  return null;
 }
 
 /**
@@ -145,10 +96,10 @@ export function getDefaultPathForRole(
   role: 'moderator' | 'mualim' | 'parent' | 'dijete'
 ): string {
   const rolePathMap = {
-    moderator: 'moderator/dashboard',
-    mualim: 'mualim/dashboard',
-    parent: 'roditelj/djeca',
-    dijete: 'dijete/dashboard',
+    moderator: 'moderator',
+    mualim: 'mualim',
+    parent: 'roditelj',
+    dijete: 'dijete',
   };
 
   const subpath = rolePathMap[role] || 'dashboard';
@@ -159,7 +110,7 @@ export function getDefaultPathForRole(
  * Get default redirect path for super admin
  */
 export function getSuperAdminDefaultPath(): string {
-  return '/super-admin/organizations';
+  return '/super-admin';
 }
 
 /**

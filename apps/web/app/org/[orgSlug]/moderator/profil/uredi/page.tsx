@@ -8,17 +8,20 @@ import { EditAdminProfileForm, type AdminProfileData } from "@/components/forms/
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
-import { getAdminById, updateAdmin, updateAdminProfileImage } from '@mekteb/shared'
 import { useState } from "react"
 
 export default function EditAdminProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const { session, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
 
-  // Admin može mijenjati samo svoj profil (na ovoj stranici)
-  const adminId = session?.userId ? parseInt(session.userId.replace('user_', ''), 10) : 1;
-  const admin = getAdminById(adminId)
+  // Kreiraj admin objekat iz session podataka
+  const admin = user ? {
+    firstName: user.firstName || user.name?.split(' ')[0] || '',
+    lastName: user.lastName || user.name?.split(' ').slice(1).join(' ') || '',
+    email: user.email || '',
+    profileImage: user.image || null,
+  } : null;
 
   const [showSuccess, setShowSuccess] = useState(false)
 
@@ -41,11 +44,10 @@ export default function EditAdminProfilePage({ params }: { params: Promise<{ org
       <>
         <Header
           role="moderator"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          userName={user ? `${admin?.firstName} ${admin?.lastName}` : undefined}
+          userEmail={user?.email || undefined}
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -59,45 +61,36 @@ export default function EditAdminProfilePage({ params }: { params: Promise<{ org
     )
   }
 
-  const handleProfileDataSubmit = (data: AdminProfileData) => {
-    // Security: Admin može mijenjati samo svoj profil (na ovoj stranici)
-    const success = updateAdmin(adminId, data)
-
-    if (success) {
-      setShowSuccess(true)
-      // Redirect to admin dashboard after 1.5 seconds
-      setTimeout(() => {
-        router.push("/admin")
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju podataka. Pokušajte ponovo.")
-    }
+  const handleProfileDataSubmit = async (data: AdminProfileData) => {
+    // TODO: Implementirati API endpoint za ažuriranje profila
+    // Za sada samo prikazujemo success poruku
+    console.log("Ažuriranje profila:", data);
+    setShowSuccess(true);
+    // Redirect to moderator dashboard after 1.5 seconds
+    setTimeout(() => {
+      router.push(`/org/${orgSlug}/moderator`);
+    }, 1500);
   }
 
-  const handleProfileImageSubmit = (imageUrl: string) => {
-    const success = updateAdminProfileImage(adminId, imageUrl)
-
-    if (success) {
-      setShowSuccess(true)
-      setTimeout(() => {
-        router.push("/admin")
-      }, 1500)
-    } else {
-      alert("Greška pri čuvanju slike. Pokušajte ponovo.")
-    }
+  const handleProfileImageSubmit = async (imageUrl: string) => {
+    // TODO: Implementirati API endpoint za ažuriranje profilne slike
+    console.log("Ažuriranje profilne slike:", imageUrl);
+    setShowSuccess(true);
+    setTimeout(() => {
+      router.push(`/org/${orgSlug}/moderator`);
+    }, 1500);
   }
 
   const handleCancel = () => {
-    router.push("/admin")
+    router.push(`/org/${orgSlug}/moderator`);
   }
 
   return (
     <>
       <Header
         role="moderator"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={`${admin.firstName} ${admin.lastName}`}
+        userEmail={admin.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

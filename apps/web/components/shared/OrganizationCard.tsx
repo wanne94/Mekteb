@@ -3,7 +3,7 @@ import { BookOpen, School, Building2 } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Organization } from "@mekteb/shared";
+import type { Organization } from "@/hooks/useOrganizations";
 
 interface OrganizationCardProps {
   organization: Organization;

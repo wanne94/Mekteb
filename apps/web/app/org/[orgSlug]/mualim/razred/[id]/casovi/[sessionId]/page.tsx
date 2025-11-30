@@ -5,23 +5,23 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  getClassById,
-  getSessionById,
-  getStudentById,
-  updateSession,
-  updateAttendance,
-  addGradeToSession,
-  addTopicToSession,
-  removeTopicFromSession,
-  type ClassSession,
-  type Student,
-} from '@mekteb/shared';
+import { useAuth } from '@/hooks/useAuth';
+import { useRazredi } from '@/hooks/useRazredi';
+import { useStudents } from '@/hooks/useStudents';
+import type { ClassSession } from '@/types/session';
 import { ArrowLeft, Save } from 'lucide-react';
 import { AttendanceList } from '@/components/class-session/AttendanceList';
 import { LessonTopics } from '@/components/class-session/LessonTopics';
 import { ClassNotes } from '@/components/class-session/ClassNotes';
 import { StudentGrading } from '@/components/class-session/StudentGrading';
+
+// Student tip
+interface Student {
+  id: string;
+  firstName: string;
+  lastName: string;
+  stepen: number;
+}
 
 interface PageProps {
   params: Promise<{
@@ -33,70 +33,118 @@ interface PageProps {
 
 export default function EditSessionPage({ params }: PageProps) {
   const router = useRouter();
+  const { getOrganizationIdBySlug } = useAuth();
   const [orgSlug, setOrgSlug] = useState<string>('');
-  const [razredId, setRazredId] = useState<number | null>(null);
-  const [sessionId, setSessionId] = useState<string>('');
+  const [razredId, setRazredId] = useState<string | null>(null);
+  const [sessionIdState, setSessionIdState] = useState<string>('');
   const [session, setSession] = useState<ClassSession | null>(null);
-  const [students, setStudents] = useState<Student[]>([]);
+  const [classStudents, setClassStudents] = useState<Student[]>([]);
   const [hasChanges, setHasChanges] = useState(false);
+
+  // Get organization ID when orgSlug is available
+  const organizationId = orgSlug ? getOrganizationIdBySlug(orgSlug) : null;
+
+  // Use hooks for data
+  const { razredi } = useRazredi(organizationId || undefined);
+  const { students: allStudents } = useStudents(organizationId || undefined);
 
   useEffect(() => {
     params.then(({ orgSlug: slug, id, sessionId: sId }) => {
       setOrgSlug(slug);
-      const parsedId = parseInt(id);
-      setRazredId(parsedId);
-      setSessionId(sId);
+      setRazredId(id);
+      setSessionIdState(sId);
 
-      const loadedSession = getSessionById(sId);
-      setSession(loadedSession || null);
-
-      const razred = getClassById(parsedId);
-      if (razred) {
-        const loadedStudents = razred.studentIds
-          .map((studentId) => getStudentById(studentId))
-          .filter((s): s is Student => s !== undefined);
-        setStudents(loadedStudents);
-      }
+      // TODO: Implementirati API za dohvaćanje sesije
+      // Za sada koristimo placeholder session
+      const placeholderSession: ClassSession = {
+        id: sId,
+        razredId: id,
+        mualimId: '',
+        status: 'active',
+        startTime: new Date(),
+        attendance: [],
+        topics: [],
+        notes: '',
+        grades: [],
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      setSession(placeholderSession);
     });
   }, [params]);
 
+  // Učitaj studente iz razreda
+  useEffect(() => {
+    if (!razredId || !razredi.length || !allStudents.length) return;
+
+    const razred = razredi.find(r => r.id === razredId);
+    if (razred) {
+      const razredStudents = allStudents.filter(s => s.razredId === razredId);
+      setClassStudents(razredStudents.map(s => ({
+        id: s.id,
+        firstName: s.firstName,
+        lastName: s.lastName,
+        stepen: s.stepen,
+      })));
+    }
+  }, [razredId, razredi, allStudents]);
+
   const handleToggleAttendance = (studentId: string, present: boolean) => {
     if (!session) return;
-    updateAttendance(session.id, studentId, present);
-    const updatedSession = getSessionById(session.id);
-    setSession(updatedSession || null);
+    // TODO: Implementirati API za ažuriranje prisutnosti
+    setSession(prev => {
+      if (!prev) return null;
+      const updatedAttendance = prev.attendance.map(a =>
+        a.studentId === studentId ? { ...a, present } : a
+      );
+      return { ...prev, attendance: updatedAttendance };
+    });
     setHasChanges(true);
   };
 
   const handleAddTopic = (topic: string) => {
     if (!session) return;
-    addTopicToSession(session.id, topic);
-    const updatedSession = getSessionById(session.id);
-    setSession(updatedSession || null);
+    // TODO: Implementirati API za dodavanje teme
+    setSession(prev => {
+      if (!prev) return null;
+      return { ...prev, topics: [...prev.topics, topic] };
+    });
     setHasChanges(true);
   };
 
   const handleRemoveTopic = (topic: string) => {
     if (!session) return;
-    removeTopicFromSession(session.id, topic);
-    const updatedSession = getSessionById(session.id);
-    setSession(updatedSession || null);
+    // TODO: Implementirati API za uklanjanje teme
+    setSession(prev => {
+      if (!prev) return null;
+      return { ...prev, topics: prev.topics.filter(t => t !== topic) };
+    });
     setHasChanges(true);
   };
 
   const handleNotesChange = (notes: string) => {
     if (!session) return;
-    updateSession(session.id, { notes });
-    const updatedSession = getSessionById(session.id);
-    setSession(updatedSession || null);
+    // TODO: Implementirati API za ažuriranje bilješki
+    setSession(prev => {
+      if (!prev) return null;
+      return { ...prev, notes };
+    });
     setHasChanges(true);
   };
 
   const handleAddGrade = (studentId: string, grade: number, comment?: string) => {
     if (!session) return;
-    addGradeToSession(session.id, studentId, grade, comment);
-    const updatedSession = getSessionById(session.id);
-    setSession(updatedSession || null);
+    // TODO: Implementirati API za dodavanje ocjene
+    setSession(prev => {
+      if (!prev) return null;
+      const newGrade = {
+        studentId,
+        grade,
+        comment,
+        createdAt: new Date(),
+      };
+      return { ...prev, grades: [...prev.grades, newGrade] };
+    });
     setHasChanges(true);
   };
 
@@ -177,7 +225,7 @@ export default function EditSessionPage({ params }: PageProps) {
         {/* Edit Form */}
         <div className="grid gap-6 md:grid-cols-2">
           <AttendanceList
-            students={students}
+            students={classStudents}
             attendance={session.attendance}
             onToggleAttendance={handleToggleAttendance}
           />
@@ -191,7 +239,7 @@ export default function EditSessionPage({ params }: PageProps) {
           <ClassNotes notes={session.notes} onNotesChange={handleNotesChange} />
 
           <StudentGrading
-            students={students}
+            students={classStudents}
             grades={session.grades}
             onAddGrade={handleAddGrade}
           />

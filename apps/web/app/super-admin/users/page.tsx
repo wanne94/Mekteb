@@ -1,3 +1,5 @@
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,30 +17,32 @@ import {
   CheckCircle2,
   XCircle
 } from 'lucide-react';
-import {
-  userAccounts,
-  getMembershipsByUserId,
-  getOrganizationById,
-} from '@mekteb/shared';
+import { useUsers } from '@/hooks/useUsers';
+import { useOrganizations } from '@/hooks/useOrganizations';
 
 export default function UsersPage() {
-  const users = userAccounts.map(user => {
-    const memberships = getMembershipsByUserId(user.id);
-    const organizations = memberships.map(m => {
-      const org = getOrganizationById(m.organization_id);
-      return {
-        org,
-        role: m.role,
-        status: m.status
-      };
-    });
+  const { users: userAccounts, loading: usersLoading } = useUsers();
+  const { organizations: allOrgs, loading: orgsLoading } = useOrganizations();
 
-    return {
-      ...user,
-      memberships,
-      organizations
-    };
-  });
+  // Map users sa organizacijama - placeholder za prave membership podatke
+  const users = userAccounts.map(user => ({
+    ...user,
+    first_name: user.firstName || '',
+    last_name: user.lastName || '',
+    memberships: [],
+    organizations: [] as { org: typeof allOrgs[0] | undefined; role: string; status: string }[]
+  }));
+
+  if (usersLoading || orgsLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje korisnika...</p>
+        </div>
+      </div>
+    );
+  }
 
   const getStatusBadge = (status: string) => {
     switch (status) {

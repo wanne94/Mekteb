@@ -20,8 +20,8 @@ import {
   calculateProgressPercentage,
   getLabelsForStepen,
   STEPEN1_GROUPS,
-  stepenNames,
-} from "@mekteb/shared";
+} from "@/lib/utils/progress";
+import { stepenNames } from "@/lib/constants";
 
 interface ProgressByStepenProps {
   stepen: 1 | 2 | 3 | 4;

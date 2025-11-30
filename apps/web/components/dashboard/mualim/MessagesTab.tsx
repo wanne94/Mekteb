@@ -23,50 +23,66 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import {
-  getMessagesForMualim,
-  getSentMessagesByMualim,
-  getParentById,
-  getStudentById,
-  markMessageAsRead,
-  addNewMessage,
-  Message,
-} from "@mekteb/shared";
+import { useMessages } from "@/hooks/useMessages";
+import { useAuth } from "@/hooks/useAuth";
 import { formatDistanceToNow } from "date-fns";
 import { bs } from "date-fns/locale";
 
 interface MessagesTabProps {
-  mualimId: number;
+  mualimId: string;
+  organizationId: string;
 }
 
-export function MessagesTab({ mualimId }: MessagesTabProps) {
-  const [receivedMessages, setReceivedMessages] = useState<Message[]>([]);
-  const [sentMessages, setSentMessages] = useState<Message[]>([]);
-  const [filteredReceived, setFilteredReceived] = useState<Message[]>([]);
-  const [filteredSent, setFilteredSent] = useState<Message[]>([]);
+interface MessageWithUser {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  title: string;
+  content: string;
+  read: boolean;
+  createdAt: string;
+  fromUser?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  toUser?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+}
+
+export function MessagesTab({ mualimId, organizationId }: MessagesTabProps) {
+  const { session } = useAuth();
+  const userId = session?.user?.id || mualimId;
+
+  const {
+    messages: allMessages,
+    loading,
+    sendMessage,
+    markAsRead,
+    fetchMessages,
+  } = useMessages({
+    userId,
+    organizationId,
+    autoFetch: true,
+  });
+
+  const [filteredReceived, setFilteredReceived] = useState<MessageWithUser[]>([]);
+  const [filteredSent, setFilteredSent] = useState<MessageWithUser[]>([]);
   const [filterReceived, setFilterReceived] = useState<"all" | "unread" | "read">("all");
   const [filterSent, setFilterSent] = useState<"all" | "unread" | "read">("all");
-  const [selectedMessage, setSelectedMessage] = useState<Message | null>(null);
+  const [selectedMessage, setSelectedMessage] = useState<MessageWithUser | null>(null);
   const [showDetailDialog, setShowDetailDialog] = useState(false);
   const [showReplyDialog, setShowReplyDialog] = useState(false);
   const [replyContent, setReplyContent] = useState("");
   const [replyError, setReplyError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Učitaj poruke
-  useEffect(() => {
-    const received = getMessagesForMualim(mualimId);
-    const sent = getSentMessagesByMualim(mualimId);
-
-    // Sortiraj po datumu (najnovije prvo)
-    received.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    sent.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-
-    setReceivedMessages(received);
-    setSentMessages(sent);
-    setFilteredReceived(received);
-    setFilteredSent(sent);
-  }, [mualimId]);
+  // Razdvoji primljene i poslane poruke
+  const receivedMessages = allMessages.filter((m) => m.toUserId === userId);
+  const sentMessages = allMessages.filter((m) => m.fromUserId === userId);
 
   // Primijeni filter na primljene poruke
   useEffect(() => {
@@ -90,17 +106,19 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
     }
   }, [filterSent, sentMessages]);
 
-  const handleMessageClick = (message: Message) => {
+  const handleMessageClick = async (message: MessageWithUser) => {
     setSelectedMessage(message);
     setShowDetailDialog(true);
 
     // Označi kao pročitano ako je primljena poruka i nije pročitana
-    if (message.receiverId === mualimId && !message.read) {
-      markMessageAsRead(message.id);
-      // Ažuriraj lokalni state
-      setReceivedMessages((prev) =>
-        prev.map((m) => (m.id === message.id ? { ...m, read: true } : m))
-      );
+    if (message.toUserId === userId && !message.read) {
+      try {
+        await markAsRead(message.id);
+        // Refresh messages
+        await fetchMessages();
+      } catch (error) {
+        console.error("Failed to mark message as read:", error);
+      }
     }
   };
 
@@ -109,7 +127,7 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
     setShowReplyDialog(true);
   };
 
-  const handleSendReply = (e: React.FormEvent) => {
+  const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!replyContent.trim()) {
@@ -129,41 +147,38 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
     setReplyError("");
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      // Dodaj novu poruku kao odgovor
-      const newMessage = addNewMessage({
-        senderId: mualimId,
-        senderType: "mualim",
-        receiverId: selectedMessage.senderId,
-        receiverType: selectedMessage.senderType,
-        studentId: selectedMessage.studentId,
-        subject: `Re: ${selectedMessage.subject}`,
+    try {
+      // Pošalji novu poruku kao odgovor
+      await sendMessage({
+        toUserId: selectedMessage.fromUserId,
+        title: `Re: ${selectedMessage.title}`,
         content: replyContent.trim(),
       });
 
-      // Ažuriraj lokalni state
-      setSentMessages((prev) => [newMessage, ...prev]);
-
       toast.success("Odgovor uspješno poslan!", {
-        description: `Poruka poslana roditelju`,
+        description: "Poruka poslana",
       });
 
-      setIsSubmitting(false);
       setReplyContent("");
       setShowReplyDialog(false);
       setSelectedMessage(null);
-    }, 500);
+
+      // Refresh messages
+      await fetchMessages();
+    } catch (error) {
+      toast.error("Greška prilikom slanja odgovora", {
+        description: error instanceof Error ? error.message : "Pokušajte ponovo",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const renderMessageCard = (message: Message, type: "received" | "sent") => {
-    const sender = type === "received" ? getParentById(message.senderId) : null;
-    const receiver = type === "sent" ? getParentById(message.receiverId) : null;
-    const student = getStudentById(message.studentId);
-
-    const displayName =
-      type === "received"
-        ? `${sender?.firstName} ${sender?.lastName}` || "Nepoznat roditelj"
-        : `${receiver?.firstName} ${receiver?.lastName}` || "Nepoznat roditelj";
+  const renderMessageCard = (message: MessageWithUser, type: "received" | "sent") => {
+    const otherUser = type === "received" ? message.fromUser : message.toUser;
+    const displayName = otherUser
+      ? `${otherUser.firstName} ${otherUser.lastName}`
+      : "Nepoznat korisnik";
 
     const timeAgo = formatDistanceToNow(new Date(message.createdAt), {
       addSuffix: true,
@@ -173,9 +188,12 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
     return (
       <Card
         key={message.id}
-        className={"cursor-pointer transition-all hover:shadow-md " + (
-          !message.read && type === "received" ? "border-blue-500 border-2 bg-blue-50" : ""
-        )}
+        className={
+          "cursor-pointer transition-all hover:shadow-md " +
+          (!message.read && type === "received"
+            ? "border-blue-500 border-2 bg-blue-50"
+            : "")
+        }
         onClick={() => handleMessageClick(message)}
       >
         <CardContent className="p-4">
@@ -191,13 +209,10 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-slate-600">
-                Dijete: {student?.firstName} {student?.lastName}
-              </p>
             </div>
             <p className="text-xs text-slate-500">{timeAgo}</p>
           </div>
-          <h4 className="font-medium text-slate-900 mb-1">{message.subject}</h4>
+          <h4 className="font-medium text-slate-900 mb-1">{message.title}</h4>
           <p className="text-sm text-slate-600 line-clamp-2">{message.content}</p>
         </CardContent>
       </Card>
@@ -206,13 +221,24 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
 
   const unreadCount = receivedMessages.filter((m) => !m.read).length;
 
+  if (loading && allMessages.length === 0) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje poruka...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header info */}
       <div className="bg-white rounded-lg shadow-sm border p-6">
         <h2 className="text-2xl font-bold text-slate-900 mb-2">Poruke</h2>
         <p className="text-slate-600">
-          Pregled svih primljenih i poslanih poruka od roditelja
+          Pregled svih primljenih i poslanih poruka
         </p>
         {unreadCount > 0 && (
           <p className="text-sm text-blue-600 font-medium mt-2">
@@ -242,7 +268,10 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
         <TabsContent value="received" className="space-y-4">
           {/* Filter */}
           <div className="flex justify-between items-center mb-4">
-            <Select value={filterReceived} onValueChange={(v) => setFilterReceived(v as "all" | "unread" | "read")}>
+            <Select
+              value={filterReceived}
+              onValueChange={(v) => setFilterReceived(v as "all" | "unread" | "read")}
+            >
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Filter" />
               </SelectTrigger>
@@ -253,7 +282,8 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
               </SelectContent>
             </Select>
             <p className="text-sm text-slate-600">
-              {filteredReceived.length} {filteredReceived.length === 1 ? "poruka" : "poruka"}
+              {filteredReceived.length}{" "}
+              {filteredReceived.length === 1 ? "poruka" : "poruka"}
             </p>
           </div>
 
@@ -275,7 +305,10 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
         <TabsContent value="sent" className="space-y-4">
           {/* Filter */}
           <div className="flex justify-between items-center mb-4">
-            <Select value={filterSent} onValueChange={(v) => setFilterSent(v as "all" | "unread" | "read")}>
+            <Select
+              value={filterSent}
+              onValueChange={(v) => setFilterSent(v as "all" | "unread" | "read")}
+            >
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="Filter" />
               </SelectTrigger>
@@ -311,25 +344,23 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
           {selectedMessage && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl">{selectedMessage.subject}</DialogTitle>
+                <DialogTitle className="text-xl">{selectedMessage.title}</DialogTitle>
                 <DialogDescription>
-                  {selectedMessage.receiverId === mualimId ? (
+                  {selectedMessage.toUserId === userId ? (
                     <>
                       Od:{" "}
-                      {getParentById(selectedMessage.senderId)?.firstName}{" "}
-                      {getParentById(selectedMessage.senderId)?.lastName}
+                      {selectedMessage.fromUser
+                        ? `${selectedMessage.fromUser.firstName} ${selectedMessage.fromUser.lastName}`
+                        : "Nepoznat korisnik"}
                     </>
                   ) : (
                     <>
                       Za:{" "}
-                      {getParentById(selectedMessage.receiverId)?.firstName}{" "}
-                      {getParentById(selectedMessage.receiverId)?.lastName}
+                      {selectedMessage.toUser
+                        ? `${selectedMessage.toUser.firstName} ${selectedMessage.toUser.lastName}`
+                        : "Nepoznat korisnik"}
                     </>
                   )}
-                  {" | "}
-                  Dijete:{" "}
-                  {getStudentById(selectedMessage.studentId)?.firstName}{" "}
-                  {getStudentById(selectedMessage.studentId)?.lastName}
                 </DialogDescription>
               </DialogHeader>
 
@@ -349,12 +380,14 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
                 </div>
 
                 <div className="bg-slate-50 p-4 rounded-lg border">
-                  <p className="text-slate-900 whitespace-pre-wrap">{selectedMessage.content}</p>
+                  <p className="text-slate-900 whitespace-pre-wrap">
+                    {selectedMessage.content}
+                  </p>
                 </div>
               </div>
 
               <DialogFooter className="flex gap-2">
-                {selectedMessage.receiverId === mualimId && (
+                {selectedMessage.toUserId === userId && (
                   <Button onClick={handleReply}>Odgovori</Button>
                 )}
                 <Button variant="outline" onClick={() => setShowDetailDialog(false)}>
@@ -375,12 +408,9 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
                 <DialogTitle>Odgovori na poruku</DialogTitle>
                 <DialogDescription>
                   Odgovor za:{" "}
-                  {getParentById(selectedMessage.senderId)?.firstName}{" "}
-                  {getParentById(selectedMessage.senderId)?.lastName}
-                  {" | "}
-                  Dijete:{" "}
-                  {getStudentById(selectedMessage.studentId)?.firstName}{" "}
-                  {getStudentById(selectedMessage.studentId)?.lastName}
+                  {selectedMessage.fromUser
+                    ? `${selectedMessage.fromUser.firstName} ${selectedMessage.fromUser.lastName}`
+                    : "Nepoznat korisnik"}
                 </DialogDescription>
               </DialogHeader>
 
@@ -401,9 +431,7 @@ export function MessagesTab({ mualimId }: MessagesTabProps) {
                     maxLength={1000}
                     required
                   />
-                  {replyError && (
-                    <p className="text-sm text-red-600">{replyError}</p>
-                  )}
+                  {replyError && <p className="text-sm text-red-600">{replyError}</p>}
                   <p className="text-xs text-slate-500">
                     {replyContent.length}/1000 karaktera
                   </p>

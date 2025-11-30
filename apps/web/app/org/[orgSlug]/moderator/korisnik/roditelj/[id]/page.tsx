@@ -1,12 +1,12 @@
 "use client"
 
-import { use } from "react"
-import { redirect } from "next/navigation"
+import { use, useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
-import { getCurrentSession, canViewParentProfile } from "@/lib/auth/session"
+import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
 import { ViewParentProfile } from "@/components/profile-views/ViewParentProfile"
-import { getParentById } from '@mekteb/shared'
+import { useParents, Parent } from "@/hooks/useParents"
 
 export default function ModeratorViewParentPage({
   params
@@ -14,53 +14,66 @@ export default function ModeratorViewParentPage({
   params: Promise<{ orgSlug: string; id: string }>
 }) {
   const { orgSlug, id } = use(params)
-  const session = getCurrentSession()
+  const router = useRouter()
+  const { user, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { getParentById, loading: parentLoading } = useParents({ autoFetch: false })
+  const [parent, setParent] = useState<Parent | null>(null)
+  const [parentError, setParentError] = useState(false)
 
-  // Provjeri autentifikaciju
-  if (!session) {
-    redirect(`/org/${orgSlug}/login`)
-  }
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      router.push("/login")
+    }
+  }, [authLoading, isAuthenticated, router])
 
-  // Provjeri da li je korisnik moderator
-  if (session.role !== "moderator") {
-    redirect(`/org/${orgSlug}/${session.role}`)
-  }
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && user?.role && user.role !== "moderator") {
+      router.push(`/org/${orgSlug}/${user.role}`)
+    }
+  }, [authLoading, isAuthenticated, user?.role, orgSlug, router])
 
-  const parentId = parseInt(id)
+  // Fetch parent data
+  useEffect(() => {
+    if (isAuthenticated && user?.role === "moderator" && id) {
+      getParentById(id)
+        .then(data => setParent(data))
+        .catch(() => setParentError(true))
+    }
+  }, [isAuthenticated, user?.role, id, getParentById])
 
-  // Provjeri dozvolu
-  if (!canViewParentProfile()) {
+  // Loading state
+  if (authLoading || parentLoading) {
     return (
-      <>
-        <Header
-          role="moderator"
-          userName={`${session.firstName} ${session.lastName}`}
-          userEmail={session.email}
-          orgSlug={orgSlug}
-        />
-        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-          <div className="max-w-2xl mx-auto">
-            <Card>
-              <CardContent className="pt-6">
-                <p className="text-red-600">Nemate dozvolu da vidite ovaj profil.</p>
-              </CardContent>
-            </Card>
-          </div>
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600 mx-auto mb-4"></div>
+          <p className="text-slate-600">Učitavanje...</p>
         </div>
-      </>
+      </div>
     )
   }
 
-  // Dohvati roditelja
-  const parent = getParentById(parentId)
+  // Not authenticated
+  if (!isAuthenticated || !user) {
+    return null
+  }
 
-  if (!parent) {
+  // Wrong role
+  if (user.role !== "moderator") {
+    return null
+  }
+
+  const userName = user.name || user.email || ""
+  const userEmail = user.email || ""
+
+  // Parent not found
+  if (parentError || !parent) {
     return (
       <>
         <Header
           role="moderator"
-          userName={`${session.firstName} ${session.lastName}`}
-          userEmail={session.email}
+          userName={userName}
+          userEmail={userEmail}
           orgSlug={orgSlug}
         />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -76,17 +89,27 @@ export default function ModeratorViewParentPage({
     )
   }
 
+  // Transform parent data to match ViewParentProfile expectations
+  const parentForView = {
+    id: parseInt(parent.id) || 0,
+    firstName: parent.firstName,
+    lastName: parent.lastName,
+    email: parent.email,
+    phone: parent.phone || "",
+    profileImage: parent.profileImage || "",
+  }
+
   return (
     <>
       <Header
         role="moderator"
-        userName={`${session.firstName} ${session.lastName}`}
-        userEmail={session.email}
+        userName={userName}
+        userEmail={userEmail}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <ViewParentProfile
-          parent={parent}
+          parent={parentForView}
           orgSlug={orgSlug}
           showBackButton={true}
           backUrl={`/org/${orgSlug}/moderator`}

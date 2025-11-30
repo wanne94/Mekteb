@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getStudents, createStudent } from '../../../lib/db/students';
+import { getStudents, createStudent, getStudentByUserId } from '../../../lib/db/students';
 import { createError } from '../../../lib/utils/errors';
 import { logger } from '../../../lib/utils/logger';
 
@@ -14,6 +14,7 @@ import { logger } from '../../../lib/utils/logger';
  * GET /api/students
  * Query params:
  * - organizationId: string (required)
+ * - userId?: string (za dohvaćanje studenta po user ID iz sesije)
  * - stepen?: number
  * - mualimId?: string
  * - parentId?: string
@@ -23,12 +24,19 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl;
     const organizationId = searchParams.get('organizationId');
+    const userId = searchParams.get('userId');
 
     if (!organizationId) {
       return NextResponse.json(
         { error: 'organizationId is required' },
         { status: 400 }
       );
+    }
+
+    // Ako je specificiran userId, vrati samo tog studenta sa svim relacijama
+    if (userId) {
+      const student = await getStudentByUserId(userId, organizationId);
+      return NextResponse.json(student);
     }
 
     const filter = {
@@ -38,6 +46,7 @@ export async function GET(request: NextRequest) {
         : undefined,
       mualimId: searchParams.get('mualimId') || undefined,
       parentId: searchParams.get('parentId') || undefined,
+      razredId: searchParams.get('razredId') || undefined,
       search: searchParams.get('search') || undefined,
     };
 

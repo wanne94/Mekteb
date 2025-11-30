@@ -87,10 +87,10 @@ export async function PUT(
     logger.info(`Updated student: ${id}`);
 
     return NextResponse.json(student);
-  } catch (error: any) {
+  } catch (error) {
     logger.error('Error updating student:', error);
 
-    if (error.message?.includes('not found')) {
+    if (error instanceof Error && error.message?.includes('not found')) {
       return NextResponse.json(
         { error: 'Student not found' },
         { status: 404 }
@@ -130,10 +130,10 @@ export async function DELETE(
     logger.info(`Deleted student: ${id}`);
 
     return NextResponse.json({ success: true }, { status: 200 });
-  } catch (error: any) {
+  } catch (error) {
     logger.error('Error deleting student:', error);
 
-    if (error.message?.includes('not found')) {
+    if (error instanceof Error && error.message?.includes('not found')) {
       return NextResponse.json(
         { error: 'Student not found' },
         { status: 404 }
