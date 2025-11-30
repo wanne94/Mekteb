@@ -51,6 +51,14 @@ export function getChildrenByParentId(parentId: number): Student[] {
     .sort((a, b) => a.id - b.id);
 }
 
+export function getRazredById(id: number): Razred | undefined {
+  return razredi.find((r) => r.id === id);
+}
+
+export function getAllRazredi(): Razred[] {
+  return razredi;
+}
+
 // Stepenski nazivi
 export const stepenNames = {
   1: "I stepen - Osnove",
