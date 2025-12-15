@@ -34,8 +34,9 @@ export function useOrganizations(options: UseOrganizationsOptions = {}) {
     try {
       setLoading(true);
       setError(null);
-      const data = await apiClient.get<Organization[]>('/organizations');
-      setOrganizations(data);
+      const response = await apiClient.get<{ success: boolean; data: Organization[] }>('/organizations');
+      // API vraća { success: true, data: [...] } format
+      setOrganizations(response.data || []);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch organizations');
     } finally {

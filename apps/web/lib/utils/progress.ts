@@ -315,6 +315,88 @@ export const STEPEN1_GROUPS = {
   },
 };
 
+// ==================== MAPPING PROGRESS KEY TO LESSON TITLE ====================
+
+/**
+ * Mapiranje progress ključeva na naslove lekcija u bazi
+ * Koristi se za povezivanje frontend progress objekta sa lekcijama iz baze
+ */
+export const PROGRESS_KEY_TO_LESSON_TITLE: Record<string, string> = {
+  // Stepen 1
+  sehadet: 'Šehadet i njegovo značenje',
+  fatiha: 'Fatiha',
+  sura_ihlas: 'Sura Ihlas',
+  sura_felek: 'Sura Felek',
+  sura_nas: 'Sura Nas',
+  sura_leheb: 'Sura Leheb',
+  sura_ennasr: 'Sura EnNasr',
+  sura_kevser: 'Sura Kevser',
+  sura_el_asr: 'Sura El Asr',
+  sura_fil: 'Sura Fil',
+  sura_kurejs: 'Sura Kurejš',
+  sura_maun: 'Sura Maun',
+  islamski_ruknovi: 'Islamski ruknovi',
+  imanski_ruknovi: 'Imanski ruknovi',
+  abdest_farzovi: 'Abdest - Farzovi',
+  abdest_sunneti: 'Abdest - Sunneti',
+  ezan: 'Ezan',
+  ikamet: 'Ikamet',
+  namaz_sabah: 'Sabah namaz',
+  namaz_podne: 'Podne namaz',
+  namaz_ikindija: 'Ikindija namaz',
+  namaz_aksam: 'Akšam namaz',
+  namaz_jacija: 'Jacija namaz',
+  // Stepen 2
+  harf_elif: 'Elif - ا',
+  harf_ba: 'Ba - ب',
+  harf_ta: 'Ta - ت',
+  harf_tha: 'Tha - ث',
+  harf_dzim: 'Džim - ج',
+  harf_ha: 'Ha - ح',
+  harf_kha: 'Kha - خ',
+  harf_dal: 'Dal - د',
+  harf_zal: 'Zal - ذ',
+  harf_ra: 'Ra - ر',
+  harf_za: 'Za - ز',
+  harf_sin: 'Sin - س',
+  harf_sin_shin: 'Šin - ش',
+  harf_sad: 'Sad - ص',
+  harf_dad: 'Dad - ض',
+  harf_ta_emphatic: "Ta' - ط",
+  harf_za_emphatic: "Za' - ظ",
+  harf_ain: 'Ain - ع',
+  harf_ghain: 'Ghain - غ',
+  harf_fa: 'Fa - ف',
+  harf_kaf: 'Kaf - ق',
+  harf_kef: 'Kef - ك',
+  harf_lam: 'Lam - ل',
+  harf_mim: 'Mim - م',
+  harf_nun: 'Nun - ن',
+  harf_vav: 'Vav - و',
+  harf_ha_end: 'Ha - ه',
+  harf_hemze: 'Hemze - ء',
+  // Stepen 4
+  makharidz: 'Izgovor harfova (makharidž)',
+  sifati_harfova: 'Sifati harfova',
+  gunna: 'Gunna',
+  idgham: 'Idgham',
+  ikhfa: 'Ikhfa',
+  iqlab: 'Iqlab',
+  izhar: 'Izhar',
+  medovi: 'Medovi (kratki i dugi)',
+  vukuf_ibtida: 'Vukuf i ibtida (stajanje i početak)',
+  pravila_tenvina_nun_sakina: 'Pravila tenvina i nun sâkina',
+  pravila_mim_sakina: 'Pravila mim sâkina',
+  teska_laka_slova: 'Teška i laka slova (tafhim i tarqiq)',
+  pravila_ra_lam: 'Pravila vezana za ra i lam',
+  pravila_vakf_ibtida: 'Pravila stajanja (vakf) i početka (ibtida)',
+};
+
+// Za Stepen 3 generišemo dinamički jer su stranice numerisane
+for (let i = 1; i <= 50; i++) {
+  PROGRESS_KEY_TO_LESSON_TITLE[`stranica_${i}`] = `Stranica ${i}`;
+}
+
 // ==================== HELPER FUNCTIONS ====================
 
 /**
@@ -377,4 +459,47 @@ export function calculateProgressPercentage(
 
   const completed = getCompletedItemsForStepen(progress);
   return Math.round((completed / total) * 100);
+}
+
+/**
+ * Check if all items for a stepen are completed
+ */
+export function isStepenComplete(
+  stepen: 1 | 2 | 3 | 4,
+  progress: Record<string, boolean> | undefined | null
+): boolean {
+  if (!progress) return false;
+  const total = getTotalItemsForStepen(stepen);
+  const completed = getCompletedItemsForStepen(progress);
+  return completed >= total;
+}
+
+/**
+ * Create empty progress object for a stepen
+ */
+export function createEmptyProgress(stepen: 1 | 2 | 3 | 4): Record<string, boolean> {
+  const labels = getLabelsForStepen(stepen);
+  const progress: Record<string, boolean> = {};
+  for (const key of Object.keys(labels)) {
+    progress[key] = false;
+  }
+  return progress;
+}
+
+/**
+ * Get stepen name
+ */
+export function getStepenName(stepen: number): string {
+  switch (stepen) {
+    case 1:
+      return 'I Stepen - Osnove';
+    case 2:
+      return 'II Stepen - Sufara';
+    case 3:
+      return 'III Stepen - Kur\'an';
+    case 4:
+      return 'IV Stepen - Tedzvid';
+    default:
+      return `Stepen ${stepen}`;
+  }
 }

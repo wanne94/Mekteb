@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { BookOpen } from "lucide-react"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 import { useLanguage } from "@/lib/contexts/LanguageContext"
@@ -16,9 +16,13 @@ export function HomeHeader() {
         {/* Logo */}
         <div className="flex items-center gap-2">
           <Link href="/" className="flex items-center gap-3">
-            <div className="bg-gradient-to-br from-blue-500 to-indigo-600 p-2 rounded-lg shadow-md">
-              <BookOpen className="w-8 h-8 text-white" strokeWidth={2.5} />
-            </div>
+            <Image
+              src="/mekteb-logo.png"
+              alt="Mekteb Logo"
+              width={40}
+              height={40}
+              className="object-contain"
+            />
             <span className="hidden sm:inline-block text-xl font-bold text-slate-900">
               Mekteb
             </span>

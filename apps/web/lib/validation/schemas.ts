@@ -20,7 +20,7 @@ export const createOrganizationSchema = z.object({
   logo: z.string().url('Nevažeća URL adresa').optional(),
   website: z.string().url('Nevažeća URL adresa').optional(),
   status: z.enum(['ACTIVE', 'SUSPENDED', 'INACTIVE']).optional(),
-  settings: z.record(z.unknown()).optional(),
+  settings: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const updateOrganizationSchema = createOrganizationSchema.partial();
@@ -42,7 +42,7 @@ export const createStudentSchema = z.object({
   stepen: z.number().int().min(1).max(5),
   mualimId: z.string().uuid().optional(),
   parentId: z.string().uuid().optional(),
-  progress: z.record(z.unknown()),
+  progress: z.record(z.string(), z.unknown()),
   badges: z.array(z.unknown()).optional(),
   notes: z.string().optional(),
 });
@@ -53,7 +53,7 @@ export const updateStudentSchema = createStudentSchema.partial().omit({
   membershipId: true,
 });
 
-export const updateStudentProgressSchema = z.record(z.unknown());
+export const updateStudentProgressSchema = z.record(z.string(), z.unknown());
 
 /**
  * Mualim Schemas
@@ -169,6 +169,6 @@ export function validateSchema<T>(schema: z.ZodSchema<T>, data: unknown): { succ
 
   return {
     success: false,
-    errors: result.error.errors.map((err) => `${err.path.join('.')}: ${err.message}`),
+    errors: result.error.issues.map((err) => `${err.path.join('.')}: ${err.message}`),
   };
 }

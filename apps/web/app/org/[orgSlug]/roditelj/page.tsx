@@ -15,7 +15,8 @@ import { apiClient } from "@/lib/api/client";
 import { NajaviOdsustvoDialog } from "@/components/shared/NajaviOdsustvoDialog";
 import { CalendarOff, Trash2 } from "lucide-react";
 import { format } from "date-fns";
-import { bs } from "date-fns/locale";
+import { bs, de } from "date-fns/locale";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 // Tipovi
 interface Mualim {
@@ -40,13 +41,7 @@ interface ParentData {
   children: Child[];
 }
 
-// Helper za nazive stepena
-const stepenNames: Record<number, string> = {
-  1: "1. stepen - Osnove",
-  2: "2. stepen - Srednji",
-  3: "3. stepen - Napredni",
-  4: "4. stepen - Završni",
-};
+// Helper za nazive stepena - bit će lokaliziran u komponenti
 
 // Helper za izračun napretka
 function calculateProgressPercentage(stepen: number, progress: Record<string, unknown>): number {
@@ -71,7 +66,19 @@ function calculateProgressPercentage(stepen: number, progress: Record<string, un
 
 export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
+  const { t, locale } = useLanguage();
   const { user, session, isLoading, getOrganizationIdBySlug } = useAuth();
+
+  // Lokalizirani nazivi stepena
+  const stepenNames: Record<number, string> = {
+    1: String(t("roditeljDashboard.stepenNames.1")),
+    2: String(t("roditeljDashboard.stepenNames.2")),
+    3: String(t("roditeljDashboard.stepenNames.3")),
+    4: String(t("roditeljDashboard.stepenNames.4")),
+  };
+
+  // Date locale za formatiranje
+  const dateLocale = locale === "de" ? de : bs;
 
   const [parentData, setParentData] = useState<ParentData | null>(null);
   const [dataLoading, setDataLoading] = useState(true);
@@ -99,7 +106,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
         setParentData(data);
       } catch (err) {
         console.error('Error fetching parent data:', err);
-        setError('Greška pri učitavanju podataka');
+        setError(String(t("roditeljDashboard.loadError")));
       } finally {
         setDataLoading(false);
       }
@@ -163,7 +170,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
   // Helper za pronalazak imena djeteta
   const getChildName = (studentId: string) => {
     const child = myChildren.find(c => c.id === studentId);
-    return child ? `${child.firstName} ${child.lastName}` : 'Nepoznato';
+    return child ? `${child.firstName} ${child.lastName}` : String(t("roditeljDashboard.unknown"));
   };
 
   // Loading state
@@ -177,7 +184,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-slate-600">Ucitavanje...</p>
+            <p className="text-slate-600">{t("roditeljDashboard.loading")}</p>
           </div>
         </div>
       </>
@@ -211,18 +218,18 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
           {/* Page Header */}
           <div className="mb-8">
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-              Roditelj Panel
+              {t("roditeljDashboard.title")}
             </h1>
-            <p className="text-slate-600">Uvid u napredak svoje djece</p>
+            <p className="text-slate-600">{t("roditeljDashboard.subtitle")}</p>
           </div>
 
           {/* SEKCIJA 1: MOJA DJECA */}
           <div className="mb-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">Moja djeca</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">{t("roditeljDashboard.myChildren")}</h2>
             {myChildren.length === 0 ? (
               <Card>
                 <CardContent className="py-8">
-                  <p className="text-center text-slate-500">Nema registrovane djece</p>
+                  <p className="text-center text-slate-500">{t("roditeljDashboard.noChildren")}</p>
                 </CardContent>
               </Card>
             ) : (
@@ -236,7 +243,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                       <div className="absolute top-4 right-4">
                         {avgProgress >= 80 && (
                           <Badge className="bg-green-100 text-green-800 border-green-200">
-                            Odlican ucenik
+                            {t("roditeljDashboard.excellentStudent")}
                           </Badge>
                         )}
                       </div>
@@ -252,7 +259,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                       <CardContent className="space-y-4">
                         <div>
                           <div className="flex justify-between text-sm text-slate-600 mb-1">
-                            <span>Ukupan napredak</span>
+                            <span>{t("roditeljDashboard.totalProgress")}</span>
                             <span className="font-semibold text-blue-600">{avgProgress}%</span>
                           </div>
                           <Progress value={avgProgress} className="h-2" />
@@ -260,11 +267,11 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
 
                         <div className="space-y-1 text-sm">
                           <div className="flex justify-between">
-                            <span className="text-slate-500">Mualim:</span>
+                            <span className="text-slate-500">{t("roditeljDashboard.mualim")}:</span>
                             <span className="font-medium">
                               {child.mualim
                                 ? `${child.mualim.firstName} ${child.mualim.lastName}`
-                                : "Nije dodijeljen"}
+                                : t("roditeljDashboard.notAssigned")}
                             </span>
                           </div>
                         </div>
@@ -272,7 +279,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                         <div className="flex gap-2 mt-4">
                           <Button asChild variant="outline" className="flex-1">
                             <Link href={`/org/${orgSlug}/roditelj/dijete/${child.id}`}>
-                              Vidi detalje
+                              {t("roditeljDashboard.viewDetails")}
                             </Link>
                           </Button>
                           <Button
@@ -284,7 +291,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                             }}
                           >
                             <CalendarOff className="h-4 w-4 mr-2" />
-                            Prijavi odsustvo
+                            {t("roditeljDashboard.reportAbsence")}
                           </Button>
                         </div>
                       </CardContent>
@@ -297,7 +304,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
 
           {/* SEKCIJA 2: NAJAVA ODSUSTVA */}
           <div className="mb-12">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">Najavljena odsustva</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">{t("roditeljDashboard.announcedAbsences")}</h2>
             <Card>
               <CardContent className="pt-6">
                 {odsustvaLoading ? (
@@ -307,9 +314,9 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                 ) : odsustva.length === 0 ? (
                   <div className="text-center py-8">
                     <CalendarOff className="h-12 w-12 mx-auto text-slate-300 mb-3" />
-                    <p className="text-sm text-slate-500">Nema najavljenih odsustva</p>
+                    <p className="text-sm text-slate-500">{t("roditeljDashboard.noAbsences")}</p>
                     <p className="text-xs text-slate-400 mt-1">
-                      Odsustvo možete najaviti klikom na dugme &quot;Prijavi odsustvo&quot; na kartici djeteta
+                      {t("roditeljDashboard.absenceHint")}
                     </p>
                   </div>
                 ) : (
@@ -328,11 +335,11 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                               {getChildName(odsustvo.studentId)}
                             </p>
                             <p className="text-sm text-slate-600">
-                              {format(new Date(odsustvo.datum), "EEEE, d. MMMM yyyy.", { locale: bs })}
+                              {format(new Date(odsustvo.datum), "EEEE, d. MMMM yyyy.", { locale: dateLocale })}
                             </p>
                             {odsustvo.razlog && (
                               <p className="text-xs text-slate-500 mt-1">
-                                Razlog: {odsustvo.razlog}
+                                {t("roditeljDashboard.reason")}: {odsustvo.razlog}
                               </p>
                             )}
                           </div>
@@ -346,7 +353,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                                 : "bg-green-50 text-green-700 border-green-200"
                             }
                           >
-                            {odsustvo.status === "NAJAVLJENO" ? "Najavljeno" : "Evidentirano"}
+                            {odsustvo.status === "NAJAVLJENO" ? t("roditeljDashboard.announced") : t("roditeljDashboard.recorded")}
                           </Badge>
                           {odsustvo.status === "NAJAVLJENO" && (
                             <Button
@@ -383,10 +390,10 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
           {/* SEKCIJA 3: PORUKE OD MUALIMA */}
           <div className="mb-12">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-slate-900">Poruke od mualima</h2>
+              <h2 className="text-2xl font-bold text-slate-900">{t("roditeljDashboard.messagesFromMualim")}</h2>
               {unreadCount > 0 && (
                 <Badge className="bg-blue-600 text-white">
-                  {unreadCount} {unreadCount === 1 ? "nova poruka" : "novih poruka"}
+                  {unreadCount} {unreadCount === 1 ? t("roditeljDashboard.newMessage") : t("roditeljDashboard.newMessages")}
                 </Badge>
               )}
             </div>
@@ -397,7 +404,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
                   </div>
                 ) : messages.length === 0 ? (
-                  <p className="text-sm text-slate-500 text-center py-4">Nema poruka od mualima</p>
+                  <p className="text-sm text-slate-500 text-center py-4">{t("roditeljDashboard.noMessages")}</p>
                 ) : (
                   <ul className="space-y-4">
                     {messages.slice(0, 5).map((message) => (
@@ -419,7 +426,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                             </div>
                             {!message.read && (
                               <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 text-xs">
-                                Novo
+                                {t("roditeljDashboard.new")}
                               </Badge>
                             )}
                           </div>
@@ -436,7 +443,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                 )}
                 <Button variant="outline" className="w-full mt-6" asChild>
                   <Link href={`/org/${orgSlug}/roditelj/poruke`}>
-                    Sve poruke
+                    {t("roditeljDashboard.allMessages")}
                   </Link>
                 </Button>
               </CardContent>

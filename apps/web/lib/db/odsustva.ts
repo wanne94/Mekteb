@@ -108,7 +108,7 @@ export async function createOdsustvo(
   });
 
   if (existing) {
-    throw createError.conflict('Odsustvo za ovaj datum je već najavljeno');
+    throw createError.alreadyExists('Odsustvo za ovaj datum je već najavljeno');
   }
 
   return prisma.odsustvo.create({

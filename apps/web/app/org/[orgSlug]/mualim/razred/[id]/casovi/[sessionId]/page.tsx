@@ -45,8 +45,8 @@ export default function EditSessionPage({ params }: PageProps) {
   const organizationId = orgSlug ? getOrganizationIdBySlug(orgSlug) : null;
 
   // Use hooks for data
-  const { razredi } = useRazredi(organizationId || undefined);
-  const { students: allStudents } = useStudents(organizationId || undefined);
+  const { razredi } = useRazredi({ organizationId: organizationId || undefined });
+  const { students: allStudents } = useStudents({ organizationId: organizationId || undefined });
 
   useEffect(() => {
     params.then(({ orgSlug: slug, id, sessionId: sId }) => {
@@ -75,19 +75,22 @@ export default function EditSessionPage({ params }: PageProps) {
 
   // Učitaj studente iz razreda
   useEffect(() => {
-    if (!razredId || !razredi.length || !allStudents.length) return;
+    if (!razredId || !razredi.length) return;
 
     const razred = razredi.find(r => r.id === razredId);
-    if (razred) {
-      const razredStudents = allStudents.filter(s => s.razredId === razredId);
-      setClassStudents(razredStudents.map(s => ({
+    if (razred && razred.razredStudents) {
+      // Koristi razredStudents relaciju umjesto filtriranja
+      const studentsFromRazred = razred.razredStudents
+        .map(rs => rs.student)
+        .filter((s): s is NonNullable<typeof s> => s != null);
+      setClassStudents(studentsFromRazred.map(s => ({
         id: s.id,
         firstName: s.firstName,
         lastName: s.lastName,
         stepen: s.stepen,
       })));
     }
-  }, [razredId, razredi, allStudents]);
+  }, [razredId, razredi]);
 
   const handleToggleAttendance = (studentId: string, present: boolean) => {
     if (!session) return;

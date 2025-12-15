@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import { BookOpen } from 'lucide-react';
 import { LoginForm } from './LoginForm';
 
 export default function LoginPage() {
@@ -9,9 +8,14 @@ export default function LoginPage() {
         {/* Logo i Header */}
         <div className="text-center">
           <div className="flex justify-center mb-4">
-            <div className="bg-primary text-primary-foreground p-4 rounded-full">
-              <BookOpen className="h-12 w-12" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/mekteb-logo.png"
+              alt="Mekteb Logo"
+              width={80}
+              height={80}
+              className="object-contain"
+            />
           </div>
           <h1 className="text-3xl font-bold tracking-tight">Mekteb</h1>
           <p className="text-muted-foreground mt-2">

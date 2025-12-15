@@ -40,7 +40,8 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   const { orgSlug } = React.use(params);
   const routeParams = useParams();
   const studentId = routeParams.id as string;
-  const { session } = useAuth();
+  const { session, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
 
   const [student, setStudent] = useState<Student | null>(null);
   const [parent, setParent] = useState<Parent | null>(null);
@@ -49,15 +50,15 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   const { getStudentById, updateStudent, loading: studentLoading } = useStudents({ autoFetch: false });
   const { getParentById, loading: parentLoading } = useParents({ autoFetch: false });
   const { getMualimById, loading: mualimLoading } = useMualims({ autoFetch: false });
-  const { createNote } = useNotes({ organizationId: session?.organizationId || '', autoFetch: false });
-  const { sendMessage } = useMessages({ organizationId: session?.organizationId || '', autoFetch: false });
+  const { createNote } = useNotes({ organizationId: organizationId || '', autoFetch: false });
+  const { sendMessage } = useMessages({ organizationId: organizationId || '', autoFetch: false });
 
   // Fetch student data
   useEffect(() => {
     async function fetchStudent() {
-      if (studentId && session?.organizationId) {
+      if (studentId && organizationId) {
         try {
-          const data = await getStudentById(studentId, session.organizationId);
+          const data = await getStudentById(studentId, organizationId || '');
           setStudent(data);
         } catch (error) {
           console.error('Error fetching student:', error);
@@ -65,19 +66,19 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
       }
     }
     fetchStudent();
-  }, [studentId, session?.organizationId, getStudentById]);
+  }, [studentId, organizationId, getStudentById]);
 
   // Fetch parent and mualim when student is loaded
   useEffect(() => {
     async function fetchRelatedData() {
-      if (student && session?.organizationId) {
+      if (student && organizationId) {
         try {
           if (student.parentId) {
-            const parentData = await getParentById(student.parentId, session.organizationId);
+            const parentData = await getParentById(student.parentId, organizationId || '');
             setParent(parentData);
           }
           if (student.mualimId) {
-            const mualimData = await getMualimById(student.mualimId, session.organizationId);
+            const mualimData = await getMualimById(student.mualimId, organizationId || '');
             setMualim(mualimData);
           }
         } catch (error) {
@@ -86,7 +87,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
       }
     }
     fetchRelatedData();
-  }, [student, session?.organizationId, getParentById, getMualimById]);
+  }, [student, organizationId, getParentById, getMualimById]);
 
   // State za napomene
   const [notes, setNotes] = useState(student?.notes || "");
@@ -154,7 +155,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   }
 
   const handleSendMessage = async () => {
-    if (!student || !mualim || !parent || !session?.organizationId) {
+    if (!student || !mualim || !parent || !organizationId) {
       toast.error("Greška", {
         description: "Nedostaju potrebni podaci za slanje poruke",
       });
@@ -172,13 +173,10 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
     try {
       // Pošalji poruku roditelju koristeći API
       await sendMessage({
-        organizationId: session.organizationId,
-        senderId: mualim.id,
-        senderType: "mualim",
-        receiverId: parent.id,
-        receiverType: "parent",
-        studentId: student.id,
-        subject: `Poruka u vezi učenika ${student.firstName} ${student.lastName}`,
+        organizationId: organizationId || '',
+        fromUserId: session?.user?.id || '',
+        toUserId: parent.userId,
+        title: `Poruka u vezi učenika ${student.firstName} ${student.lastName}`,
         content: messageText,
       });
 
@@ -187,7 +185,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
       // Ako je "both", dodaj i napomenu učeniku
       if (messageRecipient === "both") {
         await createNote({
-          organizationId: session.organizationId,
+          organizationId: organizationId || '',
           studentId: student.id,
           mualimId: mualim.id,
           category: "GENERAL",
@@ -233,14 +231,16 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
       return;
     }
 
-    if (!student || !session?.organizationId || !session?.mualimId) return;
+    // TODO: Potrebno je dohvatiti pravi mualimId iz baze, za sada koristimo user.id
+    const mualimId = session?.user?.id;
+    if (!student || !organizationId || !mualimId) return;
 
     try {
       // Dodaj napomenu preko API
       await createNote({
-        organizationId: session.organizationId,
+        organizationId: organizationId,
         studentId: student.id,
-        mualimId: session.mualimId,
+        mualimId: mualimId,
         category: noteCategory.toUpperCase() as "BEHAVIOR" | "PROGRESS" | "GENERAL",
         content: noteContent.trim(),
         isPrivate: noteIsPrivate,
@@ -494,7 +494,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
               </div>
               <div>
                 <p className="text-sm text-slate-500">Datum rođenja</p>
-                <p className="font-medium text-lg">{formatDateShort(student.dateOfBirth)}</p>
+                <p className="font-medium text-lg">{student.dateOfBirth ? formatDateShort(student.dateOfBirth) : '-'}</p>
               </div>
               <div>
                 <p className="text-sm text-slate-500">Stepen</p>

@@ -11,20 +11,25 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { AssignChildToParentDialog } from "@/components/dialogs/AssignChildToParentDialog"
+import { useLanguage } from "@/lib/contexts/LanguageContext"
 
 export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
+  const { t } = useLanguage();
   const { user, getOrganizationIdBySlug } = useAuth();
   const organizationId = getOrganizationIdBySlug(orgSlug);
 
-  const { parents, loading: parentsLoading } = useParents(organizationId || undefined);
-  const { students, loading: studentsLoading } = useStudents(organizationId || undefined);
+  const { parents, loading: parentsLoading } = useParents({ organizationId: organizationId || undefined });
+  const { students, loading: studentsLoading } = useStudents({ organizationId: organizationId || undefined });
 
   const [dialogOpen, setDialogOpen] = React.useState(false)
   const [dialogParentId, setDialogParentId] = React.useState<string | undefined>(undefined)
   const [dialogChildId, setDialogChildId] = React.useState<string | undefined>(undefined)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [refresh, setRefresh] = React.useState(false)
+
+  // State za tab navigaciju
+  const [activeTab, setActiveTab] = React.useState("parents")
 
   // Podaci za prikaz - izračunati iz hook podataka
   const parentsWithChildren = React.useMemo(() => {
@@ -56,9 +61,24 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
 
   // Funkcija za uklanjanje djeteta od roditelja
   const handleRemoveChildFromParent = async (childId: string) => {
-    // TODO: Implementirati API za uklanjanje veze roditelj-dijete
-    console.log("Uklanjanje djeteta od roditelja:", childId);
-    refreshData();
+    try {
+      const response = await fetch(
+        `/api/students/${childId}/parent?organizationId=${organizationId}`,
+        {
+          method: 'DELETE',
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(String(t("roditeljstvoPage.removeError")));
+      }
+
+      // Osvježi podatke - reload stranice za sada
+      window.location.reload();
+    } catch (error) {
+      console.error("Greška pri uklanjanju roditelja:", error);
+      alert(t("roditeljstvoPage.removeError"));
+    }
   };
 
   // Učitavanje
@@ -74,7 +94,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-slate-600">Učitavanje podataka...</p>
+            <p className="text-slate-600">{t("roditeljstvoPage.loading")}</p>
           </div>
         </div>
       </>
@@ -94,10 +114,10 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
           {/* Page Header */}
           <div className="mb-8">
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-              Upravljanje roditeljstvom
+              {t("roditeljstvoPage.title")}
             </h1>
             <p className="text-slate-600">
-              Upravljajte vezama između roditelja i djece u sistemu
+              {t("roditeljstvoPage.subtitle")}
             </p>
           </div>
 
@@ -105,8 +125,8 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <Card>
               <CardHeader>
-                <CardTitle>Ukupno roditelja</CardTitle>
-                <CardDescription>Sa dodijeljenom djecom</CardDescription>
+                <CardTitle>{t("roditeljstvoPage.stats.totalParents")}</CardTitle>
+                <CardDescription>{t("roditeljstvoPage.stats.withChildren")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-slate-900">
@@ -116,8 +136,8 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Ukupno djece</CardTitle>
-                <CardDescription>U sistemu</CardDescription>
+                <CardTitle>{t("roditeljstvoPage.stats.totalChildren")}</CardTitle>
+                <CardDescription>{t("roditeljstvoPage.stats.inSystem")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-slate-900">{students.length}</p>
@@ -125,8 +145,8 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Djeca bez roditelja</CardTitle>
-                <CardDescription>Čeka dodjelu</CardDescription>
+                <CardTitle>{t("roditeljstvoPage.stats.childrenWithoutParent")}</CardTitle>
+                <CardDescription>{t("roditeljstvoPage.stats.awaitingAssignment")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-orange-600">
@@ -136,8 +156,8 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Roditelji bez djece</CardTitle>
-                <CardDescription>Čeka dodjelu</CardDescription>
+                <CardTitle>{t("roditeljstvoPage.stats.parentsWithoutChildren")}</CardTitle>
+                <CardDescription>{t("roditeljstvoPage.stats.awaitingAssignment")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-orange-600">
@@ -148,12 +168,12 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
           </div>
 
           {/* Tabs sa podacima */}
-          <Tabs defaultValue="parents" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full md:w-auto grid-cols-2 md:grid-cols-4 mb-6">
-              <TabsTrigger value="parents">Roditelji</TabsTrigger>
-              <TabsTrigger value="students">Djeca</TabsTrigger>
+              <TabsTrigger value="parents">{t("roditeljstvoPage.tabs.parents")}</TabsTrigger>
+              <TabsTrigger value="students">{t("roditeljstvoPage.tabs.children")}</TabsTrigger>
               <TabsTrigger value="unassigned">
-                Bez roditelja
+                {t("roditeljstvoPage.tabs.withoutParent")}
                 {studentsWithoutParent.length > 0 && (
                   <Badge variant="destructive" className="ml-2">
                     {studentsWithoutParent.length}
@@ -161,7 +181,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                 )}
               </TabsTrigger>
               <TabsTrigger value="parents-without-children">
-                Roditelji bez djece
+                {t("roditeljstvoPage.tabs.parentsWithoutChildren")}
                 {parentsWithoutChildren.length > 0 && (
                   <Badge variant="destructive" className="ml-2">
                     {parentsWithoutChildren.length}
@@ -186,7 +206,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                     <CardContent className="space-y-4">
                       <div>
                         <p className="text-sm font-medium text-slate-700 mb-2">
-                          Djeca ({children.length}):
+                          {String(t("roditeljstvoPage.childrenCount")).replace("{count}", String(children.length))}
                         </p>
                         {children.length > 0 ? (
                           <div className="space-y-2">
@@ -202,19 +222,19 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                                   size="sm"
                                   variant="ghost"
                                   onClick={() => {
-                                    if (confirm(`Da li ste sigurni da želite ukloniti ${child.firstName} ${child.lastName} od roditelja ${parent.firstName} ${parent.lastName}?`)) {
+                                    if (confirm(String(t("roditeljstvoPage.confirmRemoveChild")).replace("{child}", `${child.firstName} ${child.lastName}`).replace("{parent}", `${parent.firstName} ${parent.lastName}`))) {
                                       handleRemoveChildFromParent(child.id)
                                     }
                                   }}
                                 >
-                                  Ukloni
+                                  {t("roditeljstvoPage.removeChild")}
                                 </Button>
                               </div>
                             ))}
                           </div>
                         ) : (
                           <p className="text-sm text-slate-500 italic">
-                            Nema dodijeljene djece
+                            {t("roditeljstvoPage.noAssignedChildren")}
                           </p>
                         )}
                       </div>
@@ -223,7 +243,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                         className="w-full"
                         onClick={() => openAssignDialog(parent.id)}
                       >
-                        Dodaj dijete
+                        {t("roditeljstvoPage.addChild")}
                       </Button>
                     </CardContent>
                   </Card>
@@ -235,7 +255,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
             <TabsContent value="students">
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {students
-                  .filter((s) => s.parentId > 0)
+                  .filter((s) => s.parentId && s.parentId !== '')
                   .map((student) => {
                     const parent = parentsWithChildren.find(
                       (p) => p.parent.id === student.parentId
@@ -247,14 +267,14 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                             {student.firstName} {student.lastName}
                           </CardTitle>
                           <CardDescription>
-                            Stepen {student.stepen} • {formatDateShort(student.dateOfBirth)}
+                            {t("nesvrstraniPage.level")} {student.stepen} {student.dateOfBirth && `• ${formatDateShort(student.dateOfBirth)}`}
                           </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                           {parent ? (
                             <div>
                               <p className="text-sm font-medium text-slate-700 mb-2">
-                                Roditelj:
+                                {t("roditeljstvoPage.parent")}
                               </p>
                               <div className="p-3 bg-slate-50 rounded-md">
                                 <p className="font-medium">
@@ -266,7 +286,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                             </div>
                           ) : (
                             <p className="text-sm text-slate-500 italic">
-                              Nema dodijeljenog roditelja
+                              {t("roditeljstvoPage.noAssignedParent")}
                             </p>
                           )}
                           <div className="flex gap-2">
@@ -276,19 +296,19 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                               className="flex-1"
                               onClick={() => openAssignDialog(undefined, student.id)}
                             >
-                              Promijeni roditelja
+                              {t("roditeljstvoPage.changeParent")}
                             </Button>
                             <Button
                               variant="destructive"
                               size="sm"
                               className="flex-1"
                               onClick={() => {
-                                if (confirm(`Da li ste sigurni da želite ukloniti roditelja od ${student.firstName} ${student.lastName}?`)) {
+                                if (confirm(String(t("roditeljstvoPage.confirmRemoveParent")).replace("{child}", `${student.firstName} ${student.lastName}`))) {
                                   handleRemoveChildFromParent(student.id)
                                 }
                               }}
                             >
-                              Ukloni roditelja
+                              {t("roditeljstvoPage.removeParent")}
                             </Button>
                           </div>
                         </CardContent>
@@ -304,7 +324,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                 <Card>
                   <CardContent className="py-12 text-center">
                     <p className="text-slate-500">
-                      Sva djeca imaju dodijeljenog roditelja
+                      {t("roditeljstvoPage.allChildrenHaveParents")}
                     </p>
                   </CardContent>
                 </Card>
@@ -317,21 +337,21 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                           {student.firstName} {student.lastName}
                         </CardTitle>
                         <CardDescription>
-                          Stepen {student.stepen} • {formatDateShort(student.dateOfBirth)}
+                          {t("nesvrstraniPage.level")} {student.stepen} {student.dateOfBirth && `• ${formatDateShort(student.dateOfBirth)}`}
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
                         <div className="p-3 bg-orange-50 rounded-md border border-orange-200">
                           <p className="text-sm text-orange-800 font-medium">
-                            Nema dodijeljenog roditelja
+                            {t("roditeljstvoPage.noAssignedParentWarning")}
                           </p>
                           <p className="text-xs text-orange-600 mt-1">
-                            Potrebno je dodijeliti roditelja ovom djetetu
+                            {t("roditeljstvoPage.needToAssignParent")}
                           </p>
                         </div>
                         {student.notes && (
                           <div className="text-sm text-slate-600">
-                            <p className="font-medium">Napomena:</p>
+                            <p className="font-medium">{t("roditeljstvoPage.note")}</p>
                             <p>{student.notes}</p>
                           </div>
                         )}
@@ -340,7 +360,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                           className="w-full"
                           onClick={() => openAssignDialog(undefined, student.id)}
                         >
-                          Dodijeli roditelja
+                          {t("roditeljstvoPage.assignParent")}
                         </Button>
                       </CardContent>
                     </Card>
@@ -355,7 +375,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                 <Card>
                   <CardContent className="py-12 text-center">
                     <p className="text-slate-500">
-                      Svi roditelji imaju dodijeljenu djecu
+                      {t("roditeljstvoPage.allParentsHaveChildren")}
                     </p>
                   </CardContent>
                 </Card>
@@ -374,10 +394,10 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                       <CardContent className="space-y-4">
                         <div className="p-3 bg-orange-50 rounded-md border border-orange-200">
                           <p className="text-sm text-orange-800 font-medium">
-                            Nema dodijeljene djece
+                            {t("roditeljstvoPage.noAssignedChildrenWarning")}
                           </p>
                           <p className="text-xs text-orange-600 mt-1">
-                            Potrebno je dodijeliti dijete ovom roditelju
+                            {t("roditeljstvoPage.needToAssignChild")}
                           </p>
                         </div>
                         <Button
@@ -385,7 +405,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
                           className="w-full"
                           onClick={() => openAssignDialog(parent.id)}
                         >
-                          Dodijeli dijete
+                          {t("roditeljstvoPage.assignChild")}
                         </Button>
                       </CardContent>
                     </Card>
@@ -404,6 +424,7 @@ export default function RoditeljstvoPage({ params }: { params: Promise<{ orgSlug
         onSuccess={refreshData}
         parentId={dialogParentId}
         childId={dialogChildId}
+        organizationId={organizationId || undefined}
       />
     </>
   )

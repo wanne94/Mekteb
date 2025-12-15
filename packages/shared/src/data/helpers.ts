@@ -336,10 +336,6 @@ export function getClassById(classId: number): Razred | undefined {
 
 // ==================== ADMIN FUNKCIJE ZA RAZREDE ====================
 
-export function getAllRazredi(): Razred[] {
-  return razredi;
-}
-
 export function updateRazred(
   razredId: number,
   updates: Partial<Pick<Razred, "naziv" | "stepen" | "mualimId">>

@@ -12,17 +12,18 @@ import { Header } from "@/components/layout/Header"
 
 export default function ParentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const { session, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const [parent, setParent] = useState<Parent | null>(null);
 
-  const { getParentById, loading: parentLoading } = useParents({ autoFetch: false });
+  const { getParentByUserId, loading: parentLoading } = useParents({ autoFetch: false });
 
-  // Fetch parent data
+  // Fetch parent data by user ID
   useEffect(() => {
     async function fetchParent() {
-      if (session?.parentId && session?.organizationId) {
+      if (user?.id && organizationId) {
         try {
-          const data = await getParentById(session.parentId, session.organizationId);
+          const data = await getParentByUserId(user.id, organizationId);
           setParent(data);
         } catch (error) {
           console.error('Error fetching parent:', error);
@@ -30,7 +31,7 @@ export default function ParentProfilePage({ params }: { params: Promise<{ orgSlu
       }
     }
     fetchParent();
-  }, [session?.parentId, session?.organizationId, getParentById]);
+  }, [user?.id, organizationId, getParentByUserId]);
 
   const isLoading = authLoading || parentLoading;
 
@@ -53,11 +54,10 @@ export default function ParentProfilePage({ params }: { params: Promise<{ orgSlu
       <>
         <Header
           role="parent"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          userName={user?.name || ''}
+          userEmail={user?.email || ''}
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -75,9 +75,8 @@ export default function ParentProfilePage({ params }: { params: Promise<{ orgSlu
     <>
       <Header
         role="parent"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={user?.name || ''}
+        userEmail={user?.email || ''}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

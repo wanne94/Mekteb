@@ -233,17 +233,17 @@ interface UseQuizzesReturn {
 
 ## 8. Redoslijed implementacije (TODO)
 
-- [ ] 1. Dodati nove modele u `prisma/schema.prisma`
-- [ ] 2. Pokrenuti `prisma migrate dev --name add_quiz_system`
-- [ ] 3. Kreirati `lib/db/quizzes.ts` sa database funkcijama
-- [ ] 4. Kreirati API rute za kvizove
-- [ ] 5. Kreirati `hooks/useQuizzes.ts`
-- [ ] 6. Kreirati UI komponente za mualima (QuizzesTab, CreateQuizDialog)
-- [ ] 7. Dodati "Kvizovi" tab u stranicu razreda mualima
-- [ ] 8. Kreirati UI komponente za učenika (QuizPlayer, QuizResults)
-- [ ] 9. Kreirati stranicu za rješavanje kviza
-- [ ] 10. Dodati sekciju kvizova na dijete dashboard
-- [ ] 11. Implementirati rang listu
+- [x] 1. Dodati nove modele u `prisma/schema.prisma`
+- [x] 2. Pokrenuti `prisma db push`
+- [x] 3. Kreirati `lib/db/quizzes.ts` sa database funkcijama
+- [x] 4. Kreirati API rute za kvizove
+- [x] 5. Kreirati `hooks/useQuizzes.ts`
+- [x] 6. Kreirati UI komponente za mualima (QuizzesTab, CreateQuizDialog)
+- [x] 7. Dodati "Kvizovi" tab u stranicu razreda mualima
+- [x] 8. Kreirati UI komponente za učenika (QuizPlayer, QuizResults)
+- [x] 9. Kreirati stranicu za rješavanje kviza
+- [x] 10. Dodati sekciju kvizova na dijete dashboard
+- [x] 11. Implementirati rang listu
 
 ---
 
@@ -263,4 +263,38 @@ interface UseQuizzesReturn {
 
 ## Review
 
-*Sekcija će biti popunjena nakon implementacije*
+### Sazatak implementacije
+
+Kviz sistem je uspjesno implementiran sa sljedecim komponentama:
+
+**Database modeli (Prisma):**
+- `Quiz` - glavni model kviza sa naslom, opisom, vremenom po pitanju i max pokusajima
+- `QuizQuestion` - pitanja sa tipom (MULTIPLE_CHOICE/TRUE_FALSE), opcijama i bodovima
+- `QuizAttempt` - pokusaj rjesavanja sa statusom i rezultatom
+- `QuizAnswer` - odgovori sa provjeerom tacnosti
+
+**API rute:**
+- `/api/quizzes` - GET/POST za listu i kreiranje kvizova
+- `/api/quizzes/[id]` - GET/PUT/DELETE za pojedinacni kviz
+- `/api/quizzes/[id]/attempts` - GET/POST za pokusaje
+- `/api/quizzes/[id]/leaderboard` - GET za rang listu
+- `/api/quiz-attempts/[id]` - GET/PUT za pokusaj
+- `/api/quiz-attempts/[id]/answer` - POST za odgovor
+
+**Frontend komponente:**
+- Mualim: QuizzesTab, CreateQuizDialog, QuizLeaderboard
+- Ucenik: AvailableQuizzes, QuizPlayer, QuizResults
+
+**Stranice:**
+- Dodaat "Kvizovi" tab na stranicu razreda mualima
+- Nova stranica za rjesavanje kviza: `/org/[orgSlug]/dijete/kviz/[quizId]`
+- Dodana sekcija kvizova na dijete dashboard
+
+**Funkcionalnosti:**
+- Mualim moze kreirati kvizove sa vise pitanja (visestruki izbor ili tacno/netacno)
+- Odredjuje vrijeme po pitanju i maksimalni broj pokusaja
+- Moze aktivirati/deaktivirati kviz
+- Ucenik vidi dostupne kvizove i preostale pokusaje
+- Timer po pitanju sa automatskim preskakanjem
+- Pregled rezultata sa tacnim/netacnim odgovorima
+- Rang lista za mualima

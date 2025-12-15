@@ -52,10 +52,10 @@ function HomeContent() {
         lastName: data.lastName,
         parentName: data.parentName || "",
         dateOfBirth: isoDateOfBirth,
-        city: data.city,
-        phone: data.parentPhone,
-        address: data.address,
-        notes: data.notes,
+        city: data.city || '',
+        phone: data.parentPhone || '',
+        address: data.address || '',
+        notes: data.notes || '',
         organizationId: data.organizationId,
         parentData: data.userType === "parent" ? {
           firstName: data.parentFirstName,
@@ -112,13 +112,13 @@ function HomeContent() {
         {/* Sadržaj hero sekcije */}
         <div className="relative z-10 text-center px-4 space-y-6 max-w-4xl mx-auto">
           <h1 className="text-5xl md:text-7xl font-bold text-white tracking-tight">
-            Mekteb
+            {t("hero.title")}
           </h1>
           <p className="text-xl md:text-3xl text-white/90 max-w-3xl mx-auto">
-            Moderna aplikacija za praćenje napretka učenika u mektebu
+            {t("hero.subtitle")}
           </p>
           <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto">
-            Sistem omogućava pregled podataka, prisustva i napretka kroz različite nivoe učenja
+            {t("hero.description")}
           </p>
         </div>
 
@@ -153,7 +153,7 @@ function HomeContent() {
             {/* Lijeva strana: Benefits */}
             <div className="space-y-6">
               <h3 className="text-3xl font-bold text-slate-900 mb-8">
-                Zašto upisati dijete u mekteb?
+                {t("benefits.title")}
               </h3>
 
               {/* Benefit 1 */}
@@ -162,8 +162,8 @@ function HomeContent() {
                   👨‍🏫
                 </div>
                 <div className="flex-1">
-                  <h4 className="text-xl font-semibold text-slate-900 mb-1">Stručni Mualimi</h4>
-                  <p className="text-slate-600">Iskusni i edukovani mualimi koji su posvećeni razvoju svakog djeteta.</p>
+                  <h4 className="text-xl font-semibold text-slate-900 mb-1">{t("benefits.expertTeachers")}</h4>
+                  <p className="text-slate-600">{t("benefits.expertTeachersDesc")}</p>
                 </div>
               </div>
 
@@ -173,8 +173,8 @@ function HomeContent() {
                   📊
                 </div>
                 <div className="flex-1">
-                  <h4 className="text-xl font-semibold text-slate-900 mb-1">Individualno Praćenje</h4>
-                  <p className="text-slate-600">Detaljan uvid u napredak vašeg djeteta kroz sve predmete i nivoe učenja.</p>
+                  <h4 className="text-xl font-semibold text-slate-900 mb-1">{t("benefits.individualTracking")}</h4>
+                  <p className="text-slate-600">{t("benefits.individualTrackingDesc")}</p>
                 </div>
               </div>
 
@@ -184,8 +184,8 @@ function HomeContent() {
                   🕐
                 </div>
                 <div className="flex-1">
-                  <h4 className="text-xl font-semibold text-slate-900 mb-1">Fleksibilni Termini</h4>
-                  <p className="text-slate-600">Prilagođeni termini nastave koji odgovaraju rasporedu vaše porodice.</p>
+                  <h4 className="text-xl font-semibold text-slate-900 mb-1">{t("benefits.flexibleSchedule")}</h4>
+                  <p className="text-slate-600">{t("benefits.flexibleScheduleDesc")}</p>
                 </div>
               </div>
 
@@ -195,8 +195,8 @@ function HomeContent() {
                   💻
                 </div>
                 <div className="flex-1">
-                  <h4 className="text-xl font-semibold text-slate-900 mb-1">Online Pristup</h4>
-                  <p className="text-slate-600">24/7 pristup platformi za praćenje napretka i komunikaciju sa mualimima.</p>
+                  <h4 className="text-xl font-semibold text-slate-900 mb-1">{t("benefits.onlineAccess")}</h4>
+                  <p className="text-slate-600">{t("benefits.onlineAccessDesc")}</p>
                 </div>
               </div>
             </div>
@@ -233,7 +233,7 @@ function HomeContent() {
                     <div className="flex items-center justify-center gap-6 text-sm text-slate-600">
                       <div className="flex items-center gap-2">
                         <span className="text-green-500">✓</span>
-                        <span>Besplatno</span>
+                        <span>{t("benefits.free")}</span>
                       </div>
                     </div>
                   </div>

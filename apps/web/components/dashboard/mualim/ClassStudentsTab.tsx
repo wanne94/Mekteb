@@ -45,7 +45,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { AddStudentsToClassDialog } from "./AddStudentsToClassDialog";
 import { format, isSunday, nextSunday, addWeeks } from "date-fns";
-import { bs } from "date-fns/locale";
+import { bs, de } from "date-fns/locale";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 interface ClassStudentsTabProps {
   students: Student[];
@@ -65,6 +66,8 @@ export function ClassStudentsTab({
   orgSlug,
   onStudentRemoved,
 }: ClassStudentsTabProps) {
+  const { t, locale } = useLanguage();
+  const dateLocale = locale === "de" ? de : bs;
   const { updateStudent } = useStudents({ organizationId, autoFetch: false });
   const { getParentById } = useParents({ organizationId, autoFetch: false });
   const { sendMessage } = useMessages({ organizationId, autoFetch: false });
@@ -122,13 +125,13 @@ export function ClassStudentsTab({
         mualimId: null,
       });
 
-      toast.success(`Učenik "${studentToRemove.name}" uspješno uklonjen iz razreda!`, {
-        description: "Učenik je prebačen u nesvrstane učenike."
+      toast.success(String(t("classStudents.removeSuccess")).replace("{name}", studentToRemove.name), {
+        description: t("classStudents.removeSuccessDesc")
       });
       onStudentRemoved(); // Notify parent to refresh
     } catch (error) {
-      toast.error("Greška pri uklanjanju učenika!", {
-        description: error instanceof Error ? error.message : "Pokušajte ponovo"
+      toast.error(t("classStudents.removeError"), {
+        description: error instanceof Error ? error.message : t("toast.tryAgain")
       });
     }
 
@@ -158,27 +161,27 @@ export function ClassStudentsTab({
     e.preventDefault();
 
     if (!messageSubject.trim()) {
-      setMessageError("Naslov poruke je obavezan");
+      setMessageError(String(t("classStudents.messageValidation.subjectRequired")));
       return;
     }
 
     if (messageSubject.trim().length < 3) {
-      setMessageError("Naslov mora imati najmanje 3 karaktera");
+      setMessageError(String(t("classStudents.messageValidation.subjectMinLength")));
       return;
     }
 
     if (!messageContent.trim()) {
-      setMessageError("Sadržaj poruke je obavezan");
+      setMessageError(String(t("classStudents.messageValidation.contentRequired")));
       return;
     }
 
     if (messageContent.trim().length < 10) {
-      setMessageError("Poruka mora imati najmanje 10 karaktera");
+      setMessageError(String(t("classStudents.messageValidation.contentMinLength")));
       return;
     }
 
     if (!selectedStudentForMessage || !selectedStudentForMessage.parentId) {
-      setMessageError("Učenik nema dodijeljenog roditelja");
+      setMessageError(String(t("classStudents.messageValidation.noParent")));
       return;
     }
 
@@ -204,8 +207,8 @@ export function ClassStudentsTab({
 
       await sendMessage(messageData);
 
-      toast.success("Poruka uspješno poslana!", {
-        description: `Poruka poslana roditelju ${parent.firstName} ${parent.lastName}`,
+      toast.success(t("classStudents.messageSuccess"), {
+        description: String(t("classStudents.messageSuccessDesc")).replace("{parentName}", `${parent.firstName} ${parent.lastName}`),
       });
 
       setSendMessageDialogOpen(false);
@@ -213,8 +216,8 @@ export function ClassStudentsTab({
       setMessageSubject("");
       setMessageContent("");
     } catch (error) {
-      toast.error("Greška pri slanju poruke!", {
-        description: error instanceof Error ? error.message : "Pokušajte ponovo"
+      toast.error(t("classStudents.messageError"), {
+        description: error instanceof Error ? error.message : t("toast.tryAgain")
       });
     } finally {
       setIsSubmittingMessage(false);
@@ -230,15 +233,17 @@ export function ClassStudentsTab({
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Lista učenika</CardTitle>
+              <CardTitle>{t("classStudents.title")}</CardTitle>
               <CardDescription>
-                Svi učenici u ovom razredu
+                {t("classStudents.subtitle")}
               </CardDescription>
             </div>
             <div className="flex items-center gap-3">
-              <Badge variant="secondary">{validStudents.length} učenika</Badge>
+              <Badge variant="secondary">{validStudents.length} {t("classStudents.studentsCount")}</Badge>
               <AddStudentsToClassDialog
                 classId={razredId}
+                organizationId={organizationId}
+                mualimId={mualimId}
                 onStudentAdded={onStudentRemoved}
               />
             </div>
@@ -248,11 +253,13 @@ export function ClassStudentsTab({
           {validStudents.length === 0 ? (
             <EmptyState
               icon={UserX}
-              title="Nema učenika u razredu"
-              description="Dodajte učenike u razred da biste započeli sa radom"
+              title={String(t("classStudents.emptyTitle"))}
+              description={String(t("classStudents.emptyDescription"))}
               action={
                 <AddStudentsToClassDialog
                   classId={razredId}
+                  organizationId={organizationId}
+                  mualimId={mualimId}
                   onStudentAdded={onStudentRemoved}
                 />
               }
@@ -261,17 +268,17 @@ export function ClassStudentsTab({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-[60px]">#</TableHead>
-                  <TableHead>Ime i prezime</TableHead>
-                  <TableHead>Ime roditelja</TableHead>
-                  <TableHead className="text-right">Napredak</TableHead>
+                  <TableHead className="w-[60px]">{t("classStudents.tableHeaders.number")}</TableHead>
+                  <TableHead>{t("classStudents.tableHeaders.fullName")}</TableHead>
+                  <TableHead>{t("classStudents.tableHeaders.parentName")}</TableHead>
+                  <TableHead className="text-right">{t("classStudents.tableHeaders.progress")}</TableHead>
                   <TableHead className="w-[200px]"></TableHead>
                   <TableHead className="w-[60px] text-center"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {validStudents.map((student, index) => {
-                  const studentAvgProgress = calculateProgressPercentage(student.progress);
+                  const studentAvgProgress = calculateProgressPercentage(student.stepen as 1|2|3|4|5, student.progress as Record<string, boolean>);
 
                   return (
                     <TableRow key={student.id}>
@@ -295,15 +302,15 @@ export function ClassStudentsTab({
                                     className="bg-orange-50 text-orange-700 border-orange-200 flex items-center gap-1"
                                   >
                                     <CalendarOff className="h-3 w-3" />
-                                    Odsustvo
+                                    {t("classStudents.absence")}
                                   </Badge>
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   <div className="text-sm">
-                                    <p className="font-semibold mb-1">Najavljena odsustva:</p>
+                                    <p className="font-semibold mb-1">{t("classStudents.absenceAnnounced")}</p>
                                     {odsustvaByStudent[student.id].map((o, idx) => (
                                       <p key={idx} className="text-xs">
-                                        {format(o.datum, "EEEE, d. MMM", { locale: bs })}
+                                        {format(o.datum, "EEEE, d. MMM", { locale: dateLocale })}
                                         {o.razlog && ` - ${o.razlog}`}
                                       </p>
                                     ))}
@@ -333,19 +340,19 @@ export function ClassStudentsTab({
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8">
                               <MoreHorizontal className="h-4 w-4" />
-                              <span className="sr-only">Otvori meni</span>
+                              <span className="sr-only">{t("classStudents.openMenu")}</span>
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem asChild>
                               <Link href={`/org/${orgSlug}/mualim/ucenik/${student.id}`}>
                                 <Eye className="w-4 h-4 mr-2" />
-                                Pogledaj profil
+                                {t("classStudents.viewProfile")}
                               </Link>
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => handleSendMessage(student)}>
                               <MessageSquare className="w-4 h-4 mr-2" />
-                              Pošalji poruku roditelju
+                              {t("classStudents.sendMessageToParent")}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
@@ -358,7 +365,7 @@ export function ClassStudentsTab({
                               }
                             >
                               <Trash2 className="w-4 h-4 mr-2" />
-                              Ukloni iz razreda
+                              {t("classStudents.removeFromClass")}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -376,19 +383,18 @@ export function ClassStudentsTab({
       <ConfirmDialog
         open={removeDialogOpen}
         onOpenChange={setRemoveDialogOpen}
-        title="Ukloni učenika iz razreda"
-        description="Da li ste sigurni da želite ukloniti učenika iz razreda?"
-        confirmText="Ukloni učenika"
+        title={String(t("classStudents.removeDialog.title"))}
+        description={String(t("classStudents.removeDialog.description"))}
+        confirmText={String(t("classStudents.removeDialog.confirmText"))}
         variant="destructive"
         onConfirm={confirmRemoveStudent}
       >
         {studentToRemove && (
           <div className="p-4 bg-slate-50 rounded-lg border">
-            <p className="text-sm text-muted-foreground mb-2">Učenik:</p>
+            <p className="text-sm text-muted-foreground mb-2">{t("classStudents.removeDialog.studentLabel")}</p>
             <p className="text-lg font-semibold">{studentToRemove.name}</p>
             <p className="text-sm text-muted-foreground mt-4">
-              Učenik će biti prebačen u listu nesvrstanih učenika i moći ćete ga ponovo
-              dodati u neki razred.
+              {t("classStudents.removeDialog.willBeMoved")}
             </p>
           </div>
         )}
@@ -400,18 +406,18 @@ export function ClassStudentsTab({
           {selectedStudentForMessage && (
             <>
               <DialogHeader>
-                <DialogTitle>Pošalji poruku roditelju</DialogTitle>
+                <DialogTitle>{t("classStudents.sendMessageDialog.title")}</DialogTitle>
                 <DialogDescription>
-                  Poruka za roditelja učenika {selectedStudentForMessage.firstName} {selectedStudentForMessage.lastName}
+                  {String(t("classStudents.sendMessageDialog.description")).replace("{studentName}", `${selectedStudentForMessage.firstName} ${selectedStudentForMessage.lastName}`)}
                 </DialogDescription>
               </DialogHeader>
 
               <form onSubmit={confirmSendMessage} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="message-subject">Naslov poruke</Label>
+                  <Label htmlFor="message-subject">{t("classStudents.sendMessageDialog.subjectLabel")}</Label>
                   <Input
                     id="message-subject"
-                    placeholder="Npr. Pitanje o napretku"
+                    placeholder={String(t("classStudents.sendMessageDialog.subjectPlaceholder"))}
                     value={messageSubject}
                     onChange={(e) => {
                       setMessageSubject(e.target.value);
@@ -423,10 +429,10 @@ export function ClassStudentsTab({
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="message-content">Sadržaj poruke</Label>
+                  <Label htmlFor="message-content">{t("classStudents.sendMessageDialog.contentLabel")}</Label>
                   <Textarea
                     id="message-content"
-                    placeholder="Selam alejkum..."
+                    placeholder={String(t("classStudents.sendMessageDialog.contentPlaceholder"))}
                     value={messageContent}
                     onChange={(e) => {
                       setMessageContent(e.target.value);
@@ -440,7 +446,7 @@ export function ClassStudentsTab({
                     <p className="text-sm text-red-600">{messageError}</p>
                   )}
                   <p className="text-xs text-slate-500">
-                    {messageContent.length}/1000 karaktera
+                    {messageContent.length}/1000 {t("classStudents.sendMessageDialog.characters")}
                   </p>
                 </div>
 
@@ -448,15 +454,15 @@ export function ClassStudentsTab({
                   {selectedStudentForMessage.parentId && parentCache[selectedStudentForMessage.parentId] ? (
                     <>
                       <p className="text-sm text-blue-900">
-                        <strong>Primaoc:</strong> {parentCache[selectedStudentForMessage.parentId].firstName} {parentCache[selectedStudentForMessage.parentId].lastName}
+                        <strong>{t("classStudents.sendMessageDialog.recipient")}</strong> {parentCache[selectedStudentForMessage.parentId].firstName} {parentCache[selectedStudentForMessage.parentId].lastName}
                       </p>
                       <p className="text-sm text-blue-900 mt-1">
-                        <strong>Dijete:</strong> {selectedStudentForMessage.firstName} {selectedStudentForMessage.lastName}
+                        <strong>{t("classStudents.sendMessageDialog.child")}</strong> {selectedStudentForMessage.firstName} {selectedStudentForMessage.lastName}
                       </p>
                     </>
                   ) : (
                     <p className="text-sm text-blue-900">
-                      <strong>Dijete:</strong> {selectedStudentForMessage.firstName} {selectedStudentForMessage.lastName}
+                      <strong>{t("classStudents.sendMessageDialog.child")}</strong> {selectedStudentForMessage.firstName} {selectedStudentForMessage.lastName}
                     </p>
                   )}
                 </div>
@@ -467,13 +473,13 @@ export function ClassStudentsTab({
                     variant="outline"
                     onClick={() => setSendMessageDialogOpen(false)}
                   >
-                    Odustani
+                    {t("classStudents.sendMessageDialog.cancel")}
                   </Button>
                   <Button
                     type="submit"
                     disabled={!messageSubject.trim() || !messageContent.trim() || isSubmittingMessage}
                   >
-                    {isSubmittingMessage ? "Šaljem..." : "Pošalji poruku"}
+                    {isSubmittingMessage ? t("classStudents.sendMessageDialog.sending") : t("classStudents.sendMessageDialog.send")}
                   </Button>
                 </DialogFooter>
               </form>

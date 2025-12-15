@@ -38,11 +38,12 @@ export function LearningMaterialsTab({
   razredId,
   orgSlug,
 }: LearningMaterialsTabProps) {
-  const { session } = useAuth();
+  const { getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const { materials, loading, fetchMaterials, deleteMaterial: deleteMatFromApi } = useMaterials({
-    organizationId: session?.organizationId || '',
+    organizationId: organizationId || '',
     subjectId,
-    autoFetch: !!session?.organizationId,
+    autoFetch: !!organizationId,
   });
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);

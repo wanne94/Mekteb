@@ -107,6 +107,30 @@ export function useMualims(options: UseMualimsOptions = {}) {
     }
   }, [organizationId]);
 
+  const registerMualim = useCallback(async (data: {
+    organizationId: string;
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+    phone?: string;
+  }) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const result = await apiClient.post<{ message: string; mualim: Mualim }>('/mualims/register', data);
+      // Refresh list
+      await fetchMualims();
+      return result;
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Failed to register mualim';
+      setError(errorMessage);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [fetchMualims]);
+
   useEffect(() => {
     if (autoFetch && organizationId) {
       fetchMualims();
@@ -121,5 +145,6 @@ export function useMualims(options: UseMualimsOptions = {}) {
     getMualimById,
     getMualimByUserId,
     updateMualim,
+    registerMualim,
   };
 }

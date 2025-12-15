@@ -15,7 +15,8 @@ export default function ParentViewChildProfilePage({
 }) {
   const { orgSlug, id } = use(params)
   const router = useRouter()
-  const { user, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, isLoading: authLoading, isAuthenticated, getRoleInOrganization } = useAuth()
+  const userRole = getRoleInOrganization(orgSlug)
   const { getStudentById, loading: studentLoading } = useStudents({ autoFetch: false })
   const [student, setStudent] = useState<Student | null>(null)
   const [studentError, setStudentError] = useState(false)
@@ -27,19 +28,19 @@ export default function ParentViewChildProfilePage({
   }, [authLoading, isAuthenticated, router])
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated && user?.role && user.role !== "parent") {
-      router.push(`/org/${orgSlug}/${user.role}`)
+    if (!authLoading && isAuthenticated && userRole && userRole !== "parent") {
+      router.push(`/org/${orgSlug}/${userRole}`)
     }
-  }, [authLoading, isAuthenticated, user?.role, orgSlug, router])
+  }, [authLoading, isAuthenticated, userRole, orgSlug, router])
 
   // Fetch student data
   useEffect(() => {
-    if (isAuthenticated && user?.role === "parent" && id) {
+    if (isAuthenticated && userRole === "parent" && id) {
       getStudentById(id)
         .then(data => setStudent(data))
         .catch(() => setStudentError(true))
     }
-  }, [isAuthenticated, user?.role, id, getStudentById])
+  }, [isAuthenticated, userRole, id, getStudentById])
 
   // Loading state
   if (authLoading || studentLoading) {
@@ -59,7 +60,7 @@ export default function ParentViewChildProfilePage({
   }
 
   // Wrong role
-  if (user.role !== "parent") {
+  if (userRole !== "parent") {
     return null
   }
 
@@ -91,7 +92,7 @@ export default function ParentViewChildProfilePage({
 
   // Transform student data to match ViewStudentProfile expectations
   const studentForView = {
-    id: parseInt(student.id) || 0,
+    id: student.id,
     firstName: student.firstName,
     lastName: student.lastName,
     parentName: student.parentName || "",
@@ -100,7 +101,7 @@ export default function ParentViewChildProfilePage({
     phone: student.phone || "",
     profileImage: student.profileImage || "",
     stepen: student.stepen,
-    mualimId: student.mualimId ? parseInt(student.mualimId) : undefined,
+    mualimId: student.mualimId ?? undefined,
   }
 
   return (

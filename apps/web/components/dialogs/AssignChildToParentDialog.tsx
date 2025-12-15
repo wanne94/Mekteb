@@ -18,9 +18,9 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
-import { useAuth } from "@/hooks/useAuth"
 import { useParents } from "@/hooks/useParents"
 import { useStudents } from "@/hooks/useStudents"
+import { useLanguage } from "@/lib/contexts/LanguageContext"
 
 interface AssignChildToParentDialogProps {
   open: boolean
@@ -30,6 +30,8 @@ interface AssignChildToParentDialogProps {
   parentId?: string
   // Ako je childId proslijeđen, taj učenik se dodaje roditelju (childId je fiksiran)
   childId?: string
+  // Organization ID za dohvatanje podataka
+  organizationId?: string
 }
 
 export function AssignChildToParentDialog({
@@ -38,11 +40,12 @@ export function AssignChildToParentDialog({
   onSuccess,
   parentId: fixedParentId,
   childId: fixedChildId,
+  organizationId,
 }: AssignChildToParentDialogProps) {
+  const { t } = useLanguage()
   const [selectedParentId, setSelectedParentId] = React.useState<string>("")
   const [selectedChildId, setSelectedChildId] = React.useState<string>("")
 
-  const { organizationId } = useAuth()
   const { parents } = useParents({ organizationId: organizationId || undefined })
   const { students, updateStudent } = useStudents({ organizationId: organizationId || undefined })
 
@@ -62,7 +65,7 @@ export function AssignChildToParentDialog({
     const childId = fixedChildId || selectedChildId
 
     if (!parentId || !childId) {
-      alert("Molimo odaberite i roditelja i dijete")
+      alert(t('dialogs.assignChild.errorBothRequired'))
       return
     }
 
@@ -70,13 +73,13 @@ export function AssignChildToParentDialog({
     const child = students.find((s) => s.id === childId)
 
     if (!parent || !child) {
-      alert("Greška: Roditelj ili dijete ne postoje")
+      alert(t('dialogs.assignChild.errorNotFound'))
       return
     }
 
     // Provjeri da li je dijete već dodijeljeno ovom roditelju
     if (child.parentId === parentId) {
-      alert(`${child.firstName} ${child.lastName} je već dodijeljen/a roditelju ${parent.firstName} ${parent.lastName}`)
+      alert(String(t('dialogs.assignChild.alreadyAssigned')).replace('{child}', `${child.firstName} ${child.lastName}`).replace('{parent}', `${parent.firstName} ${parent.lastName}`))
       return
     }
 
@@ -84,12 +87,12 @@ export function AssignChildToParentDialog({
       // Dodijeli dijete roditelju
       await updateStudent(childId, { parentId })
 
-      alert(`${child.firstName} ${child.lastName} je uspješno dodijeljen/a roditelju ${parent.firstName} ${parent.lastName}`)
+      alert(t('dialogs.assignChild.success'))
       onOpenChange(false)
       onSuccess?.()
     } catch (error) {
       console.error("Error assigning child to parent:", error)
-      alert("Greška prilikom dodjeljivanja djeteta roditelju")
+      alert(t('dialogs.assignChild.errorAssigning'))
     }
   }
 
@@ -97,16 +100,16 @@ export function AssignChildToParentDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Dodijeli dijete roditelju</DialogTitle>
+          <DialogTitle>{t('dialogs.assignChild.title')}</DialogTitle>
           <DialogDescription>
-            Odaberite roditelja i dijete koje želite da dodijelite
+            {t('dialogs.assignChild.description')}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
           {/* Select Roditelja */}
           <div className="grid gap-2">
-            <Label htmlFor="parent">Roditelj</Label>
+            <Label htmlFor="parent">{t('common.parent')}</Label>
             {fixedParentId ? (
               <div className="p-2 bg-slate-100 rounded-md">
                 <p className="font-medium">
@@ -120,7 +123,7 @@ export function AssignChildToParentDialog({
             ) : (
               <Select value={selectedParentId} onValueChange={setSelectedParentId}>
                 <SelectTrigger id="parent">
-                  <SelectValue placeholder="Odaberite roditelja" />
+                  <SelectValue placeholder={t('dialogs.assignChild.selectParent') as string} />
                 </SelectTrigger>
                 <SelectContent>
                   {parents.map((parent) => (
@@ -135,7 +138,7 @@ export function AssignChildToParentDialog({
 
           {/* Select Djeteta */}
           <div className="grid gap-2">
-            <Label htmlFor="child">Dijete</Label>
+            <Label htmlFor="child">{t('common.child')}</Label>
             {fixedChildId ? (
               <div className="p-2 bg-slate-100 rounded-md">
                 <p className="font-medium">
@@ -143,19 +146,19 @@ export function AssignChildToParentDialog({
                   {students.find((s) => s.id === fixedChildId)?.lastName}
                 </p>
                 <p className="text-sm text-slate-600">
-                  Stepen {students.find((s) => s.id === fixedChildId)?.stepen}
+                  {t('common.level')} {students.find((s) => s.id === fixedChildId)?.stepen}
                 </p>
               </div>
             ) : (
               <Select value={selectedChildId} onValueChange={setSelectedChildId}>
                 <SelectTrigger id="child">
-                  <SelectValue placeholder="Odaberite dijete" />
+                  <SelectValue placeholder={t('dialogs.assignChild.selectChild') as string} />
                 </SelectTrigger>
                 <SelectContent>
                   {students.map((student) => (
                     <SelectItem key={student.id} value={student.id}>
-                      {student.firstName} {student.lastName} (Stepen {student.stepen})
-                      {student.parentId && " - Ima roditelja"}
+                      {student.firstName} {student.lastName} ({t('common.level')} {student.stepen})
+                      {student.parentId && ` - ${t('dialogs.assignChild.hasParent')}`}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -166,9 +169,9 @@ export function AssignChildToParentDialog({
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Otkaži
+            {t('common.cancel')}
           </Button>
-          <Button onClick={handleAssign}>Dodijeli</Button>
+          <Button onClick={handleAssign}>{t('common.confirm')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

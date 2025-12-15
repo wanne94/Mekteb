@@ -7,6 +7,8 @@
 import { NextResponse } from 'next/server';
 import { checkDatabaseConnection } from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const dbConnected = await checkDatabaseConnection();
 

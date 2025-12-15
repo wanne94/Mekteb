@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -37,10 +37,12 @@ interface Message {
   id: string;
   fromUserId: string;
   toUserId: string;
-  title: string;
+  subject?: string;
+  title?: string;
   content: string;
   read: boolean;
   createdAt: Date;
+  studentId?: string;
 }
 
 export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -56,8 +58,12 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
     userId: user?.id,
     autoFetch: !!organizationId && !!user?.id
   });
-  const { parents } = useParents(organizationId || undefined);
-  const { students } = useStudents(organizationId || undefined);
+  const { parents } = useParents({ organizationId: organizationId || undefined });
+  const { students } = useStudents({ organizationId: organizationId || undefined });
+
+  // Sync helper funkcije za lookup roditelja i učenika
+  const findParentByUserId = (userId: string) => parents.find(p => p.userId === userId);
+  const findStudentById = (studentId: string) => students.find(s => s.id === studentId);
 
   const [filterReceived, setFilterReceived] = useState<"all" | "unread" | "read">("all");
   const [filterSent, setFilterSent] = useState<"all" | "unread" | "read">("all");
@@ -69,58 +75,49 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Redirect ako nije mualim
-  useEffect(() => {
-    if (!authLoading && (!isAuthenticated || role !== "mualim")) {
+  React.useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (role && role !== "MUALIM"))) {
       router.push("/login");
     }
   }, [authLoading, isAuthenticated, role, router]);
 
   // Podijeli poruke na primljene i poslane
   const receivedMessages = useMemo(() => {
-    return messages.filter(m => m.toUserId === user?.id).sort(
+    return (messages || []).filter(m => m.toUserId === user?.id).sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }, [messages, user?.id]);
 
   const sentMessages = useMemo(() => {
-    return messages.filter(m => m.fromUserId === user?.id).sort(
+    return (messages || []).filter(m => m.fromUserId === user?.id).sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }, [messages, user?.id]);
 
-  // Primijeni filter na primljene poruke
-  useEffect(() => {
-    if (filterReceived === "all") {
-      setFilteredReceived(receivedMessages);
-    } else if (filterReceived === "unread") {
-      setFilteredReceived(receivedMessages.filter((m) => !m.read));
-    } else {
-      setFilteredReceived(receivedMessages.filter((m) => m.read));
-    }
+  // Filtrirane poruke
+  const filteredReceived = useMemo(() => {
+    if (filterReceived === "all") return receivedMessages;
+    if (filterReceived === "unread") return receivedMessages.filter((m) => !m.read);
+    return receivedMessages.filter((m) => m.read);
   }, [filterReceived, receivedMessages]);
 
-  // Primijeni filter na poslane poruke
-  useEffect(() => {
-    if (filterSent === "all") {
-      setFilteredSent(sentMessages);
-    } else if (filterSent === "unread") {
-      setFilteredSent(sentMessages.filter((m) => !m.read));
-    } else {
-      setFilteredSent(sentMessages.filter((m) => m.read));
-    }
+  const filteredSent = useMemo(() => {
+    if (filterSent === "all") return sentMessages;
+    if (filterSent === "unread") return sentMessages.filter((m) => !m.read);
+    return sentMessages.filter((m) => m.read);
   }, [filterSent, sentMessages]);
 
-  const handleMessageClick = (message: Message) => {
+  const handleMessageClick = async (message: Message) => {
     setSelectedMessage(message);
     setShowDetailDialog(true);
 
     // Označi kao pročitano ako je primljena poruka i nije pročitana
-    if (message.receiverId === getLegacyUserId() && !message.read) {
-      markMessageAsRead(message.id);
-      // Ažuriraj lokalni state
-      setReceivedMessages((prev) =>
-        prev.map((m) => (m.id === message.id ? { ...m, read: true } : m))
-      );
+    if (message.toUserId === user?.id && !message.read) {
+      try {
+        await markAsRead(message.id);
+      } catch (error) {
+        console.error('Failed to mark message as read:', error);
+      }
     }
   };
 
@@ -129,7 +126,7 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
     setShowReplyDialog(true);
   };
 
-  const handleSendReply = (e: React.FormEvent) => {
+  const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!replyContent.trim()) {
@@ -142,48 +139,46 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
       return;
     }
 
-    if (!selectedMessage || !session) {
+    if (!selectedMessage || !user) {
       return;
     }
 
     setReplyError("");
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      // Dodaj novu poruku kao odgovor
-      const newMessage = addNewMessage({
-        senderId: getLegacyUserId(),
-        senderType: "mualim",
-        receiverId: selectedMessage.senderId,
-        receiverType: selectedMessage.senderType,
-        studentId: selectedMessage.studentId,
-        subject: `Re: ${selectedMessage.subject}`,
+    try {
+      await sendMessage({
+        organizationId: organizationId || '',
+        fromUserId: user?.id || '',
+        toUserId: selectedMessage.fromUserId,
+        title: `Re: ${selectedMessage.subject || selectedMessage.title || ''}`,
         content: replyContent.trim(),
       });
-
-      // Ažuriraj lokalni state
-      setSentMessages((prev) => [newMessage, ...prev]);
 
       toast.success("Odgovor uspješno poslan!", {
         description: `Poruka poslana roditelju`,
       });
 
-      setIsSubmitting(false);
       setReplyContent("");
       setShowReplyDialog(false);
       setSelectedMessage(null);
-    }, 500);
+    } catch (error) {
+      toast.error("Greška pri slanju poruke");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const renderMessageCard = (message: Message, type: "received" | "sent") => {
-    const sender = type === "received" ? getParentById(message.senderId) : null;
-    const receiver = type === "sent" ? getParentById(message.receiverId) : null;
-    const student = getStudentById(message.studentId);
+    // Koristi parents i students array sa sync find()
+    const sender = type === "received" ? parents.find(p => p.userId === message.fromUserId) : null;
+    const receiver = type === "sent" ? parents.find(p => p.userId === message.toUserId) : null;
+    const student = message.studentId ? students.find(s => s.id === message.studentId) : null;
 
     const displayName =
       type === "received"
-        ? `${sender?.firstName} ${sender?.lastName}` || "Nepoznat roditelj"
-        : `${receiver?.firstName} ${receiver?.lastName}` || "Nepoznat roditelj";
+        ? sender ? `${sender.firstName} ${sender.lastName}` : "Nepoznat roditelj"
+        : receiver ? `${receiver.firstName} ${receiver.lastName}` : "Nepoznat roditelj";
 
     const timeAgo = formatDistanceToNow(new Date(message.createdAt), {
       addSuffix: true,
@@ -211,21 +206,27 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-slate-600">
-                Dijete: {student?.firstName} {student?.lastName}
-              </p>
+              {student && (
+                <p className="text-sm text-slate-600">
+                  Dijete: {student.firstName} {student.lastName}
+                </p>
+              )}
             </div>
             <p className="text-xs text-slate-500">{timeAgo}</p>
           </div>
-          <h4 className="font-medium text-slate-900 mb-1">{message.subject}</h4>
+          <h4 className="font-medium text-slate-900 mb-1">{message.subject || message.title}</h4>
           <p className="text-sm text-slate-600 line-clamp-2">{message.content}</p>
         </CardContent>
       </Card>
     );
   };
 
-  if (!session) {
-    return null;
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
+        <p className="text-slate-600">Učitavanje...</p>
+      </div>
+    );
   }
 
   const unreadCount = receivedMessages.filter((m) => !m.read).length;
@@ -234,10 +235,9 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
     <>
       <Header
         role="mualim"
-        userName={session.firstName + " " + session.lastName}
-        userEmail={session.email}
+        userName={user?.name || ''}
+        userEmail={user?.email || ''}
         unreadMessagesCount={unreadCount}
-      
         orgSlug={orgSlug}
       />
 
@@ -350,25 +350,29 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
           {selectedMessage && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl">{selectedMessage.subject}</DialogTitle>
+                <DialogTitle className="text-xl">{selectedMessage.subject || selectedMessage.title}</DialogTitle>
                 <DialogDescription>
-                  {selectedMessage.receiverId === getLegacyUserId() ? (
+                  {selectedMessage.toUserId === user?.id ? (
                     <>
                       Od:{" "}
-                      {getParentById(selectedMessage.senderId)?.firstName}{" "}
-                      {getParentById(selectedMessage.senderId)?.lastName}
+                      {findParentByUserId(selectedMessage.fromUserId)?.firstName || "Nepoznat"}{" "}
+                      {findParentByUserId(selectedMessage.fromUserId)?.lastName || ""}
                     </>
                   ) : (
                     <>
                       Za:{" "}
-                      {getParentById(selectedMessage.receiverId)?.firstName}{" "}
-                      {getParentById(selectedMessage.receiverId)?.lastName}
+                      {findParentByUserId(selectedMessage.toUserId)?.firstName || "Nepoznat"}{" "}
+                      {findParentByUserId(selectedMessage.toUserId)?.lastName || ""}
                     </>
                   )}
-                  {" | "}
-                  Dijete:{" "}
-                  {getStudentById(selectedMessage.studentId)?.firstName}{" "}
-                  {getStudentById(selectedMessage.studentId)?.lastName}
+                  {selectedMessage.studentId && (
+                    <>
+                      {" | "}
+                      Dijete:{" "}
+                      {findStudentById(selectedMessage.studentId)?.firstName || ""}{" "}
+                      {findStudentById(selectedMessage.studentId)?.lastName || ""}
+                    </>
+                  )}
                 </DialogDescription>
               </DialogHeader>
 
@@ -393,7 +397,7 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
               </div>
 
               <DialogFooter className="flex gap-2">
-                {selectedMessage.receiverId === getLegacyUserId() && (
+                {selectedMessage.toUserId === user?.id && (
                   <Button onClick={handleReply}>Odgovori</Button>
                 )}
                 <Button variant="outline" onClick={() => setShowDetailDialog(false)}>
@@ -414,12 +418,16 @@ export default function MualimPorukeInbox({ params }: { params: Promise<{ orgSlu
                 <DialogTitle>Odgovori na poruku</DialogTitle>
                 <DialogDescription>
                   Odgovor za:{" "}
-                  {getParentById(selectedMessage.senderId)?.firstName}{" "}
-                  {getParentById(selectedMessage.senderId)?.lastName}
-                  {" | "}
-                  Dijete:{" "}
-                  {getStudentById(selectedMessage.studentId)?.firstName}{" "}
-                  {getStudentById(selectedMessage.studentId)?.lastName}
+                  {findParentByUserId(selectedMessage.fromUserId)?.firstName || "Nepoznat"}{" "}
+                  {findParentByUserId(selectedMessage.fromUserId)?.lastName || ""}
+                  {selectedMessage.studentId && (
+                    <>
+                      {" | "}
+                      Dijete:{" "}
+                      {findStudentById(selectedMessage.studentId)?.firstName || ""}{" "}
+                      {findStudentById(selectedMessage.studentId)?.lastName || ""}
+                    </>
+                  )}
                 </DialogDescription>
               </DialogHeader>
 

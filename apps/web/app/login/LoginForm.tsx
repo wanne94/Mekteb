@@ -9,13 +9,16 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle, Mail, Lock, Loader2, LogOut, User } from 'lucide-react';
+import { useLanguage } from '@/lib/contexts/LanguageContext';
 
 // Mapiranje rola na URL putanje
 const roleToPath: Record<string, string> = {
   MODERATOR: 'moderator',
   MUALIM: 'mualim',
   PARENT: 'roditelj',
+  RODITELJ: 'roditelj',
   STUDENT: 'dijete',
+  DIJETE: 'dijete',
 };
 
 export function LoginForm() {
@@ -23,6 +26,7 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl');
   const { data: session, status } = useSession();
+  const { t } = useLanguage();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -76,7 +80,7 @@ export function LoginForm() {
         router.refresh();
       }
     } catch (err) {
-      setError('Došlo je do greške. Pokušajte ponovo.');
+      setError(t('login.error') as string);
       setIsLoading(false);
     }
   };
@@ -106,7 +110,7 @@ export function LoginForm() {
         router.refresh();
       }
     } catch (err) {
-      setError('Došlo je do greške. Pokušajte ponovo.');
+      setError(t('login.error') as string);
       setIsLoading(false);
     }
   };
@@ -115,10 +119,10 @@ export function LoginForm() {
     <Card className="w-full max-w-md">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold text-center">
-          Prijava
+          {t('login.title')}
         </CardTitle>
         <CardDescription className="text-center">
-          Unesite vaše podatke za pristup sistemu
+          {t('login.subtitle')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -129,7 +133,7 @@ export function LoginForm() {
             <AlertDescription className="text-blue-800">
               <div className="flex items-center justify-between">
                 <span>
-                  Prijavljeni ste kao <strong>{session.user.name || session.user.email}</strong>
+                  {t('login.loggedInAs')} <strong>{session.user.name || session.user.email}</strong>
                 </span>
                 <Button
                   type="button"
@@ -144,7 +148,7 @@ export function LoginForm() {
                   ) : (
                     <>
                       <LogOut className="h-4 w-4 mr-1" />
-                      Odjavi se
+                      {t('login.logout')}
                     </>
                   )}
                 </Button>
@@ -162,13 +166,13 @@ export function LoginForm() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t('login.email')}</Label>
             <div className="relative">
               <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
                 id="email"
                 type="email"
-                placeholder="ime.prezime@example.com"
+                placeholder={t('login.emailPlaceholder') as string}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
@@ -179,13 +183,13 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password">{t('login.password')}</Label>
             <div className="relative">
               <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
               <Input
                 id="password"
                 type="password"
-                placeholder="••••••••"
+                placeholder={t('login.passwordPlaceholder') as string}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading}
@@ -203,10 +207,10 @@ export function LoginForm() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Prijavljivanje...
+                {t('login.submitting')}
               </>
             ) : (
-              'Prijavi se'
+              t('login.submit')
             )}
           </Button>
         </form>
@@ -217,7 +221,7 @@ export function LoginForm() {
           </div>
           <div className="relative flex justify-center text-xs uppercase">
             <span className="bg-background px-2 text-muted-foreground">
-              Brza prijava za testiranje
+              {t('login.quickLogin')}
             </span>
           </div>
         </div>
@@ -230,7 +234,7 @@ export function LoginForm() {
             disabled={isLoading}
             className="w-full"
           >
-            Moderator
+            {t('login.moderator')}
           </Button>
           <Button
             type="button"
@@ -239,7 +243,7 @@ export function LoginForm() {
             disabled={isLoading}
             className="w-full"
           >
-            Mualim
+            {t('login.mualim')}
           </Button>
           <Button
             type="button"
@@ -248,16 +252,16 @@ export function LoginForm() {
             disabled={isLoading}
             className="w-full"
           >
-            Roditelj
+            {t('login.parent')}
           </Button>
           <Button
             type="button"
             variant="outline"
-            onClick={() => handleQuickLogin('ahmed.mualim@mekteb.app', 'mualim123')}
+            onClick={() => handleQuickLogin('amir.student@mekteb.app', 'student123')}
             disabled={isLoading}
             className="w-full"
           >
-            Dijete
+            {t('login.child')}
           </Button>
         </div>
       </CardContent>

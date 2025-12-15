@@ -57,6 +57,24 @@ export function useParents(options: UseParentsOptions = {}) {
     }
   }, [organizationId]);
 
+  const getParentByUserId = useCallback(async (userId: string, orgId?: string) => {
+    try {
+      setLoading(true);
+      setError(null);
+      const orgParam = orgId || organizationId;
+      const params = new URLSearchParams();
+      if (orgParam) params.append('organizationId', orgParam);
+      params.append('userId', userId);
+      const data = await apiClient.get<Parent>(`/parents/by-user?${params.toString()}`);
+      return data;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch parent by user');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [organizationId]);
+
   const updateParent = useCallback(async (parentId: string, updates: Partial<Parent>, orgId?: string) => {
     try {
       setLoading(true);
@@ -86,6 +104,7 @@ export function useParents(options: UseParentsOptions = {}) {
     error,
     fetchParents,
     getParentById,
+    getParentByUserId,
     updateParent,
   };
 }

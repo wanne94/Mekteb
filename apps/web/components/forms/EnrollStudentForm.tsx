@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useOrganizations } from "@/hooks/useOrganizations"
+import { useLanguage } from "@/lib/contexts/LanguageContext"
 
 interface EnrollStudentFormProps {
   onSubmit: (data: StudentFormData) => void
@@ -46,6 +47,7 @@ export interface StudentFormData {
 type FormStep = 1 | 2 | 3
 
 export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps) {
+  const { t } = useLanguage()
   const [currentStep, setCurrentStep] = React.useState<FormStep>(1)
   const [formData, setFormData] = React.useState<Partial<StudentFormData>>({
     organizationId: "",
@@ -64,7 +66,7 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
   })
 
   const [errors, setErrors] = React.useState<Partial<Record<keyof StudentFormData, string>>>({})
-  const { organizations } = useOrganizations()
+  const { organizations = [], loading: orgsLoading } = useOrganizations()
 
   const handleChange = (field: keyof StudentFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }))
@@ -104,7 +106,7 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
   const validateStep1 = (): boolean => {
     if (!formData.organizationId) {
-      setErrors({ organizationId: "Morate izabrati mekteb" })
+      setErrors({ organizationId: t('forms.mektebRequired') as string })
       return false
     }
     return true
@@ -124,65 +126,65 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
     if (formData.userType === "parent") {
       // Podaci o djetetu
       if (!formData.firstName?.trim()) {
-        newErrors.firstName = "Ime djeteta je obavezno"
+        newErrors.firstName = t('forms.childFirstNameRequired') as string
       }
       if (!formData.lastName?.trim()) {
-        newErrors.lastName = "Prezime djeteta je obavezno"
+        newErrors.lastName = t('forms.childLastNameRequired') as string
       }
       if (!formData.parentName?.trim()) {
-        newErrors.parentName = "Ime roditelja je obavezno"
+        newErrors.parentName = t('forms.parentNameRequired') as string
       }
       if (!formData.dateOfBirth?.trim()) {
-        newErrors.dateOfBirth = "Datum rođenja je obavezan"
+        newErrors.dateOfBirth = t('forms.dateOfBirthRequired') as string
       } else if (!validateDateFormat(formData.dateOfBirth)) {
-        newErrors.dateOfBirth = "Format mora biti: npr. 15.03.2010"
+        newErrors.dateOfBirth = t('forms.dateFormatError') as string
       }
       if (!formData.city?.trim()) {
-        newErrors.city = "Grad je obavezan"
+        newErrors.city = t('forms.cityRequired') as string
       }
 
       // Podaci o roditelju
       if (!formData.parentFirstName?.trim()) {
-        newErrors.parentFirstName = "Ime roditelja je obavezno"
+        newErrors.parentFirstName = t('forms.parentFirstNameRequired') as string
       }
       if (!formData.parentLastName?.trim()) {
-        newErrors.parentLastName = "Prezime roditelja je obavezno"
+        newErrors.parentLastName = t('forms.parentLastNameRequired') as string
       }
       if (!formData.parentEmail?.trim()) {
-        newErrors.parentEmail = "Email je obavezan"
+        newErrors.parentEmail = t('forms.emailRequired') as string
       } else if (!validateEmail(formData.parentEmail)) {
-        newErrors.parentEmail = "Email nije validan"
+        newErrors.parentEmail = t('forms.emailInvalid') as string
       }
       if (!formData.parentPhone?.trim()) {
-        newErrors.parentPhone = "Telefon je obavezan"
+        newErrors.parentPhone = t('forms.phoneRequired') as string
       } else if (!validatePhone(formData.parentPhone)) {
-        newErrors.parentPhone = "Telefon nije validan"
+        newErrors.parentPhone = t('forms.phoneInvalid') as string
       }
     } else {
       // Student se upisuje sam
       if (!formData.firstName?.trim()) {
-        newErrors.firstName = "Vaše ime je obavezno"
+        newErrors.firstName = t('forms.yourFirstNameRequired') as string
       }
       if (!formData.lastName?.trim()) {
-        newErrors.lastName = "Vaše prezime je obavezno"
+        newErrors.lastName = t('forms.yourLastNameRequired') as string
       }
       if (!formData.dateOfBirth?.trim()) {
-        newErrors.dateOfBirth = "Datum rođenja je obavezan"
+        newErrors.dateOfBirth = t('forms.dateOfBirthRequired') as string
       } else if (!validateDateFormat(formData.dateOfBirth)) {
-        newErrors.dateOfBirth = "Format mora biti: npr. 15.03.2010"
+        newErrors.dateOfBirth = t('forms.dateFormatError') as string
       }
       if (!formData.parentEmail?.trim()) {
-        newErrors.parentEmail = "Email je obavezan"
+        newErrors.parentEmail = t('forms.emailRequired') as string
       } else if (!validateEmail(formData.parentEmail)) {
-        newErrors.parentEmail = "Email nije validan"
+        newErrors.parentEmail = t('forms.emailInvalid') as string
       }
       if (!formData.parentPhone?.trim()) {
-        newErrors.parentPhone = "Telefon je obavezan"
+        newErrors.parentPhone = t('forms.phoneRequired') as string
       } else if (!validatePhone(formData.parentPhone)) {
-        newErrors.parentPhone = "Telefon nije validan"
+        newErrors.parentPhone = t('forms.phoneInvalid') as string
       }
       if (!formData.city?.trim()) {
-        newErrors.city = "Grad je obavezan"
+        newErrors.city = t('forms.cityRequired') as string
       }
     }
 
@@ -234,27 +236,33 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
         <Card className="border-2 border-blue-100">
           <CardHeader className="text-center">
             <div className="text-6xl mb-4">🕌</div>
-            <CardTitle className="text-2xl">Izbor Mekteba</CardTitle>
-            <CardDescription>U koji mekteb želite da se upišete?</CardDescription>
+            <CardTitle className="text-2xl">{t('forms.chooseMekteb')}</CardTitle>
+            <CardDescription>{t('forms.chooseMektebDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="organization">
-                Mekteb <span className="text-red-500">*</span>
+                {t('forms.mekteb')} <span className="text-red-500">*</span>
               </Label>
               <Select
                 value={formData.organizationId}
                 onValueChange={(value) => handleChange("organizationId", value)}
               >
                 <SelectTrigger id="organization">
-                  <SelectValue placeholder="Izaberite mekteb..." />
+                  <SelectValue placeholder={t('forms.selectMekteb') as string} />
                 </SelectTrigger>
                 <SelectContent>
-                  {organizations.map((org) => (
-                    <SelectItem key={org.id} value={org.id}>
-                      {org.name} - {org.city}
-                    </SelectItem>
-                  ))}
+                  {orgsLoading ? (
+                    <SelectItem value="loading" disabled>{t('common.loading')}</SelectItem>
+                  ) : (organizations || []).length === 0 ? (
+                    <SelectItem value="empty" disabled>{t('forms.noMektebs')}</SelectItem>
+                  ) : (
+                    (organizations || []).map((org) => (
+                      <SelectItem key={org.id} value={org.id}>
+                        {org.name} - {org.city}
+                      </SelectItem>
+                    ))
+                  )}
                 </SelectContent>
               </Select>
               {errors.organizationId && (
@@ -264,10 +272,10 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
             <div className="flex justify-end gap-3 pt-4">
               <Button type="button" variant="outline" onClick={onCancel}>
-                Otkaži
+                {t('common.cancel')}
               </Button>
               <Button type="button" onClick={handleNext}>
-                Dalje →
+                {t('common.next')} →
               </Button>
             </div>
           </CardContent>
@@ -279,8 +287,8 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
         <Card className="border-2 border-blue-100">
           <CardHeader className="text-center">
             <div className="text-6xl mb-4">👤</div>
-            <CardTitle className="text-2xl">Kako se upisujete?</CardTitle>
-            <CardDescription>Izaberite da li upisujete dijete ili se sami upisujete</CardDescription>
+            <CardTitle className="text-2xl">{t('forms.howEnroll')}</CardTitle>
+            <CardDescription>{t('forms.howEnrollDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -295,9 +303,9 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
               >
                 <CardHeader className="text-center">
                   <div className="text-5xl mb-2">👨‍👩‍👧</div>
-                  <CardTitle className="text-lg">Roditelj</CardTitle>
+                  <CardTitle className="text-lg">{t('forms.parent')}</CardTitle>
                   <CardDescription className="text-sm">
-                    Upisujem svoje dijete u mekteb
+                    {t('forms.parentEnrollDesc')}
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -313,9 +321,9 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
               >
                 <CardHeader className="text-center">
                   <div className="text-5xl mb-2">👨‍🎓</div>
-                  <CardTitle className="text-lg">Učenik</CardTitle>
+                  <CardTitle className="text-lg">{t('forms.student')}</CardTitle>
                   <CardDescription className="text-sm">
-                    Upisujem sebe u mekteb
+                    {t('forms.studentEnrollDesc')}
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -323,10 +331,10 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
             <div className="flex justify-between gap-3 pt-4">
               <Button type="button" variant="outline" onClick={handleBack}>
-                ← Nazad
+                ← {t('common.back')}
               </Button>
               <Button type="button" onClick={handleNext}>
-                Dalje →
+                {t('common.next')} →
               </Button>
             </div>
           </CardContent>
@@ -340,12 +348,12 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
             <CardHeader className="text-center">
               <div className="text-6xl mb-4">📝</div>
               <CardTitle className="text-2xl">
-                {formData.userType === "parent" ? "Podaci za Upis Djeteta" : "Vaši Podaci"}
+                {formData.userType === "parent" ? t('forms.childEnrollData') : t('forms.yourData')}
               </CardTitle>
               <CardDescription>
                 {formData.userType === "parent"
-                  ? "Unesite podatke o djetetu i roditelju"
-                  : "Unesite vaše podatke za upis"}
+                  ? t('forms.childEnrollDataDesc')
+                  : t('forms.yourDataDesc')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -354,18 +362,18 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
                 <>
                   {/* Podaci o djetetu */}
                   <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-slate-900">Podaci o djetetu</h3>
+                    <h3 className="text-lg font-semibold text-slate-900">{t('forms.childData')}</h3>
 
                     <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="firstName">
-                          Ime djeteta <span className="text-red-500">*</span>
+                          {t('forms.childFirstName')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="firstName"
                           value={formData.firstName}
                           onChange={(e) => handleChange("firstName", e.target.value)}
-                          placeholder="npr. Ahmed"
+                          placeholder={t('forms.firstNamePlaceholder') as string}
                         />
                         {errors.firstName && (
                           <p className="text-sm text-red-600">{errors.firstName}</p>
@@ -374,13 +382,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
                       <div className="space-y-2">
                         <Label htmlFor="lastName">
-                          Prezime djeteta <span className="text-red-500">*</span>
+                          {t('forms.childLastName')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="lastName"
                           value={formData.lastName}
                           onChange={(e) => handleChange("lastName", e.target.value)}
-                          placeholder="npr. Mahmutović"
+                          placeholder={t('forms.lastNamePlaceholder') as string}
                         />
                         {errors.lastName && (
                           <p className="text-sm text-red-600">{errors.lastName}</p>
@@ -391,13 +399,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
                     <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="parentName">
-                          Ime roditelja <span className="text-red-500">*</span>
+                          {t('forms.parentNameLabel')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="parentName"
                           value={formData.parentName}
                           onChange={(e) => handleChange("parentName", e.target.value)}
-                          placeholder="npr. Mustafa"
+                          placeholder={t('forms.parentNamePlaceholder') as string}
                         />
                         {errors.parentName && (
                           <p className="text-sm text-red-600">{errors.parentName}</p>
@@ -406,13 +414,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
                       <div className="space-y-2">
                         <Label htmlFor="dateOfBirth">
-                          Datum rođenja <span className="text-red-500">*</span>
+                          {t('forms.dateOfBirth')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="dateOfBirth"
                           value={formData.dateOfBirth}
                           onChange={(e) => handleChange("dateOfBirth", e.target.value)}
-                          placeholder="npr. 15.03.2010"
+                          placeholder={t('forms.dateOfBirthPlaceholder') as string}
                         />
                         {errors.dateOfBirth && (
                           <p className="text-sm text-red-600">{errors.dateOfBirth}</p>
@@ -423,18 +431,18 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
                   {/* Podaci o roditelju */}
                   <div className="space-y-4 pt-4 border-t border-slate-200">
-                    <h3 className="text-lg font-semibold text-slate-900">Kontakt podaci roditelja</h3>
+                    <h3 className="text-lg font-semibold text-slate-900">{t('forms.parentContactData')}</h3>
 
                     <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="parentFirstName">
-                          Ime roditelja <span className="text-red-500">*</span>
+                          {t('forms.parentFirstName')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="parentFirstName"
                           value={formData.parentFirstName}
                           onChange={(e) => handleChange("parentFirstName", e.target.value)}
-                          placeholder="npr. Mustafa"
+                          placeholder={t('forms.parentNamePlaceholder') as string}
                         />
                         {errors.parentFirstName && (
                           <p className="text-sm text-red-600">{errors.parentFirstName}</p>
@@ -443,13 +451,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
                       <div className="space-y-2">
                         <Label htmlFor="parentLastName">
-                          Prezime roditelja <span className="text-red-500">*</span>
+                          {t('forms.parentLastName')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="parentLastName"
                           value={formData.parentLastName}
                           onChange={(e) => handleChange("parentLastName", e.target.value)}
-                          placeholder="npr. Mahmutović"
+                          placeholder={t('forms.lastNamePlaceholder') as string}
                         />
                         {errors.parentLastName && (
                           <p className="text-sm text-red-600">{errors.parentLastName}</p>
@@ -460,14 +468,14 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
                     <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="parentEmail">
-                          Email <span className="text-red-500">*</span>
+                          {t('forms.email')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="parentEmail"
                           type="email"
                           value={formData.parentEmail}
                           onChange={(e) => handleChange("parentEmail", e.target.value)}
-                          placeholder="npr. mustafa@email.ba"
+                          placeholder={t('forms.emailPlaceholder') as string}
                         />
                         {errors.parentEmail && (
                           <p className="text-sm text-red-600">{errors.parentEmail}</p>
@@ -476,13 +484,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
                       <div className="space-y-2">
                         <Label htmlFor="parentPhone">
-                          Telefon <span className="text-red-500">*</span>
+                          {t('forms.phone')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="parentPhone"
                           value={formData.parentPhone}
                           onChange={(e) => handleChange("parentPhone", e.target.value)}
-                          placeholder="npr. +387 61 123 456"
+                          placeholder={t('forms.phonePlaceholder') as string}
                         />
                         {errors.parentPhone && (
                           <p className="text-sm text-red-600">{errors.parentPhone}</p>
@@ -497,18 +505,18 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
               {formData.userType === "student" && (
                 <>
                   <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-slate-900">Vaši podaci</h3>
+                    <h3 className="text-lg font-semibold text-slate-900">{t('forms.yourDataSection')}</h3>
 
                     <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="firstName">
-                          Vaše ime <span className="text-red-500">*</span>
+                          {t('forms.yourFirstName')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="firstName"
                           value={formData.firstName}
                           onChange={(e) => handleChange("firstName", e.target.value)}
-                          placeholder="npr. Ahmed"
+                          placeholder={t('forms.firstNamePlaceholder') as string}
                         />
                         {errors.firstName && (
                           <p className="text-sm text-red-600">{errors.firstName}</p>
@@ -517,13 +525,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
                       <div className="space-y-2">
                         <Label htmlFor="lastName">
-                          Vaše prezime <span className="text-red-500">*</span>
+                          {t('forms.yourLastName')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="lastName"
                           value={formData.lastName}
                           onChange={(e) => handleChange("lastName", e.target.value)}
-                          placeholder="npr. Mahmutović"
+                          placeholder={t('forms.lastNamePlaceholder') as string}
                         />
                         {errors.lastName && (
                           <p className="text-sm text-red-600">{errors.lastName}</p>
@@ -534,13 +542,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
                     <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="dateOfBirth">
-                          Datum rođenja <span className="text-red-500">*</span>
+                          {t('forms.dateOfBirth')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="dateOfBirth"
                           value={formData.dateOfBirth}
                           onChange={(e) => handleChange("dateOfBirth", e.target.value)}
-                          placeholder="npr. 15.03.2010"
+                          placeholder={t('forms.dateOfBirthPlaceholder') as string}
                         />
                         {errors.dateOfBirth && (
                           <p className="text-sm text-red-600">{errors.dateOfBirth}</p>
@@ -549,13 +557,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
                       <div className="space-y-2">
                         <Label htmlFor="city">
-                          Grad <span className="text-red-500">*</span>
+                          {t('forms.city')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="city"
                           value={formData.city}
                           onChange={(e) => handleChange("city", e.target.value)}
-                          placeholder="npr. Sarajevo"
+                          placeholder={t('forms.cityPlaceholder') as string}
                         />
                         {errors.city && (
                           <p className="text-sm text-red-600">{errors.city}</p>
@@ -566,14 +574,14 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
                     <div className="grid md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="parentEmail">
-                          Email <span className="text-red-500">*</span>
+                          {t('forms.email')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="parentEmail"
                           type="email"
                           value={formData.parentEmail}
                           onChange={(e) => handleChange("parentEmail", e.target.value)}
-                          placeholder="npr. ahmed@email.ba"
+                          placeholder={t('forms.emailPlaceholder') as string}
                         />
                         {errors.parentEmail && (
                           <p className="text-sm text-red-600">{errors.parentEmail}</p>
@@ -582,13 +590,13 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
 
                       <div className="space-y-2">
                         <Label htmlFor="parentPhone">
-                          Telefon <span className="text-red-500">*</span>
+                          {t('forms.phone')} <span className="text-red-500">*</span>
                         </Label>
                         <Input
                           id="parentPhone"
                           value={formData.parentPhone}
                           onChange={(e) => handleChange("parentPhone", e.target.value)}
-                          placeholder="npr. +387 61 123 456"
+                          placeholder={t('forms.phonePlaceholder') as string}
                         />
                         {errors.parentPhone && (
                           <p className="text-sm text-red-600">{errors.parentPhone}</p>
@@ -600,16 +608,16 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
                   {/* Podaci o staratelju (opcionalno) */}
                   <div className="space-y-4 pt-4 border-t border-slate-200">
                     <h3 className="text-lg font-semibold text-slate-900">
-                      Podaci o staratelju <span className="text-sm text-slate-500">(opcionalno)</span>
+                      {t('forms.guardianData')} <span className="text-sm text-slate-500">({t('common.optional')})</span>
                     </h3>
 
                     <div className="space-y-2">
-                      <Label htmlFor="parentName">Ime i prezime staratelja</Label>
+                      <Label htmlFor="parentName">{t('forms.guardianFullName')}</Label>
                       <Input
                         id="parentName"
                         value={formData.parentName}
                         onChange={(e) => handleChange("parentName", e.target.value)}
-                        placeholder="npr. Mustafa Mahmutović"
+                        placeholder={t('forms.guardianNamePlaceholder') as string}
                       />
                     </div>
                   </div>
@@ -619,29 +627,29 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
               {/* Opcionalni podaci */}
               <div className="space-y-4 pt-4 border-t border-slate-200">
                 <h3 className="text-lg font-semibold text-slate-900">
-                  Dodatne informacije <span className="text-sm text-slate-500">(opcionalno)</span>
+                  {t('forms.additionalInfo')} <span className="text-sm text-slate-500">({t('common.optional')})</span>
                 </h3>
 
                 <div className="space-y-2">
-                  <Label htmlFor="address">Adresa</Label>
+                  <Label htmlFor="address">{t('forms.address')}</Label>
                   <Input
                     id="address"
                     value={formData.address}
                     onChange={(e) => handleChange("address", e.target.value)}
-                    placeholder="npr. Zmaja od Bosne 12"
+                    placeholder={t('forms.addressPlaceholder') as string}
                   />
                 </div>
 
                 {formData.userType === "parent" && (
                   <div className="space-y-2">
                     <Label htmlFor="city">
-                      Grad <span className="text-red-500">*</span>
+                      {t('forms.city')} <span className="text-red-500">*</span>
                     </Label>
                     <Input
                       id="city"
                       value={formData.city}
                       onChange={(e) => handleChange("city", e.target.value)}
-                      placeholder="npr. Sarajevo"
+                      placeholder={t('forms.cityPlaceholder') as string}
                     />
                     {errors.city && (
                       <p className="text-sm text-red-600">{errors.city}</p>
@@ -650,12 +658,12 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="notes">Napomena</Label>
+                  <Label htmlFor="notes">{t('forms.notes')}</Label>
                   <Textarea
                     id="notes"
                     value={formData.notes}
                     onChange={(e) => handleChange("notes", e.target.value)}
-                    placeholder="Dodatne informacije ili posebne napomene..."
+                    placeholder={t('forms.notesPlaceholder') as string}
                     rows={3}
                   />
                 </div>
@@ -664,10 +672,10 @@ export function EnrollStudentForm({ onSubmit, onCancel }: EnrollStudentFormProps
               {/* Dugmad */}
               <div className="flex justify-between gap-3 pt-4">
                 <Button type="button" variant="outline" onClick={handleBack}>
-                  ← Nazad
+                  ← {t('common.back')}
                 </Button>
                 <Button type="submit">
-                  {formData.userType === "parent" ? "Upiši dijete" : "Upiši se"} ✨
+                  {formData.userType === "parent" ? t('forms.enrollChild') : t('forms.enrollSelf')}
                 </Button>
               </div>
             </CardContent>

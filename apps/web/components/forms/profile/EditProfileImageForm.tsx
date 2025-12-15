@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label"
 import Image from "next/image"
 
 interface EditProfileImageFormProps {
-  currentImageUrl?: string
+  currentImageUrl?: string | null
   onSubmit: (imageUrl: string) => void
   onCancel: () => void
 }

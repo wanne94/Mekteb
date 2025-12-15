@@ -13,18 +13,22 @@ import { Header } from "@/components/layout/Header"
 export default function EditMualimProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const { session, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const [mualim, setMualim] = useState<Mualim | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  // TODO: mualimId treba dohvatiti iz memberships ili API-ja
+  const mualimId = (user as { mualimId?: string } | null)?.mualimId || '';
 
   const { getMualimById, updateMualim, loading: mualimLoading } = useMualims({ autoFetch: false });
 
   // Fetch mualim data
   useEffect(() => {
     async function fetchMualim() {
-      if (session?.mualimId && session?.organizationId) {
+      if (mualimId && organizationId) {
         try {
-          const data = await getMualimById(session.mualimId, session.organizationId);
+          const data = await getMualimById(mualimId, organizationId);
           setMualim(data);
         } catch (error) {
           console.error('Error fetching mualim:', error);
@@ -32,7 +36,7 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
       }
     }
     fetchMualim();
-  }, [session?.mualimId, session?.organizationId, getMualimById]);
+  }, [mualimId, organizationId, getMualimById]);
 
   const isLoading = authLoading || mualimLoading;
 
@@ -55,11 +59,10 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
       <>
         <Header
           role="mualim"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          userName={user?.name || user?.email}
+          userEmail={user?.email}
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -74,10 +77,10 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
   }
 
   const handleProfileDataSubmit = async (data: MualimProfileData) => {
-    if (!session?.mualimId || !session?.organizationId) return;
+    if (!mualimId || !organizationId) return;
 
     try {
-      await updateMualim(session.mualimId, data, session.organizationId);
+      await updateMualim(mualimId, data, organizationId);
       setShowSuccess(true);
       setTimeout(() => {
         router.push(`/org/${orgSlug}/mualim`);
@@ -88,10 +91,10 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
   }
 
   const handleProfileImageSubmit = async (imageUrl: string) => {
-    if (!session?.mualimId || !session?.organizationId) return;
+    if (!mualimId || !organizationId) return;
 
     try {
-      await updateMualim(session.mualimId, { profileImage: imageUrl }, session.organizationId);
+      await updateMualim(mualimId, { profileImage: imageUrl }, organizationId);
       setShowSuccess(true);
       setTimeout(() => {
         router.push(`/org/${orgSlug}/mualim`);
@@ -109,9 +112,8 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
     <>
       <Header
         role="mualim"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={user?.name || user?.email}
+        userEmail={user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -158,7 +160,7 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
                   firstName: mualim.firstName,
                   lastName: mualim.lastName,
                   email: mualim.email,
-                  phone: mualim.phone,
+                  phone: mualim.phone ?? '',
                 }}
                 onSubmit={handleProfileDataSubmit}
                 onCancel={handleCancel}

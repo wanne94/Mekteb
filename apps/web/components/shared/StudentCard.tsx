@@ -64,7 +64,7 @@ export function StudentCard({
   onMessage,
   linkPath,
 }: StudentCardProps) {
-  const overallProgress = calculateProgressPercentage(student.progress);
+  const overallProgress = calculateProgressPercentage(student.stepen as 1|2|3|4|5, student.progress as Record<string, boolean>);
   const badges = Array.isArray(student.badges) ? student.badges : [];
   const profileLink = getProfileLink(student, orgSlug, viewerRole, linkPath);
 
@@ -135,9 +135,9 @@ export function StudentCard({
             {/* Značke (badges) */}
             {badges.length > 0 && (
               <div className="flex gap-1 flex-wrap justify-center">
-                {badges.slice(0, 3).map((badge: string, index: number) => (
-                  <span key={index} className="text-lg" title={badge}>
-                    {badge}
+                {badges.slice(0, 3).map((badge, index) => (
+                  <span key={badge.id || index} className="text-lg" title={badge.name}>
+                    {badge.name}
                   </span>
                 ))}
                 {badges.length > 3 && (

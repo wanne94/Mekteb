@@ -4,7 +4,7 @@
 
 import { prisma } from '../prisma';
 import { createError } from '../utils/errors';
-import type { Organization, OrganizationStatus } from '../generated/prisma';
+import type { Organization, OrganizationStatus, Prisma } from '../generated/prisma';
 
 export interface CreateOrganizationInput {
   name: string;
@@ -89,7 +89,7 @@ export async function createOrganization(
       logo: data.logo,
       website: data.website,
       status: data.status || 'ACTIVE',
-      settings: data.settings || {},
+      settings: (data.settings || {}) as Prisma.InputJsonValue,
     },
   });
 }
@@ -115,9 +115,15 @@ export async function updateOrganization(
     }
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const updateData: any = { ...data };
+  if (data.settings) {
+    updateData.settings = data.settings as Prisma.InputJsonValue;
+  }
+
   return prisma.organization.update({
     where: { id },
-    data,
+    data: updateData,
   });
 }
 

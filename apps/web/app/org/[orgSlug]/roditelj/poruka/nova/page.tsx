@@ -46,8 +46,8 @@ export default function NovaPoruka({ params }: { params: Promise<{ orgSlug: stri
   const role = getRoleInOrganization(orgSlug);
 
   // Hooks za podatke
-  const { students } = useStudents(organizationId || undefined);
-  const { mualims } = useMualims(organizationId || undefined);
+  const { students } = useStudents({ organizationId: organizationId || undefined });
+  const { mualims } = useMualims({ organizationId: organizationId || undefined });
   const { messages, sendMessage } = useMessages({
     organizationId: organizationId || '',
     userId: user?.id,

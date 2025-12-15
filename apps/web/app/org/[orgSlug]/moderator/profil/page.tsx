@@ -15,8 +15,8 @@ export default function AdminProfilePage({ params }: { params: Promise<{ orgSlug
 
   // Kreiraj admin objekat iz session podataka
   const admin = user ? {
-    firstName: user.firstName || user.name?.split(' ')[0] || '',
-    lastName: user.lastName || user.name?.split(' ').slice(1).join(' ') || '',
+    firstName: user.name?.split(' ')[0] || '',
+    lastName: user.name?.split(' ').slice(1).join(' ') || '',
     email: user.email || '',
     profileImage: user.image || null,
   } : null;
@@ -40,8 +40,8 @@ export default function AdminProfilePage({ params }: { params: Promise<{ orgSlug
       <>
         <Header
           role="moderator"
-          userName={user ? `${admin?.firstName} ${admin?.lastName}` : undefined}
-          userEmail={user?.email || undefined}
+          userName={user?.name}
+          userEmail={user?.email}
           orgSlug={orgSlug}
         />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

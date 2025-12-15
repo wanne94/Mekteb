@@ -12,7 +12,7 @@ import { Header } from "@/components/layout/Header"
 
 export default function MualimPostavkePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const { session, isLoading } = useAuth();
+  const { user } = useAuth();
 
   // Mock settings state
   const [emailNotifications, setEmailNotifications] = useState(true)
@@ -29,9 +29,8 @@ export default function MualimPostavkePage({ params }: { params: Promise<{ orgSl
     <>
       <Header
         role="mualim"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={user?.name || user?.email}
+        userEmail={user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

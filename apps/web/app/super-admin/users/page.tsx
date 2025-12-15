@@ -17,21 +17,28 @@ import {
   CheckCircle2,
   XCircle
 } from 'lucide-react';
-import { useUsers } from '@/hooks/useUsers';
-import { useOrganizations } from '@/hooks/useOrganizations';
+import { useOrganizations, Organization } from '@/hooks/useOrganizations';
+
+interface UserDisplay {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  first_name: string;
+  last_name: string;
+  phone?: string | null;
+  globalRole: string;
+  status: string;
+  memberships: never[];
+  organizations: { org: Organization | undefined; role: string; status: string }[];
+}
 
 export default function UsersPage() {
-  const { users: userAccounts, loading: usersLoading } = useUsers();
   const { organizations: allOrgs, loading: orgsLoading } = useOrganizations();
 
-  // Map users sa organizacijama - placeholder za prave membership podatke
-  const users = userAccounts.map(user => ({
-    ...user,
-    first_name: user.firstName || '',
-    last_name: user.lastName || '',
-    memberships: [],
-    organizations: [] as { org: typeof allOrgs[0] | undefined; role: string; status: string }[]
-  }));
+  // TODO: Implementirati pravu listu korisnika kroz API
+  const users: UserDisplay[] = [];
+  const usersLoading = false;
 
   if (usersLoading || orgsLoading) {
     return (
@@ -127,7 +134,7 @@ export default function UsersPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-slate-900">{userAccounts.length}</div>
+              <div className="text-2xl font-bold text-slate-900">{users.length}</div>
             </CardContent>
           </Card>
           <Card>
@@ -138,7 +145,7 @@ export default function UsersPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-emerald-900">
-                {userAccounts.filter(u => u.status === 'active').length}
+                {users.filter(u => u.status === 'active').length}
               </div>
             </CardContent>
           </Card>
@@ -150,7 +157,7 @@ export default function UsersPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-red-900">
-                {userAccounts.filter(u => u.status === 'suspended').length}
+                {users.filter(u => u.status === 'suspended').length}
               </div>
             </CardContent>
           </Card>
@@ -162,7 +169,7 @@ export default function UsersPage() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-purple-900">
-                {userAccounts.filter(u => u.global_role === 'super_admin').length}
+                {users.filter(u => u.globalRole === 'super_admin').length}
               </div>
             </CardContent>
           </Card>
@@ -195,7 +202,7 @@ export default function UsersPage() {
                           {user.first_name} {user.last_name}
                         </h3>
                         {getStatusBadge(user.status)}
-                        {getGlobalRoleBadge(user.global_role)}
+                        {getGlobalRoleBadge(user.globalRole)}
                       </div>
                       <p className="text-sm text-slate-500">ID: {user.id}</p>
                     </div>

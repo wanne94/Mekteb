@@ -24,7 +24,8 @@ interface Mualim {
 
 export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug: string; id: string }> }) {
   const { orgSlug, id } = use(params);
-  const { session } = useAuth();
+  const { session, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const [child, setChild] = useState<Student | null>(null);
   const [mualim, setMualim] = useState<Mualim | null>(null);
 
@@ -34,9 +35,9 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
   // Fetch student data
   useEffect(() => {
     async function fetchChild() {
-      if (id && session?.organizationId) {
+      if (id && organizationId) {
         try {
-          const data = await getStudentById(id, session.organizationId);
+          const data = await getStudentById(id, organizationId || '');
           setChild(data);
         } catch (error) {
           console.error('Error fetching child:', error);
@@ -44,14 +45,14 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
       }
     }
     fetchChild();
-  }, [id, session?.organizationId, getStudentById]);
+  }, [id, organizationId, getStudentById]);
 
   // Fetch mualim data when child is loaded
   useEffect(() => {
     async function fetchMualim() {
-      if (child?.mualimId && session?.organizationId) {
+      if (child?.mualimId && organizationId) {
         try {
-          const data = await getMualimById(child.mualimId, session.organizationId);
+          const data = await getMualimById(child.mualimId, organizationId || '');
           setMualim(data);
         } catch (error) {
           console.error('Error fetching mualim:', error);
@@ -59,13 +60,13 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
       }
     }
     fetchMualim();
-  }, [child?.mualimId, session?.organizationId, getMualimById]);
+  }, [child?.mualimId, organizationId, getMualimById]);
 
   // Fetch notes for this student
   const { notes: allNotes, markAsRead, loading: notesLoading } = useNotes({
-    organizationId: session?.organizationId || '',
+    organizationId: organizationId || '',
     studentId: id,
-    autoFetch: !!session?.organizationId && !!id,
+    autoFetch: !!organizationId && !!id,
   });
 
   // Funkcija za označavanje napomene kao pročitane
@@ -132,7 +133,7 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
   }
 
   const avgProgress = Math.round(
-    calculateProgressPercentage(child.stepen, child.progress)
+    calculateProgressPercentage(child.stepen as 1|2|3|4|5, child.progress as Record<string, boolean>)
   );
 
   // Izdvoji nepročitane napomene

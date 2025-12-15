@@ -98,8 +98,17 @@ export const authConfig = {
     async session({ session, token }) {
       if (token && session.user) {
         session.user.id = token.id as string;
-        session.user.globalRole = token.globalRole as string;
-        session.user.memberships = token.memberships;
+        session.user.globalRole = token.globalRole as "SUPER_ADMIN" | "USER";
+        session.user.memberships = token.memberships as {
+          id: string;
+          role: string;
+          organizationId: string;
+          organization: {
+            id: string;
+            name: string;
+            slug: string;
+          };
+        }[];
       }
 
       return session;

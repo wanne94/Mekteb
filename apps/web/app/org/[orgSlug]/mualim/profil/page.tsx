@@ -12,17 +12,18 @@ import { Header } from "@/components/layout/Header"
 
 export default function MualimProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
-  const { session, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const [mualim, setMualim] = useState<Mualim | null>(null);
 
-  const { getMualimById, loading: mualimLoading } = useMualims({ autoFetch: false });
+  const { getMualimByUserId, loading: mualimLoading } = useMualims({ autoFetch: false });
 
-  // Fetch mualim data
+  // Fetch mualim data by user ID
   useEffect(() => {
     async function fetchMualim() {
-      if (session?.mualimId && session?.organizationId) {
+      if (user?.id && organizationId) {
         try {
-          const data = await getMualimById(session.mualimId, session.organizationId);
+          const data = await getMualimByUserId(user.id, organizationId);
           setMualim(data);
         } catch (error) {
           console.error('Error fetching mualim:', error);
@@ -30,7 +31,7 @@ export default function MualimProfilePage({ params }: { params: Promise<{ orgSlu
       }
     }
     fetchMualim();
-  }, [session?.mualimId, session?.organizationId, getMualimById]);
+  }, [user?.id, organizationId, getMualimByUserId]);
 
   const isLoading = authLoading || mualimLoading;
 
@@ -53,11 +54,10 @@ export default function MualimProfilePage({ params }: { params: Promise<{ orgSlu
       <>
         <Header
           role="mualim"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          userName={user?.name || ''}
+          userEmail={user?.email || ''}
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -75,9 +75,8 @@ export default function MualimProfilePage({ params }: { params: Promise<{ orgSlu
     <>
       <Header
         role="mualim"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={user?.name || ''}
+        userEmail={user?.email || ''}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

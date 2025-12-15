@@ -20,8 +20,20 @@ import {
   calculateProgressPercentage,
   getLabelsForStepen,
   STEPEN1_GROUPS,
+  PROGRESS_KEY_TO_LESSON_TITLE,
 } from "@/lib/utils/progress";
 import { stepenNames } from "@/lib/constants";
+import { LessonMaterialViewer } from "./LessonMaterialViewer";
+import { FileText } from "lucide-react";
+
+// Tip za lekcije sa brojem materijala
+interface LessonWithMaterials {
+  id: string;
+  title: string;
+  stepen: number;
+  orderIndex: number;
+  materialsCount: number;
+}
 
 interface ProgressByStepenProps {
   stepen: 1 | 2 | 3 | 4;
@@ -29,6 +41,9 @@ interface ProgressByStepenProps {
   isEditable: boolean;
   onProgressUpdate?: (updatedProgress: Stepen1Progress | Stepen2Progress | Stepen3Progress | Stepen4Progress) => void;
   studentName?: string;
+  // Novi propovi za materijale
+  lessonsWithMaterials?: LessonWithMaterials[];
+  organizationId?: string;
 }
 
 export function ProgressByStepen({
@@ -37,9 +52,12 @@ export function ProgressByStepen({
   isEditable,
   onProgressUpdate,
   studentName,
+  lessonsWithMaterials = [],
+  organizationId,
 }: ProgressByStepenProps) {
   const [localProgress, setLocalProgress] = useState(initialProgress);
   const [hasChanges, setHasChanges] = useState(false);
+  const [selectedLesson, setSelectedLesson] = useState<{ id: string; title: string } | null>(null);
 
   // Update local progress when initialProgress changes
   useEffect(() => {
@@ -47,8 +65,25 @@ export function ProgressByStepen({
     setHasChanges(false);
   }, [initialProgress]);
 
-  const percentage = calculateProgressPercentage(stepen, localProgress);
+  const percentage = calculateProgressPercentage(stepen, localProgress as unknown as Record<string, boolean>);
   const labels = getLabelsForStepen(stepen);
+
+  // Helper funkcija za pronalaženje lekcije po progress ključu
+  const findLessonByProgressKey = (progressKey: string): LessonWithMaterials | undefined => {
+    const lessonTitle = PROGRESS_KEY_TO_LESSON_TITLE[progressKey];
+    if (!lessonTitle) return undefined;
+    return lessonsWithMaterials.find(
+      (l) => l.title.toLowerCase() === lessonTitle.toLowerCase()
+    );
+  };
+
+  // Handler za klik na lekciju sa materijalima
+  const handleLessonClick = (progressKey: string) => {
+    const lesson = findLessonByProgressKey(progressKey);
+    if (lesson && lesson.materialsCount > 0) {
+      setSelectedLesson({ id: lesson.id, title: lesson.title });
+    }
+  };
 
   const handleCheckboxChange = (key: string, checked: boolean) => {
     if (!isEditable) return;
@@ -98,10 +133,10 @@ export function ProgressByStepen({
       </CardHeader>
 
       <CardContent className="space-y-6">
-        {stepen === 1 && <Stepen1Display progress={localProgress as Stepen1Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} />}
-        {stepen === 2 && <Stepen2Display progress={localProgress as Stepen2Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} />}
-        {stepen === 3 && <Stepen3Display progress={localProgress as Stepen3Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} />}
-        {stepen === 4 && <Stepen4Display progress={localProgress as Stepen4Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} />}
+        {stepen === 1 && <Stepen1Display progress={localProgress as Stepen1Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} findLessonByProgressKey={findLessonByProgressKey} onLessonClick={handleLessonClick} />}
+        {stepen === 2 && <Stepen2Display progress={localProgress as Stepen2Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} findLessonByProgressKey={findLessonByProgressKey} onLessonClick={handleLessonClick} />}
+        {stepen === 3 && <Stepen3Display progress={localProgress as Stepen3Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} findLessonByProgressKey={findLessonByProgressKey} onLessonClick={handleLessonClick} />}
+        {stepen === 4 && <Stepen4Display progress={localProgress as Stepen4Progress} isEditable={isEditable} onCheckboxChange={handleCheckboxChange} labels={labels} findLessonByProgressKey={findLessonByProgressKey} onLessonClick={handleLessonClick} />}
 
         {isEditable && hasChanges && (
           <div className="flex gap-3 pt-4 border-t">
@@ -114,6 +149,17 @@ export function ProgressByStepen({
           </div>
         )}
       </CardContent>
+
+      {/* Material Viewer Dialog */}
+      {selectedLesson && organizationId && (
+        <LessonMaterialViewer
+          lessonId={selectedLesson.id}
+          lessonTitle={selectedLesson.title}
+          isOpen={!!selectedLesson}
+          onClose={() => setSelectedLesson(null)}
+          organizationId={organizationId}
+        />
+      )}
     </Card>
   );
 }
@@ -124,11 +170,15 @@ function Stepen1Display({
   isEditable,
   onCheckboxChange,
   labels,
+  findLessonByProgressKey,
+  onLessonClick,
 }: {
   progress: Stepen1Progress;
   isEditable: boolean;
   onCheckboxChange: (key: string, checked: boolean) => void;
   labels: Record<string, string>;
+  findLessonByProgressKey: (key: string) => LessonWithMaterials | undefined;
+  onLessonClick: (key: string) => void;
 }) {
   return (
     <Accordion type="multiple" className="w-full" defaultValue={Object.keys(STEPEN1_GROUPS)}>
@@ -148,24 +198,43 @@ function Stepen1Display({
             </AccordionTrigger>
             <AccordionContent>
               <div className="space-y-3 pt-2">
-                {group.items.map((item) => (
-                  <div key={item} className="flex items-center space-x-3">
-                    <Checkbox
-                      id={`stepen1-${item}`}
-                      checked={progress[item]}
-                      onCheckedChange={(checked) => onCheckboxChange(item, checked as boolean)}
-                      disabled={!isEditable}
-                    />
-                    <label
-                      htmlFor={`stepen1-${item}`}
-                      className={`text-sm font-medium cursor-pointer ${
-                        progress[item] ? "text-green-700" : "text-slate-700"
-                      } ${!isEditable ? "cursor-default" : ""}`}
-                    >
-                      {labels[item]}
-                    </label>
-                  </div>
-                ))}
+                {group.items.map((item) => {
+                  const lesson = findLessonByProgressKey(item);
+                  const hasMaterials = lesson && lesson.materialsCount > 0;
+
+                  return (
+                    <div key={item} className="flex items-center space-x-3">
+                      <Checkbox
+                        id={`stepen1-${item}`}
+                        checked={progress[item]}
+                        onCheckedChange={(checked) => onCheckboxChange(item, checked as boolean)}
+                        disabled={!isEditable}
+                      />
+                      <label
+                        htmlFor={`stepen1-${item}`}
+                        className={`text-sm font-medium cursor-pointer flex-1 ${
+                          progress[item] ? "text-green-700" : "text-slate-700"
+                        } ${!isEditable ? "cursor-default" : ""}`}
+                      >
+                        {labels[item]}
+                      </label>
+                      {hasMaterials && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onLessonClick(item);
+                          }}
+                          className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-2 py-1 rounded transition-colors"
+                          title="Pogledaj materijale"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>{lesson.materialsCount}</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </AccordionContent>
           </AccordionItem>
@@ -181,11 +250,15 @@ function Stepen2Display({
   isEditable,
   onCheckboxChange,
   labels,
+  findLessonByProgressKey,
+  onLessonClick,
 }: {
   progress: Stepen2Progress;
   isEditable: boolean;
   onCheckboxChange: (key: string, checked: boolean) => void;
   labels: Record<string, string>;
+  findLessonByProgressKey: (key: string) => LessonWithMaterials | undefined;
+  onLessonClick: (key: string) => void;
 }) {
   // Sort entries to ensure consistent order between server and client
   const entries = Object.entries(progress).sort(([a], [b]) => a.localeCompare(b));
@@ -194,29 +267,47 @@ function Stepen2Display({
     <div>
       <h3 className="text-lg font-semibold mb-4">28 Arapskih harfova (Sufara)</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-        {entries.map(([key, checked]) => (
-          <div
-            key={key}
-            className={`flex items-center space-x-3 p-3 rounded-lg border ${
-              checked ? "bg-green-50 border-green-200" : "bg-slate-50 border-slate-200"
-            }`}
-          >
-            <Checkbox
-              id={`stepen2-${key}`}
-              checked={checked}
-              onCheckedChange={(newChecked) => onCheckboxChange(key, newChecked as boolean)}
-              disabled={!isEditable}
-            />
-            <label
-              htmlFor={`stepen2-${key}`}
-              className={`text-sm font-medium cursor-pointer flex-1 ${
-                checked ? "text-green-700" : "text-slate-700"
-              } ${!isEditable ? "cursor-default" : ""}`}
+        {entries.map(([key, checked]) => {
+          const lesson = findLessonByProgressKey(key);
+          const hasMaterials = lesson && lesson.materialsCount > 0;
+
+          return (
+            <div
+              key={key}
+              className={`flex items-center space-x-3 p-3 rounded-lg border ${
+                checked ? "bg-green-50 border-green-200" : "bg-slate-50 border-slate-200"
+              }`}
             >
-              {labels[key]}
-            </label>
-          </div>
-        ))}
+              <Checkbox
+                id={`stepen2-${key}`}
+                checked={checked}
+                onCheckedChange={(newChecked) => onCheckboxChange(key, newChecked as boolean)}
+                disabled={!isEditable}
+              />
+              <label
+                htmlFor={`stepen2-${key}`}
+                className={`text-sm font-medium cursor-pointer flex-1 ${
+                  checked ? "text-green-700" : "text-slate-700"
+                } ${!isEditable ? "cursor-default" : ""}`}
+              >
+                {labels[key]}
+              </label>
+              {hasMaterials && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onLessonClick(key);
+                  }}
+                  className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-1.5 py-0.5 rounded transition-colors"
+                  title="Pogledaj materijale"
+                >
+                  <FileText className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -227,10 +318,14 @@ function Stepen3Display({
   progress,
   isEditable,
   onCheckboxChange,
+  findLessonByProgressKey,
+  onLessonClick,
 }: {
   progress: Stepen3Progress;
   isEditable: boolean;
   onCheckboxChange: (key: string, checked: boolean) => void;
+  findLessonByProgressKey: (key: string) => LessonWithMaterials | undefined;
+  onLessonClick: (key: string) => void;
 }) {
   // Group pages into sets of 10
   const pageGroups = [
@@ -266,6 +361,8 @@ function Stepen3Display({
                   {pages.map((page) => {
                     const key = `stranica_${page}`;
                     const checked = progress[key as keyof Stepen3Progress];
+                    const lesson = findLessonByProgressKey(key);
+                    const hasMaterials = lesson && lesson.materialsCount > 0;
 
                     return (
                       <div
@@ -282,12 +379,25 @@ function Stepen3Display({
                         />
                         <label
                           htmlFor={`stepen3-${key}`}
-                          className={`text-sm font-medium cursor-pointer ${
+                          className={`text-sm font-medium cursor-pointer flex-1 ${
                             checked ? "text-green-700" : "text-slate-700"
                           } ${!isEditable ? "cursor-default" : ""}`}
                         >
                           {page}
                         </label>
+                        {hasMaterials && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onLessonClick(key);
+                            }}
+                            className="text-blue-600 hover:text-blue-800"
+                            title="Pogledaj materijale"
+                          >
+                            <FileText className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
                     );
                   })}
@@ -307,11 +417,15 @@ function Stepen4Display({
   isEditable,
   onCheckboxChange,
   labels,
+  findLessonByProgressKey,
+  onLessonClick,
 }: {
   progress: Stepen4Progress;
   isEditable: boolean;
   onCheckboxChange: (key: string, checked: boolean) => void;
   labels: Record<string, string>;
+  findLessonByProgressKey: (key: string) => LessonWithMaterials | undefined;
+  onLessonClick: (key: string) => void;
 }) {
   // Sort entries to ensure consistent order between server and client
   const entries = Object.entries(progress).sort(([a], [b]) => a.localeCompare(b));
@@ -320,33 +434,52 @@ function Stepen4Display({
     <div>
       <h3 className="text-lg font-semibold mb-4">14 Tedžvid pravila</h3>
       <div className="space-y-3">
-        {entries.map(([key, checked], index) => (
-          <div
-            key={key}
-            className={`flex items-start space-x-3 p-4 rounded-lg border ${
-              checked ? "bg-green-50 border-green-200" : "bg-slate-50 border-slate-200"
-            }`}
-          >
-            <Checkbox
-              id={`stepen4-${key}`}
-              checked={checked}
-              onCheckedChange={(newChecked) => onCheckboxChange(key, newChecked as boolean)}
-              disabled={!isEditable}
-              className="mt-1"
-            />
-            <div className="flex-1">
-              <label
-                htmlFor={`stepen4-${key}`}
-                className={`text-sm font-medium cursor-pointer block ${
-                  checked ? "text-green-700" : "text-slate-700"
-                } ${!isEditable ? "cursor-default" : ""}`}
-              >
-                <span className="inline-block w-6 text-slate-500 mr-2">{index + 1}.</span>
-                {labels[key]}
-              </label>
+        {entries.map(([key, checked], index) => {
+          const lesson = findLessonByProgressKey(key);
+          const hasMaterials = lesson && lesson.materialsCount > 0;
+
+          return (
+            <div
+              key={key}
+              className={`flex items-start space-x-3 p-4 rounded-lg border ${
+                checked ? "bg-green-50 border-green-200" : "bg-slate-50 border-slate-200"
+              }`}
+            >
+              <Checkbox
+                id={`stepen4-${key}`}
+                checked={checked}
+                onCheckedChange={(newChecked) => onCheckboxChange(key, newChecked as boolean)}
+                disabled={!isEditable}
+                className="mt-1"
+              />
+              <div className="flex-1">
+                <label
+                  htmlFor={`stepen4-${key}`}
+                  className={`text-sm font-medium cursor-pointer block ${
+                    checked ? "text-green-700" : "text-slate-700"
+                  } ${!isEditable ? "cursor-default" : ""}`}
+                >
+                  <span className="inline-block w-6 text-slate-500 mr-2">{index + 1}.</span>
+                  {labels[key]}
+                </label>
+              </div>
+              {hasMaterials && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onLessonClick(key);
+                  }}
+                  className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 hover:bg-blue-50 px-2 py-1 rounded transition-colors"
+                  title="Pogledaj materijale"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>{lesson.materialsCount}</span>
+                </button>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

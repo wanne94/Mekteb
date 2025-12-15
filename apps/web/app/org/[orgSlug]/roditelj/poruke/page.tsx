@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -31,22 +31,27 @@ import { useMessages } from "@/hooks/useMessages";
 import { useMualims } from "@/hooks/useMualims";
 import { useStudents } from "@/hooks/useStudents";
 import { formatDistanceToNow } from "date-fns";
-import { bs } from "date-fns/locale";
+import { bs, de } from "date-fns/locale";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 // Tip za poruku
 interface Message {
   id: string;
   fromUserId: string;
   toUserId: string;
-  title: string;
+  subject?: string;
+  title?: string;
   content: string;
   read: boolean;
   createdAt: Date;
+  studentId?: string;
 }
 
 export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter();
+  const { t, locale } = useLanguage();
+  const dateLocale = locale === "de" ? de : bs;
   const { user, isAuthenticated, isLoading: authLoading, getOrganizationIdBySlug, getRoleInOrganization } = useAuth();
   const organizationId = getOrganizationIdBySlug(orgSlug);
   const role = getRoleInOrganization(orgSlug);
@@ -57,8 +62,12 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
     userId: user?.id,
     autoFetch: !!organizationId && !!user?.id
   });
-  const { mualims } = useMualims(organizationId || undefined);
-  const { students } = useStudents(organizationId || undefined);
+  const { mualims } = useMualims({ organizationId: organizationId || undefined });
+  const { students } = useStudents({ organizationId: organizationId || undefined });
+
+  // Sync helper functions for lookups
+  const findMualimByUserId = (userId: string) => mualims.find(m => m.userId === userId);
+  const findStudentById = (studentId: string) => students.find(s => s.id === studentId);
 
   const [filterReceived, setFilterReceived] = useState<"all" | "unread" | "read">("all");
   const [filterSent, setFilterSent] = useState<"all" | "unread" | "read">("all");
@@ -70,58 +79,49 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Redirect ako nije parent
-  useEffect(() => {
-    if (!authLoading && (!isAuthenticated || role !== "parent")) {
+  React.useEffect(() => {
+    if (!authLoading && (!isAuthenticated || (role && role !== "PARENT"))) {
       router.push("/login");
     }
   }, [authLoading, isAuthenticated, role, router]);
 
   // Podijeli poruke na primljene i poslane
   const receivedMessages = useMemo(() => {
-    return messages.filter(m => m.toUserId === user?.id).sort(
+    return (messages || []).filter(m => m.toUserId === user?.id).sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }, [messages, user?.id]);
 
   const sentMessages = useMemo(() => {
-    return messages.filter(m => m.fromUserId === user?.id).sort(
+    return (messages || []).filter(m => m.fromUserId === user?.id).sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
   }, [messages, user?.id]);
 
-  // Primijeni filter na primljene poruke
-  useEffect(() => {
-    if (filterReceived === "all") {
-      setFilteredReceived(receivedMessages);
-    } else if (filterReceived === "unread") {
-      setFilteredReceived(receivedMessages.filter((m) => !m.read));
-    } else {
-      setFilteredReceived(receivedMessages.filter((m) => m.read));
-    }
+  // Filtrirane poruke
+  const filteredReceived = useMemo(() => {
+    if (filterReceived === "all") return receivedMessages;
+    if (filterReceived === "unread") return receivedMessages.filter((m) => !m.read);
+    return receivedMessages.filter((m) => m.read);
   }, [filterReceived, receivedMessages]);
 
-  // Primijeni filter na poslane poruke
-  useEffect(() => {
-    if (filterSent === "all") {
-      setFilteredSent(sentMessages);
-    } else if (filterSent === "unread") {
-      setFilteredSent(sentMessages.filter((m) => !m.read));
-    } else {
-      setFilteredSent(sentMessages.filter((m) => m.read));
-    }
+  const filteredSent = useMemo(() => {
+    if (filterSent === "all") return sentMessages;
+    if (filterSent === "unread") return sentMessages.filter((m) => !m.read);
+    return sentMessages.filter((m) => m.read);
   }, [filterSent, sentMessages]);
 
-  const handleMessageClick = (message: Message) => {
+  const handleMessageClick = async (message: Message) => {
     setSelectedMessage(message);
     setShowDetailDialog(true);
 
     // Označi kao pročitano ako je primljena poruka i nije pročitana
-    if (message.receiverId === getLegacyUserId() && !message.read) {
-      markMessageAsRead(message.id);
-      // Ažuriraj lokalni state
-      setReceivedMessages((prev) =>
-        prev.map((m) => (m.id === message.id ? { ...m, read: true } : m))
-      );
+    if (message.toUserId === user?.id && !message.read) {
+      try {
+        await markAsRead(message.id);
+      } catch (error) {
+        console.error('Failed to mark message as read:', error);
+      }
     }
   };
 
@@ -130,65 +130,62 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
     setShowReplyDialog(true);
   };
 
-  const handleSendReply = (e: React.FormEvent) => {
+  const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!replyContent.trim()) {
-      setReplyError("Sadržaj odgovora je obavezan");
+      setReplyError(String(t("roditeljPoruke.replyRequired")));
       return;
     }
 
     if (replyContent.trim().length < 10) {
-      setReplyError("Odgovor mora imati najmanje 10 karaktera");
+      setReplyError(String(t("roditeljPoruke.replyMinLength")));
       return;
     }
 
-    if (!selectedMessage || !session) {
+    if (!selectedMessage || !user) {
       return;
     }
 
     setReplyError("");
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      // Dodaj novu poruku kao odgovor
-      const newMessage = addNewMessage({
-        senderId: getLegacyUserId(),
-        senderType: "parent",
-        receiverId: selectedMessage.senderId,
-        receiverType: selectedMessage.senderType,
-        studentId: selectedMessage.studentId,
-        subject: `Re: ${selectedMessage.subject}`,
+    try {
+      await sendMessage({
+        organizationId: organizationId || '',
+        fromUserId: user?.id || '',
+        toUserId: selectedMessage.fromUserId,
+        title: `Re: ${selectedMessage.subject || selectedMessage.title || ''}`,
         content: replyContent.trim(),
       });
 
-      // Ažuriraj lokalni state
-      setSentMessages((prev) => [newMessage, ...prev]);
-
-      toast.success("Odgovor uspješno poslan!", {
-        description: `Poruka poslana mualimu`,
+      toast.success(String(t("roditeljPoruke.replySuccess")), {
+        description: String(t("roditeljPoruke.replySuccessDesc")),
       });
 
-      setIsSubmitting(false);
       setReplyContent("");
       setShowReplyDialog(false);
       setSelectedMessage(null);
-    }, 500);
+    } catch (error) {
+      toast.error(String(t("roditeljPoruke.sendError")));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const renderMessageCard = (message: Message, type: "received" | "sent") => {
-    const sender = type === "received" ? getMualimById(message.senderId) : null;
-    const receiver = type === "sent" ? getMualimById(message.receiverId) : null;
-    const student = getStudentById(message.studentId);
+    const sender = type === "received" ? findMualimByUserId(message.fromUserId) : null;
+    const receiver = type === "sent" ? findMualimByUserId(message.toUserId) : null;
+    const student = message.studentId ? findStudentById(message.studentId) : null;
 
     const displayName =
       type === "received"
-        ? `Mualim ${sender?.firstName} ${sender?.lastName}` || "Nepoznat mualim"
-        : `Mualim ${receiver?.firstName} ${receiver?.lastName}` || "Nepoznat mualim";
+        ? sender ? `${t("roditeljPoruke.mualim")} ${sender.firstName} ${sender.lastName}` : String(t("roditeljPoruke.unknownMualim"))
+        : receiver ? `${t("roditeljPoruke.mualim")} ${receiver.firstName} ${receiver.lastName}` : String(t("roditeljPoruke.unknownMualim"));
 
     const timeAgo = formatDistanceToNow(new Date(message.createdAt), {
       addSuffix: true,
-      locale: bs,
+      locale: dateLocale,
     });
 
     return (
@@ -204,29 +201,35 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <p className="font-semibold text-slate-900">
-                  {type === "received" ? "Od:" : "Za:"} {displayName}
+                  {type === "received" ? t("roditeljPoruke.from") : t("roditeljPoruke.to")} {displayName}
                 </p>
                 {!message.read && type === "received" && (
                   <Badge variant="default" className="text-xs">
-                    Novo
+                    {t("roditeljPoruke.new")}
                   </Badge>
                 )}
               </div>
-              <p className="text-sm text-slate-600">
-                Dijete: {student?.firstName} {student?.lastName}
-              </p>
+              {student && (
+                <p className="text-sm text-slate-600">
+                  {t("roditeljPoruke.child")}: {student.firstName} {student.lastName}
+                </p>
+              )}
             </div>
             <p className="text-xs text-slate-500">{timeAgo}</p>
           </div>
-          <h4 className="font-medium text-slate-900 mb-1">{message.subject}</h4>
+          <h4 className="font-medium text-slate-900 mb-1">{message.subject || message.title}</h4>
           <p className="text-sm text-slate-600 line-clamp-2">{message.content}</p>
         </CardContent>
       </Card>
     );
   };
 
-  if (!session) {
-    return null;
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 flex items-center justify-center">
+        <p className="text-slate-600">{t("common.loading")}</p>
+      </div>
+    );
   }
 
   const unreadCount = receivedMessages.filter((m) => !m.read).length;
@@ -235,10 +238,9 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
     <>
       <Header
         role="parent"
-        userName={session.firstName + " " + session.lastName}
-        userEmail={session.email}
+        userName={user?.name || ''}
+        userEmail={user?.email || ''}
         unreadMessagesCount={unreadCount}
-      
         orgSlug={orgSlug}
       />
 
@@ -249,19 +251,19 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
             <div className="flex justify-between items-start">
               <div>
                 <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                  Poruke
+                  {t("roditeljPoruke.title")}
                 </h1>
                 <p className="text-slate-600">
-                  Pregled svih poruka sa mualimima o vašoj djeci
+                  {t("roditeljPoruke.subtitle")}
                 </p>
                 {unreadCount > 0 && (
                   <p className="text-sm text-blue-600 font-medium mt-2">
-                    Imate {unreadCount} {unreadCount === 1 ? "novu poruku" : "novih poruka"}
+                    {String(t("roditeljPoruke.youHave")).replace("{count}", String(unreadCount))} {unreadCount === 1 ? t("roditeljPoruke.newMessageSingle") : t("roditeljPoruke.newMessagesPlural")}
                   </p>
                 )}
               </div>
               <Button asChild>
-                <Link href={"/org/" + orgSlug + "/roditelj/poruka/nova"}>+ Nova poruka</Link>
+                <Link href={"/org/" + orgSlug + "/roditelj/poruka/nova"}>+ {t("roditeljPoruke.newMessage")}</Link>
               </Button>
             </div>
           </div>
@@ -270,7 +272,7 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
           <Tabs defaultValue="received" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="received" className="relative">
-                Primljene poruke
+                {t("roditeljPoruke.receivedMessages")}
                 {unreadCount > 0 && (
                   <Badge
                     variant="destructive"
@@ -280,7 +282,7 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
                   </Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="sent">Poslane poruke</TabsTrigger>
+              <TabsTrigger value="sent">{t("roditeljPoruke.sentMessages")}</TabsTrigger>
             </TabsList>
 
             {/* Primljene poruke */}
@@ -289,16 +291,16 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
               <div className="flex justify-between items-center mb-4">
                 <Select value={filterReceived} onValueChange={(v) => setFilterReceived(v as "all" | "unread" | "read")}>
                   <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Filter" />
+                    <SelectValue placeholder={String(t("common.filter"))} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Sve poruke</SelectItem>
-                    <SelectItem value="unread">Nepročitane</SelectItem>
-                    <SelectItem value="read">Pročitane</SelectItem>
+                    <SelectItem value="all">{t("roditeljPoruke.allMessages")}</SelectItem>
+                    <SelectItem value="unread">{t("roditeljPoruke.unread")}</SelectItem>
+                    <SelectItem value="read">{t("roditeljPoruke.read")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-sm text-slate-600">
-                  {filteredReceived.length} {filteredReceived.length === 1 ? "poruka" : "poruka"}
+                  {filteredReceived.length} {t("roditeljPoruke.messagesCount")}
                 </p>
               </div>
 
@@ -306,9 +308,9 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
               {filteredReceived.length === 0 ? (
                 <Card>
                   <CardContent className="p-8 text-center">
-                    <p className="text-slate-500 mb-4">Nemate primljenih poruka</p>
+                    <p className="text-slate-500 mb-4">{t("roditeljPoruke.noReceivedMessages")}</p>
                     <Button asChild variant="outline">
-                      <Link href={"/org/" + orgSlug + "/roditelj/poruka/nova"}>Pošaljite prvu poruku</Link>
+                      <Link href={"/org/" + orgSlug + "/roditelj/poruka/nova"}>{t("roditeljPoruke.sendFirstMessage")}</Link>
                     </Button>
                   </CardContent>
                 </Card>
@@ -325,16 +327,16 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
               <div className="flex justify-between items-center mb-4">
                 <Select value={filterSent} onValueChange={(v) => setFilterSent(v as "all" | "unread" | "read")}>
                   <SelectTrigger className="w-[180px]">
-                    <SelectValue placeholder="Filter" />
+                    <SelectValue placeholder={String(t("common.filter"))} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Sve poruke</SelectItem>
-                    <SelectItem value="unread">Nepročitane</SelectItem>
-                    <SelectItem value="read">Pročitane</SelectItem>
+                    <SelectItem value="all">{t("roditeljPoruke.allMessages")}</SelectItem>
+                    <SelectItem value="unread">{t("roditeljPoruke.unread")}</SelectItem>
+                    <SelectItem value="read">{t("roditeljPoruke.read")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-sm text-slate-600">
-                  {filteredSent.length} {filteredSent.length === 1 ? "poruka" : "poruka"}
+                  {filteredSent.length} {t("roditeljPoruke.messagesCount")}
                 </p>
               </div>
 
@@ -342,9 +344,9 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
               {filteredSent.length === 0 ? (
                 <Card>
                   <CardContent className="p-8 text-center">
-                    <p className="text-slate-500 mb-4">Nemate poslanih poruka</p>
+                    <p className="text-slate-500 mb-4">{t("roditeljPoruke.noSentMessages")}</p>
                     <Button asChild variant="outline">
-                      <Link href={"/org/" + orgSlug + "/roditelj/poruka/nova"}>Pošaljite prvu poruku</Link>
+                      <Link href={"/org/" + orgSlug + "/roditelj/poruka/nova"}>{t("roditeljPoruke.sendFirstMessage")}</Link>
                     </Button>
                   </CardContent>
                 </Card>
@@ -364,25 +366,29 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
           {selectedMessage && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-xl">{selectedMessage.subject}</DialogTitle>
+                <DialogTitle className="text-xl">{selectedMessage.subject || selectedMessage.title}</DialogTitle>
                 <DialogDescription>
-                  {selectedMessage.receiverId === getLegacyUserId() ? (
+                  {selectedMessage.toUserId === user?.id ? (
                     <>
-                      Od:{" "}
-                      Mualim {getMualimById(selectedMessage.senderId)?.firstName}{" "}
-                      {getMualimById(selectedMessage.senderId)?.lastName}
+                      {t("roditeljPoruke.from")}{" "}
+                      {t("roditeljPoruke.mualim")} {findMualimByUserId(selectedMessage.fromUserId)?.firstName || t("roditeljPoruke.unknown")}{" "}
+                      {findMualimByUserId(selectedMessage.fromUserId)?.lastName || ""}
                     </>
                   ) : (
                     <>
-                      Za:{" "}
-                      Mualim {getMualimById(selectedMessage.receiverId)?.firstName}{" "}
-                      {getMualimById(selectedMessage.receiverId)?.lastName}
+                      {t("roditeljPoruke.to")}{" "}
+                      {t("roditeljPoruke.mualim")} {findMualimByUserId(selectedMessage.toUserId)?.firstName || t("roditeljPoruke.unknown")}{" "}
+                      {findMualimByUserId(selectedMessage.toUserId)?.lastName || ""}
                     </>
                   )}
-                  {" | "}
-                  Dijete:{" "}
-                  {getStudentById(selectedMessage.studentId)?.firstName}{" "}
-                  {getStudentById(selectedMessage.studentId)?.lastName}
+                  {selectedMessage.studentId && (
+                    <>
+                      {" | "}
+                      {t("roditeljPoruke.child")}:{" "}
+                      {findStudentById(selectedMessage.studentId || '')?.firstName || ""}{" "}
+                      {findStudentById(selectedMessage.studentId || '')?.lastName || ""}
+                    </>
+                  )}
                 </DialogDescription>
               </DialogHeader>
 
@@ -391,13 +397,13 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
                   <span>
                     {formatDistanceToNow(new Date(selectedMessage.createdAt), {
                       addSuffix: true,
-                      locale: bs,
+                      locale: dateLocale,
                     })}
                   </span>
                   {selectedMessage.read ? (
-                    <Badge variant="secondary">Pročitano</Badge>
+                    <Badge variant="secondary">{t("roditeljPoruke.read")}</Badge>
                   ) : (
-                    <Badge>Nepročitano</Badge>
+                    <Badge>{t("roditeljPoruke.unread")}</Badge>
                   )}
                 </div>
 
@@ -407,11 +413,11 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
               </div>
 
               <DialogFooter className="flex gap-2">
-                {selectedMessage.receiverId === getLegacyUserId() && (
-                  <Button onClick={handleReply}>Odgovori</Button>
+                {selectedMessage.toUserId === user?.id && (
+                  <Button onClick={handleReply}>{t("roditeljPoruke.reply")}</Button>
                 )}
                 <Button variant="outline" onClick={() => setShowDetailDialog(false)}>
-                  Zatvori
+                  {t("common.close")}
                 </Button>
               </DialogFooter>
             </>
@@ -425,24 +431,28 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
           {selectedMessage && (
             <>
               <DialogHeader>
-                <DialogTitle>Odgovori na poruku</DialogTitle>
+                <DialogTitle>{t("roditeljPoruke.replyToMessage")}</DialogTitle>
                 <DialogDescription>
-                  Odgovor za:{" "}
-                  Mualim {getMualimById(selectedMessage.senderId)?.firstName}{" "}
-                  {getMualimById(selectedMessage.senderId)?.lastName}
-                  {" | "}
-                  Dijete:{" "}
-                  {getStudentById(selectedMessage.studentId)?.firstName}{" "}
-                  {getStudentById(selectedMessage.studentId)?.lastName}
+                  {t("roditeljPoruke.replyFor")}:{" "}
+                  {t("roditeljPoruke.mualim")} {findMualimByUserId(selectedMessage.fromUserId)?.firstName || t("roditeljPoruke.unknown")}{" "}
+                  {findMualimByUserId(selectedMessage.fromUserId)?.lastName || ""}
+                  {selectedMessage.studentId && (
+                    <>
+                      {" | "}
+                      {t("roditeljPoruke.child")}:{" "}
+                      {findStudentById(selectedMessage.studentId || '')?.firstName || ""}{" "}
+                      {findStudentById(selectedMessage.studentId || '')?.lastName || ""}
+                    </>
+                  )}
                 </DialogDescription>
               </DialogHeader>
 
               <form onSubmit={handleSendReply} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="reply">Vaš odgovor</Label>
+                  <Label htmlFor="reply">{t("roditeljPoruke.yourReply")}</Label>
                   <Textarea
                     id="reply"
-                    placeholder="Selam alejkum, mualime..."
+                    placeholder={String(t("roditeljPoruke.replyPlaceholder"))}
                     value={replyContent}
                     onChange={(e) => {
                       setReplyContent(e.target.value);
@@ -458,20 +468,20 @@ export default function RoditeljPorukeInbox({ params }: { params: Promise<{ orgS
                     <p className="text-sm text-red-600">{replyError}</p>
                   )}
                   <p className="text-xs text-slate-500">
-                    {replyContent.length}/1000 karaktera
+                    {replyContent.length}/1000 {t("roditeljPoruke.characters")}
                   </p>
                 </div>
 
                 <DialogFooter>
                   <Button type="submit" disabled={!replyContent.trim() || isSubmitting}>
-                    {isSubmitting ? "Šaljem..." : "Pošalji odgovor"}
+                    {isSubmitting ? t("roditeljPoruke.sending") : t("roditeljPoruke.sendReply")}
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => setShowReplyDialog(false)}
                   >
-                    Odustani
+                    {t("common.cancel")}
                   </Button>
                 </DialogFooter>
               </form>

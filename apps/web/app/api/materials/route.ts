@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getMaterialsByOrganization, createMaterial } from "@/lib/db/materials";
-import type { MaterialType } from "@prisma/client";
+import type { MaterialType } from "@/lib/generated/prisma";
 
 /**
  * GET /api/materials
@@ -14,7 +14,8 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const organizationId = searchParams.get("organizationId");
-    const subjectId = searchParams.get("subjectId");
+    const lessonId = searchParams.get("lessonId");
+    const stepen = searchParams.get("stepen");
     const type = searchParams.get("type") as MaterialType | null;
 
     if (!organizationId) {
@@ -25,7 +26,8 @@ export async function GET(request: NextRequest) {
     }
 
     const materials = await getMaterialsByOrganization(organizationId, {
-      subjectId: subjectId || undefined,
+      lessonId: lessonId || undefined,
+      stepen: stepen ? parseInt(stepen, 10) : undefined,
       type: type || undefined,
     });
 
@@ -55,9 +57,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (!body.subjectId) {
+    if (!body.lessonId) {
       return NextResponse.json(
-        { error: "subjectId is required" },
+        { error: "lessonId is required" },
         { status: 400 }
       );
     }
@@ -94,8 +96,7 @@ export async function POST(request: NextRequest) {
 
     const material = await createMaterial({
       organizationId: body.organizationId,
-      razredId: body.razredId,
-      subjectId: body.subjectId,
+      lessonId: body.lessonId,
       type: body.type,
       title: body.title,
       description: body.description,

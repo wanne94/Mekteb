@@ -6,6 +6,7 @@ import { EditChildProfileForm, type ChildProfileData } from "@/components/forms/
 import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { useAuth } from "@/hooks/useAuth"
 import { useStudents, Student } from "@/hooks/useStudents"
+import { useParents } from "@/hooks/useParents"
 import { Header } from "@/components/layout/Header"
 import { useState, useEffect, use } from "react"
 
@@ -13,18 +14,37 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
   const router = useRouter()
   const { orgSlug, id } = use(params)
 
-  const { session, isLoading: authLoading } = useAuth();
+  const { session, isLoading: authLoading, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const [child, setChild] = useState<Student | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [currentParentId, setCurrentParentId] = useState<string | null>(null);
 
   const { getStudentById, updateStudent, loading: studentLoading } = useStudents({ autoFetch: false });
+  const { getParentByUserId } = useParents({ autoFetch: false });
+
+  // Fetch current parent's ID
+  useEffect(() => {
+    async function fetchCurrentParent() {
+      const userId = session?.user?.id;
+      if (userId && organizationId) {
+        try {
+          const parent = await getParentByUserId(userId, organizationId);
+          setCurrentParentId(parent?.id || null);
+        } catch (error) {
+          console.error('Error fetching parent:', error);
+        }
+      }
+    }
+    fetchCurrentParent();
+  }, [session?.user?.id, organizationId, getParentByUserId]);
 
   // Fetch child data
   useEffect(() => {
     async function fetchChild() {
-      if (id && session?.organizationId) {
+      if (id && organizationId) {
         try {
-          const data = await getStudentById(id, session.organizationId);
+          const data = await getStudentById(id, organizationId || '');
           setChild(data);
         } catch (error) {
           console.error('Error fetching child:', error);
@@ -32,7 +52,7 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
       }
     }
     fetchChild();
-  }, [id, session?.organizationId, getStudentById]);
+  }, [id, organizationId, getStudentById]);
 
   const isLoading = authLoading || studentLoading;
 
@@ -55,8 +75,8 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
       <>
         <Header
           role="parent"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
+          userName={session?.user?.name}
+          userEmail={session?.user?.email}
           orgSlug={orgSlug}
         />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -73,13 +93,13 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
   }
 
   // Security: Roditelj može mijenjati samo podatke svoje djece
-  if (child.parentId !== session?.parentId) {
+  if (child.parentId !== currentParentId) {
     return (
       <>
         <Header
           role="parent"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
+          userName={session?.user?.name}
+          userEmail={session?.user?.email}
           orgSlug={orgSlug}
         />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -127,9 +147,8 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
     <>
       <Header
         role="parent"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={session?.user?.name}
+        userEmail={session?.user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -177,10 +196,10 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
                 initialData={{
                   firstName: child.firstName,
                   lastName: child.lastName,
-                  parentName: child.parentName,
-                  dateOfBirth: child.dateOfBirth,
-                  city: child.city,
-                  phone: child.phone,
+                  parentName: child.parentName || '',
+                  dateOfBirth: child.dateOfBirth || '',
+                  city: child.city || '',
+                  phone: child.phone || '',
                 }}
                 onSubmit={handleProfileDataSubmit}
                 onCancel={handleCancel}

@@ -19,12 +19,16 @@ import { useRazredi } from "@/hooks/useRazredi";
 import { useMualims } from "@/hooks/useMualims";
 import { CreateClassForm, ClassFormData } from "@/components/forms/CreateClassForm";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 export default function ModeratorRazrediPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
+  const { t } = useLanguage();
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
 
-  const { user, organizationId, loading: authLoading } = useAuth();
+  const { user, getOrganizationIdBySlug, isLoading: authLoading } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const { razredi, loading: razrediLoading, createRazred } = useRazredi({
     organizationId: organizationId || undefined
   });
@@ -43,11 +47,11 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
 
       if (newRazred) {
         setIsDialogOpen(false);
-        alert(`Razred "${data.naziv}" je uspješno kreiran!`);
+        toast.success(String(t("razrediPage.createSuccess")).replace("{name}", data.naziv));
       }
     } catch (error) {
       console.error("Greška prilikom kreiranja razreda:", error);
-      alert("Došlo je do greške prilikom kreiranja razreda. Molimo pokušajte ponovo.");
+      toast.error(t("razrediPage.createError"));
     }
   };
 
@@ -59,11 +63,10 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
     }, 0);
   }, [razredi]);
 
-  const totalSubjects = React.useMemo(() => {
-    return razredi.reduce((sum, r) => {
-      const subjectCount = r.razredSubjects?.length || 0;
-      return sum + subjectCount;
-    }, 0);
+  // Subjects su uklonjeni, sada se koriste stepeni direktno
+  const totalStepeni = React.useMemo(() => {
+    const uniqueStepeni = new Set(razredi.map(r => r.stepen));
+    return uniqueStepeni.size;
   }, [razredi]);
 
   const avgStudentsPerClass = React.useMemo(() => {
@@ -85,7 +88,7 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
     <>
       <Header
         role="moderator"
-        userName={user ? `${user.firstName} ${user.lastName}` : undefined}
+        userName={user?.name}
         userEmail={user?.email}
         orgSlug={orgSlug}
       />
@@ -95,16 +98,16 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
           <div className="flex justify-between items-center mb-8">
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                Svi Razredi
+                {t("razrediPage.title")}
               </h1>
-              <p className="text-slate-600">Pregled i upravljanje svim razredima u mektebu</p>
+              <p className="text-slate-600">{t("razrediPage.subtitle")}</p>
             </div>
             <div className="flex gap-3">
               <Button onClick={() => setIsDialogOpen(true)} variant="default">
-                Dodaj novi razred
+                {t("razrediPage.addNewClass")}
               </Button>
               <Button asChild variant="outline">
-                <Link href={`/org/${orgSlug}/moderator`}>← Nazad</Link>
+                <Link href={`/org/${orgSlug}/moderator`}>{t("razrediPage.back")}</Link>
               </Button>
             </div>
           </div>
@@ -113,8 +116,8 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
           <div className="grid md:grid-cols-4 gap-6 mb-8">
             <Card>
               <CardHeader>
-                <CardTitle>Ukupno razreda</CardTitle>
-                <CardDescription>U mektebu</CardDescription>
+                <CardTitle>{t("razrediPage.stats.totalClasses")}</CardTitle>
+                <CardDescription>{t("razrediPage.stats.inMekteb")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-slate-900">{razredi.length}</p>
@@ -122,8 +125,8 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Ukupno učenika</CardTitle>
-                <CardDescription>Svi razredi</CardDescription>
+                <CardTitle>{t("razrediPage.stats.totalStudents")}</CardTitle>
+                <CardDescription>{t("razrediPage.stats.allClasses")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-blue-600">{totalStudents}</p>
@@ -131,17 +134,17 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Ukupno predmeta</CardTitle>
-                <CardDescription>Svi predmeti</CardDescription>
+                <CardTitle>{t("razrediPage.stats.levels")}</CardTitle>
+                <CardDescription>{t("razrediPage.stats.differentLevels")}</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-4xl font-bold text-green-600">{totalSubjects}</p>
+                <p className="text-4xl font-bold text-green-600">{totalStepeni}</p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Prosječno učenika</CardTitle>
-                <CardDescription>Po razredu</CardDescription>
+                <CardTitle>{t("razrediPage.stats.avgStudents")}</CardTitle>
+                <CardDescription>{t("razrediPage.stats.perClass")}</CardDescription>
               </CardHeader>
               <CardContent>
                 <p className="text-4xl font-bold text-purple-600">{avgStudentsPerClass}</p>
@@ -151,14 +154,14 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
 
           {/* Grid razreda */}
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">Svi razredi</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">{t("razrediPage.allClasses")}</h2>
 
             {razredi.length === 0 ? (
               <Card>
                 <CardContent className="py-12 text-center">
-                  <p className="text-slate-500 text-lg mb-4">Nema razreda u sistemu</p>
+                  <p className="text-slate-500 text-lg mb-4">{t("razrediPage.noClasses")}</p>
                   <Button onClick={() => setIsDialogOpen(true)}>
-                    Dodaj prvi razred
+                    {t("razrediPage.addFirstClass")}
                   </Button>
                 </CardContent>
               </Card>
@@ -168,7 +171,6 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
                   // Pronađi mualima
                   const mualim = mualims.find(m => m.id === razred.mualimId);
                   const studentCount = razred.razredStudents?.length || 0;
-                  const subjectCount = razred.razredSubjects?.length || 0;
 
                   return (
                     <Card
@@ -179,7 +181,7 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
                         <div className="flex items-start justify-between">
                           <div>
                             <CardTitle className="text-lg mb-1">
-                              {razred.naziv} (Stepen {razred.stepen})
+                              {razred.naziv} ({t("razrediPage.classLevel")} {razred.stepen})
                             </CardTitle>
                           </div>
                         </div>
@@ -187,30 +189,30 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
                       <CardContent className="space-y-4">
                         {/* Mualim */}
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-slate-500">Mualim:</span>
+                          <span className="text-slate-500">{t("razrediPage.mualim")}</span>
                           <span className="font-semibold">
                             {mualim
                               ? `${mualim.firstName} ${mualim.lastName}`
-                              : "Nije dodijeljen"}
+                              : t("razrediPage.notAssigned")}
                           </span>
                         </div>
 
                         {/* Broj učenika */}
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-slate-500">Učenika:</span>
+                          <span className="text-slate-500">{t("razrediPage.students")}</span>
                           <Badge variant="secondary">{studentCount}</Badge>
                         </div>
 
-                        {/* Broj predmeta */}
+                        {/* Stepen */}
                         <div className="flex items-center justify-between text-sm">
-                          <span className="text-slate-500">Predmeta:</span>
-                          <Badge variant="secondary">{subjectCount}</Badge>
+                          <span className="text-slate-500">{t("razrediPage.level")}</span>
+                          <Badge variant="secondary">{razred.stepen}</Badge>
                         </div>
 
                         {/* Dugme */}
                         <Button asChild variant="outline" className="w-full">
                           <Link href={`/org/${orgSlug}/moderator/razredi/${razred.id}`}>
-                            Upravljaj razredom →
+                            {t("razrediPage.manageClass")}
                           </Link>
                         </Button>
                       </CardContent>
@@ -226,14 +228,15 @@ export default function ModeratorRazrediPage({ params }: { params: Promise<{ org
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Kreiraj novi razred</DialogTitle>
+              <DialogTitle>{t("razrediPage.createDialog.title")}</DialogTitle>
               <DialogDescription>
-                Popunite formu sa podacima o novom razredu koji želite kreirati.
+                {t("razrediPage.createDialog.description")}
               </DialogDescription>
             </DialogHeader>
             <CreateClassForm
               onSubmit={handleCreateClass}
               onCancel={() => setIsDialogOpen(false)}
+              organizationId={organizationId || undefined}
             />
           </DialogContent>
         </Dialog>

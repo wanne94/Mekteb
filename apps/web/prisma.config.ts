@@ -1,4 +1,9 @@
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
+import path from "node:path";
+
+// Učitaj .env.local za lokalni development
+import { config } from "dotenv";
+config({ path: path.resolve(__dirname, ".env.local") });
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -7,6 +12,6 @@ export default defineConfig({
   },
   engine: "classic",
   datasource: {
-    url: env("DATABASE_URL"),
+    url: process.env.DATABASE_URL!,
   },
 });

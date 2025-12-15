@@ -11,13 +11,13 @@ export async function getOrganizationStats(organizationId: string) {
       totalMualims,
       totalParents,
       totalRazredi,
-      totalCompletions,
+      totalLessonCompletions,
     ] = await Promise.all([
       prisma.student.count({ where: { organizationId } }),
       prisma.mualim.count({ where: { organizationId } }),
       prisma.parent.count({ where: { organizationId } }),
       prisma.razred.count({ where: { organizationId } }),
-      prisma.subjectCompletion.count({
+      prisma.lessonCompletion.count({
         where: {
           student: { organizationId },
         },
@@ -31,29 +31,17 @@ export async function getOrganizationStats(organizationId: string) {
       _count: { id: true },
     });
 
-    // Get completions by grade
-    const completionsByGrade = await prisma.subjectCompletion.groupBy({
-      by: ['grade'],
-      where: {
-        student: { organizationId },
-      },
-      _count: { id: true },
-    });
-
     return {
       totalStudents,
       totalMualims,
       totalParents,
       totalRazredi,
-      totalCompletions,
+      totalCompletions: totalLessonCompletions,
       studentsByStepen: studentsByStepen.map(s => ({
         stepen: s.stepen,
         count: s._count.id,
       })),
-      completionsByGrade: completionsByGrade.map(c => ({
-        grade: c.grade,
-        count: c._count.id,
-      })),
+      completionsByGrade: [], // Legacy field - not used with new model
     };
   } catch (error) {
     throw error;
@@ -65,10 +53,10 @@ export async function getOrganizationStats(organizationId: string) {
  */
 export async function getMualimStats(mualimId: string) {
   try {
-    const [totalStudents, totalRazredi, totalCompletions] = await Promise.all([
+    const [totalStudents, totalRazredi, totalLessonCompletions] = await Promise.all([
       prisma.student.count({ where: { mualimId } }),
       prisma.razred.count({ where: { mualimId } }),
-      prisma.subjectCompletion.count({ where: { mualimId } }),
+      prisma.lessonCompletion.count({ where: { mualimId } }),
     ]);
 
     // Get students grouped by stepen
@@ -79,21 +67,14 @@ export async function getMualimStats(mualimId: string) {
     });
 
     // Get recent completions
-    const recentCompletions = await prisma.subjectCompletion.findMany({
+    const recentCompletions = await prisma.lessonCompletion.findMany({
       where: { mualimId },
       include: {
         student: true,
-        subject: true,
+        lesson: true,
       },
       orderBy: { completedAt: 'desc' },
       take: 10,
-    });
-
-    // Get completions by grade
-    const completionsByGrade = await prisma.subjectCompletion.groupBy({
-      by: ['grade'],
-      where: { mualimId },
-      _count: { id: true },
     });
 
     // Get active razredi with student counts
@@ -109,16 +90,13 @@ export async function getMualimStats(mualimId: string) {
     return {
       totalStudents,
       totalRazredi,
-      totalCompletions,
+      totalCompletions: totalLessonCompletions,
       studentsByStepen: studentsByStepen.map(s => ({
         stepen: s.stepen,
         count: s._count.id,
       })),
       recentCompletions,
-      completionsByGrade: completionsByGrade.map(c => ({
-        grade: c.grade,
-        count: c._count.id,
-      })),
+      completionsByGrade: [], // Legacy field
       razrediWithCounts: razrediWithCounts.map(r => ({
         id: r.id,
         naziv: r.naziv,
@@ -139,9 +117,9 @@ export async function getStudentStats(studentId: string) {
     const student = await prisma.student.findUnique({
       where: { id: studentId },
       include: {
-        subjectCompletions: {
+        lessonCompletions: {
           include: {
-            subject: true,
+            lesson: true,
             mualim: true,
           },
           orderBy: { completedAt: 'desc' },
@@ -162,25 +140,7 @@ export async function getStudentStats(studentId: string) {
       return null;
     }
 
-    // Calculate average grade
-    const completions = student.subjectCompletions;
-    let averageScore = 0;
-    if (completions.length > 0) {
-      const totalScore = completions.reduce((sum, c) => sum + c.finalScore, 0);
-      averageScore = totalScore / completions.length;
-    }
-
-    // Count grades
-    const gradeDistribution = {
-      ODLICAN: 0,
-      VRLO_DOBAR: 0,
-      DOBAR: 0,
-      DOVOLJAN: 0,
-    };
-
-    completions.forEach(c => {
-      gradeDistribution[c.grade]++;
-    });
+    const completions = student.lessonCompletions;
 
     return {
       student: {
@@ -190,80 +150,12 @@ export async function getStudentStats(studentId: string) {
         stepen: student.stepen,
       },
       totalCompletions: completions.length,
-      averageScore,
-      gradeDistribution,
+      averageScore: 0, // No score field in current model
+      gradeDistribution: {}, // Legacy field
       recentCompletions: completions.slice(0, 5),
       currentRazredi: student.razredStudents.map(rs => rs.razred),
       recentNotes: student.studentNotes,
     };
-  } catch (error) {
-    throw error;
-  }
-}
-
-/**
- * Get subject statistics for an organization
- */
-export async function getSubjectStats(organizationId: string, subjectId?: string) {
-  try {
-    const where = subjectId
-      ? {
-          subjectId,
-          student: { organizationId },
-        }
-      : {
-          student: { organizationId },
-        };
-
-    const completions = await prisma.subjectCompletion.findMany({
-      where,
-      include: {
-        subject: true,
-        student: true,
-      },
-    });
-
-    // Group by subject
-    type CompletionWithSubject = typeof completions[number];
-    const subjectGroups = completions.reduce((acc, c) => {
-      const key = c.subjectId;
-      if (!acc[key]) {
-        acc[key] = {
-          subjectId: c.subjectId,
-          subjectName: c.subject.name,
-          completions: [] as CompletionWithSubject[],
-        };
-      }
-      acc[key].completions.push(c);
-      return acc;
-    }, {} as Record<string, { subjectId: string; subjectName: string; completions: CompletionWithSubject[] }>);
-
-    // Calculate stats for each subject
-    const stats = Object.values(subjectGroups).map(group => {
-      const totalCompletions = group.completions.length;
-      const avgScore = group.completions.reduce((sum, c) => sum + c.finalScore, 0) / totalCompletions;
-
-      const gradeDistribution = {
-        ODLICAN: 0,
-        VRLO_DOBAR: 0,
-        DOBAR: 0,
-        DOVOLJAN: 0,
-      };
-
-      group.completions.forEach(c => {
-        gradeDistribution[c.grade]++;
-      });
-
-      return {
-        subjectId: group.subjectId,
-        subjectName: group.subjectName,
-        totalCompletions,
-        averageScore: Math.round(avgScore * 100) / 100,
-        gradeDistribution,
-      };
-    });
-
-    return stats;
   } catch (error) {
     throw error;
   }

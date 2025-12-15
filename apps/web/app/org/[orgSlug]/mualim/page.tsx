@@ -9,9 +9,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ClassesTab } from "@/components/dashboard/mualim/ClassesTab";
 import { MessagesTab } from "@/components/dashboard/mualim/MessagesTab";
 import { NaredniTerminCard } from "@/components/shared/NaredniTerminCard";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 export default function MualimPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
+  const { t } = useLanguage();
   const { session, isLoading, getOrganizationIdBySlug } = useAuth();
   const { getMualimByUserId } = useMualims();
   const getMualimByUserIdRef = useRef(getMualimByUserId);
@@ -69,7 +71,7 @@ export default function MualimPage({ params }: { params: Promise<{ orgSlug: stri
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-slate-600">Učitavanje...</p>
+            <p className="text-slate-600">{t("common.loading")}</p>
           </div>
         </div>
       </>
@@ -89,7 +91,7 @@ export default function MualimPage({ params }: { params: Promise<{ orgSlug: stri
           {/* Page Header */}
           <div className="mb-8">
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-              Mualim Dashboard
+              {t("mualimDashboard.title")}
             </h1>
             <p className="text-slate-600">
               {session?.user?.name}
@@ -105,8 +107,8 @@ export default function MualimPage({ params }: { params: Promise<{ orgSlug: stri
           {/* Tabs navigacija */}
           <Tabs defaultValue="classes" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8">
-              <TabsTrigger value="classes">🏫 Razredi</TabsTrigger>
-              <TabsTrigger value="messages">💬 Poruke</TabsTrigger>
+              <TabsTrigger value="classes">🏫 {t("mualimDashboard.tabs.classes")}</TabsTrigger>
+              <TabsTrigger value="messages">💬 {t("mualimDashboard.tabs.messages")}</TabsTrigger>
             </TabsList>
 
             {/* TAB 1: RAZREDI */}

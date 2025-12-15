@@ -25,6 +25,56 @@ export async function getLessons(): Promise<Lesson[]> {
 }
 
 /**
+ * Dohvati lekcije sa brojem materijala
+ */
+export async function getLessonsWithMaterialsCount(organizationId?: string) {
+  const lessons = await prisma.lesson.findMany({
+    orderBy: [{ stepen: 'asc' }, { orderIndex: 'asc' }],
+    include: {
+      _count: {
+        select: {
+          learningMaterials: organizationId
+            ? { where: { organizationId } }
+            : true,
+        },
+      },
+    },
+  });
+
+  return lessons.map((lesson) => ({
+    ...lesson,
+    materialsCount: lesson._count.learningMaterials,
+  }));
+}
+
+/**
+ * Dohvati lekcije po stepenu sa brojem materijala
+ */
+export async function getLessonsByStepenWithMaterialsCount(
+  stepen: number,
+  organizationId?: string
+) {
+  const lessons = await prisma.lesson.findMany({
+    where: { stepen },
+    orderBy: { orderIndex: 'asc' },
+    include: {
+      _count: {
+        select: {
+          learningMaterials: organizationId
+            ? { where: { organizationId } }
+            : true,
+        },
+      },
+    },
+  });
+
+  return lessons.map((lesson) => ({
+    ...lesson,
+    materialsCount: lesson._count.learningMaterials,
+  }));
+}
+
+/**
  * Dohvati lekcije po stepenu
  */
 export async function getLessonsByStepen(stepen: number): Promise<Lesson[]> {

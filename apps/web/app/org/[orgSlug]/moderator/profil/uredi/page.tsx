@@ -17,8 +17,8 @@ export default function EditAdminProfilePage({ params }: { params: Promise<{ org
 
   // Kreiraj admin objekat iz session podataka
   const admin = user ? {
-    firstName: user.firstName || user.name?.split(' ')[0] || '',
-    lastName: user.lastName || user.name?.split(' ').slice(1).join(' ') || '',
+    firstName: user.name?.split(' ')[0] || '',
+    lastName: user.name?.split(' ').slice(1).join(' ') || '',
     email: user.email || '',
     profileImage: user.image || null,
   } : null;
@@ -44,8 +44,8 @@ export default function EditAdminProfilePage({ params }: { params: Promise<{ org
       <>
         <Header
           role="moderator"
-          userName={user ? `${admin?.firstName} ${admin?.lastName}` : undefined}
-          userEmail={user?.email || undefined}
+          userName={user?.name}
+          userEmail={user?.email}
           orgSlug={orgSlug}
         />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -62,23 +62,67 @@ export default function EditAdminProfilePage({ params }: { params: Promise<{ org
   }
 
   const handleProfileDataSubmit = async (data: AdminProfileData) => {
-    // TODO: Implementirati API endpoint za ažuriranje profila
-    // Za sada samo prikazujemo success poruku
-    console.log("Ažuriranje profila:", data);
-    setShowSuccess(true);
-    // Redirect to moderator dashboard after 1.5 seconds
-    setTimeout(() => {
-      router.push(`/org/${orgSlug}/moderator`);
-    }, 1500);
+    if (!user?.id) {
+      console.error("User ID not found");
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/users/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          firstName: data.firstName,
+          lastName: data.lastName,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Greška pri ažuriranju profila');
+      }
+
+      setShowSuccess(true);
+      // Redirect to moderator dashboard after 1.5 seconds
+      setTimeout(() => {
+        router.push(`/org/${orgSlug}/moderator`);
+      }, 1500);
+    } catch (error) {
+      console.error("Greška pri ažuriranju profila:", error);
+      alert("Došlo je do greške pri ažuriranju profila");
+    }
   }
 
   const handleProfileImageSubmit = async (imageUrl: string) => {
-    // TODO: Implementirati API endpoint za ažuriranje profilne slike
-    console.log("Ažuriranje profilne slike:", imageUrl);
-    setShowSuccess(true);
-    setTimeout(() => {
-      router.push(`/org/${orgSlug}/moderator`);
-    }, 1500);
+    if (!user?.id) {
+      console.error("User ID not found");
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/users/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          avatarUrl: imageUrl,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Greška pri ažuriranju profilne slike');
+      }
+
+      setShowSuccess(true);
+      setTimeout(() => {
+        router.push(`/org/${orgSlug}/moderator`);
+      }, 1500);
+    } catch (error) {
+      console.error("Greška pri ažuriranju profilne slike:", error);
+      alert("Došlo je do greške pri ažuriranju profilne slike");
+    }
   }
 
   const handleCancel = () => {

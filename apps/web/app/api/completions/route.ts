@@ -16,6 +16,8 @@ import {
 } from '../../../lib/db/lessons';
 import { logger } from '../../../lib/utils/logger';
 
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/completions
  * Query params:

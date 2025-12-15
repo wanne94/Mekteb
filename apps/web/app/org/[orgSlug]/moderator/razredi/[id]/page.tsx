@@ -9,11 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Header } from "@/components/layout/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { useRazredi } from "@/hooks/useRazredi";
 import { useStudents } from "@/hooks/useStudents";
 import { useMualims } from "@/hooks/useMualims";
+import { useLessons } from "@/hooks/useLessons";
 import {
   Select,
   SelectContent,
@@ -37,7 +39,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { MoreHorizontal, Eye, Trash2, Loader2, Plus } from "lucide-react";
+import { MoreHorizontal, Eye, Trash2, Loader2, Plus, FileText } from "lucide-react";
+import { LessonMaterialViewer } from "@/components/shared/LessonMaterialViewer";
+import { AddMaterialDialog } from "@/components/dialogs/AddMaterialDialog";
+import { apiClient } from "@/lib/api/client";
 
 interface PageProps {
   params: Promise<{
@@ -57,8 +62,9 @@ const stepenNames: Record<number, string> = {
 export default function RazredDetailsPage({ params }: PageProps) {
   const { orgSlug, id: razredId } = React.use(params);
 
-  const { user, organizationId, loading: authLoading } = useAuth();
-  const { razredi, loading: razrediLoading, updateRazred, refresh: refreshRazredi } = useRazredi({
+  const { user, getOrganizationIdBySlug, isLoading: authLoading } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
+  const { razredi, loading: razrediLoading, updateRazred, fetchRazredi: refreshRazredi } = useRazredi({
     organizationId: organizationId || undefined
   });
   const { students: allStudents, loading: studentsLoading } = useStudents({
@@ -66,6 +72,9 @@ export default function RazredDetailsPage({ params }: PageProps) {
   });
   const { mualims, loading: mualimLoading } = useMualims({
     organizationId: organizationId || undefined
+  });
+  const { lessons, loading: lessonsLoading } = useLessons({
+    autoFetch: true
   });
 
   // State za dialoge
@@ -79,6 +88,14 @@ export default function RazredDetailsPage({ params }: PageProps) {
   const [razredMualimId, setRazredMualimId] = useState("");
   const [selectedStudentsToAdd, setSelectedStudentsToAdd] = useState<string[]>([]);
   const [studentToRemove, setStudentToRemove] = useState<{ id: string; name: string } | null>(null);
+
+  // State za materijale
+  const [selectedLessonForView, setSelectedLessonForView] = useState<{ id: string; title: string } | null>(null);
+  const [selectedLessonForAdd, setSelectedLessonForAdd] = useState<{ id: string; title: string } | null>(null);
+  const [lessonMaterialCounts, setLessonMaterialCounts] = useState<Record<string, number>>({});
+
+  // State za tab navigaciju
+  const [activeTab, setActiveTab] = useState("students");
 
   // Pronađi razred
   const razred = useMemo(() => {
@@ -146,10 +163,32 @@ export default function RazredDetailsPage({ params }: PageProps) {
   };
 
   const handleAddStudents = async () => {
-    // TODO: Implementirati API za dodavanje učenika u razred
-    toast.info(`Dodavanje ${selectedStudentsToAdd.length} učenika će biti implementirano`);
-    setIsAddStudentsDialogOpen(false);
-    setSelectedStudentsToAdd([]);
+    try {
+      const response = await fetch(
+        `/api/razredi/${razredId}/students?organizationId=${organizationId}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ studentIds: selectedStudentsToAdd }),
+        }
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Greška pri dodavanju učenika');
+      }
+
+      const result = await response.json();
+      toast.success(result.message || `Uspješno dodano ${selectedStudentsToAdd.length} učenika`);
+      setIsAddStudentsDialogOpen(false);
+      setSelectedStudentsToAdd([]);
+      refreshRazredi();
+    } catch (error) {
+      console.error("Greška pri dodavanju učenika:", error);
+      toast.error(error instanceof Error ? error.message : "Došlo je do greške pri dodavanju učenika");
+    }
   };
 
   const handleRemoveStudent = (studentId: string, studentName: string) => {
@@ -160,13 +199,65 @@ export default function RazredDetailsPage({ params }: PageProps) {
   const confirmRemoveStudent = async () => {
     if (!studentToRemove) return;
 
-    // TODO: Implementirati API za uklanjanje učenika iz razreda
-    toast.info(`Uklanjanje učenika ${studentToRemove.name} će biti implementirano`);
-    setIsRemoveStudentDialogOpen(false);
-    setStudentToRemove(null);
+    try {
+      const response = await fetch(
+        `/api/razredi/${razredId}/students?organizationId=${organizationId}&studentId=${studentToRemove.id}`,
+        {
+          method: 'DELETE',
+        }
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Greška pri uklanjanju učenika');
+      }
+
+      toast.success(`Učenik ${studentToRemove.name} uspješno uklonjen iz razreda`);
+      setIsRemoveStudentDialogOpen(false);
+      setStudentToRemove(null);
+      refreshRazredi();
+    } catch (error) {
+      console.error("Greška pri uklanjanju učenika:", error);
+      toast.error(error instanceof Error ? error.message : "Došlo je do greške pri uklanjanju učenika");
+    }
   };
 
-  const isLoading = authLoading || razrediLoading || studentsLoading || mualimLoading;
+  const isLoading = authLoading || razrediLoading || studentsLoading || mualimLoading || lessonsLoading;
+
+  // Lekcije za stepen ovog razreda
+  const razredLessons = useMemo(() => {
+    if (!razred) return [];
+    return lessons.filter(l => l.stepen === razred.stepen);
+  }, [lessons, razred]);
+
+  // Funkcija za dohvaćanje broja materijala za lekciju
+  const fetchMaterialCount = async (lessonId: string) => {
+    try {
+      const response = await apiClient.get<{ materials: unknown[] }>(
+        `/lessons/${lessonId}/materials?organizationId=${organizationId}`
+      );
+      setLessonMaterialCounts(prev => ({
+        ...prev,
+        [lessonId]: response.materials.length
+      }));
+    } catch {
+      // Ignore error, default to 0
+    }
+  };
+
+  // Dohvati broj materijala za sve lekcije razreda
+  React.useEffect(() => {
+    if (razred && razredLessons.length > 0 && organizationId) {
+      razredLessons.forEach(lesson => {
+        fetchMaterialCount(lesson.id);
+      });
+    }
+  }, [razred, razredLessons, organizationId]);
+
+  // Handler nakon dodavanja materijala
+  const handleMaterialAdded = (lessonId: string) => {
+    fetchMaterialCount(lessonId);
+  };
 
   if (isLoading) {
     return (
@@ -181,7 +272,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
       <>
         <Header
           role="moderator"
-          userName={user ? `${user.firstName} ${user.lastName}` : undefined}
+          userName={user?.name}
           userEmail={user?.email}
           orgSlug={orgSlug}
         />
@@ -207,7 +298,7 @@ export default function RazredDetailsPage({ params }: PageProps) {
     <>
       <Header
         role="moderator"
-        userName={user ? `${user.firstName} ${user.lastName}` : undefined}
+        userName={user?.name}
         userEmail={user?.email}
         orgSlug={orgSlug}
       />
@@ -246,6 +337,15 @@ export default function RazredDetailsPage({ params }: PageProps) {
             </Card>
             <Card>
               <CardHeader>
+                <CardTitle>Lekcije</CardTitle>
+                <CardDescription>Za {razred.stepen}. stepen</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-4xl font-bold text-blue-600">{razredLessons.length}</p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
                 <CardTitle>Stepen</CardTitle>
                 <CardDescription>Nivo</CardDescription>
               </CardHeader>
@@ -255,87 +355,188 @@ export default function RazredDetailsPage({ params }: PageProps) {
             </Card>
           </div>
 
-          {/* Učenici u razredu */}
-          <Card>
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle>Učenici u razredu</CardTitle>
-                  <CardDescription>Lista svih učenika</CardDescription>
-                </div>
-                <Button onClick={() => setIsAddStudentsDialogOpen(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Dodaj učenike
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {razredStudents.length === 0 ? (
-                <div className="text-center py-12">
-                  <p className="text-slate-500 mb-4">Nema učenika u razredu</p>
-                  <Button onClick={() => setIsAddStudentsDialogOpen(true)}>
-                    Dodaj prve učenike
-                  </Button>
-                </div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-[60px]">#</TableHead>
-                      <TableHead>Ime i prezime</TableHead>
-                      <TableHead>Ime roditelja</TableHead>
-                      <TableHead>Grad</TableHead>
-                      <TableHead className="w-[100px]">Akcije</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {razredStudents.map((student, index) => (
-                      <TableRow key={student.id}>
-                        <TableCell className="font-medium text-slate-500">
-                          {index + 1}
-                        </TableCell>
-                        <TableCell className="font-semibold text-slate-900">
-                          {student.firstName} {student.lastName}
-                        </TableCell>
-                        <TableCell className="text-slate-600">{student.parentName || "N/A"}</TableCell>
-                        <TableCell className="text-slate-600">{student.city || "N/A"}</TableCell>
-                        <TableCell>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon">
-                                <MoreHorizontal className="h-4 w-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem asChild>
-                                <Link href={`/org/${orgSlug}/moderator/korisnik/ucenik/${student.id}`}>
-                                  <Eye className="mr-2 h-4 w-4" />
-                                  Pogledaj profil
-                                </Link>
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  handleRemoveStudent(
-                                    student.id,
-                                    `${student.firstName} ${student.lastName}`
-                                  )
-                                }
-                                className="text-red-600 focus:text-red-600"
+          {/* Tabs */}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6">
+              <TabsTrigger value="students">Učenici ({razredStudents.length})</TabsTrigger>
+              <TabsTrigger value="lessons">Lekcije ({razredLessons.length})</TabsTrigger>
+            </TabsList>
+
+            {/* TAB: Učenici */}
+            <TabsContent value="students">
+              <Card>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle>Učenici u razredu</CardTitle>
+                      <CardDescription>Lista svih učenika</CardDescription>
+                    </div>
+                    <Button onClick={() => setIsAddStudentsDialogOpen(true)}>
+                      <Plus className="w-4 h-4 mr-2" />
+                      Dodaj učenike
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {razredStudents.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="text-slate-500 mb-4">Nema učenika u razredu</p>
+                      <Button onClick={() => setIsAddStudentsDialogOpen(true)}>
+                        Dodaj prve učenike
+                      </Button>
+                    </div>
+                  ) : (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-[60px]">#</TableHead>
+                          <TableHead>Ime i prezime</TableHead>
+                          <TableHead>Ime roditelja</TableHead>
+                          <TableHead>Grad</TableHead>
+                          <TableHead className="w-[100px]">Akcije</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {razredStudents.map((student, index) => (
+                          <TableRow key={student.id}>
+                            <TableCell className="font-medium text-slate-500">
+                              {index + 1}
+                            </TableCell>
+                            <TableCell className="font-semibold text-slate-900">
+                              {student.firstName} {student.lastName}
+                            </TableCell>
+                            <TableCell className="text-slate-600">{student.parentName || "N/A"}</TableCell>
+                            <TableCell className="text-slate-600">{student.city || "N/A"}</TableCell>
+                            <TableCell>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="icon">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuItem asChild>
+                                    <Link href={`/org/${orgSlug}/moderator/korisnik/ucenik/${student.id}`}>
+                                      <Eye className="mr-2 h-4 w-4" />
+                                      Pogledaj profil
+                                    </Link>
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      handleRemoveStudent(
+                                        student.id,
+                                        `${student.firstName} ${student.lastName}`
+                                      )
+                                    }
+                                    className="text-red-600 focus:text-red-600"
+                                  >
+                                    <Trash2 className="mr-2 h-4 w-4" />
+                                    Ukloni iz razreda
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* TAB: Lekcije */}
+            <TabsContent value="lessons">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Lekcije za {razred.stepen}. stepen</CardTitle>
+                  <CardDescription>Sve lekcije koje učenici ovog razreda trebaju savladati</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {razredLessons.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="text-slate-500">Nema lekcija za ovaj stepen</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {razredLessons.map((lesson, index) => {
+                        const materialCount = lessonMaterialCounts[lesson.id] || 0;
+                        return (
+                          <div
+                            key={lesson.id}
+                            className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border hover:bg-slate-100 transition-colors"
+                          >
+                            <div className="flex items-center gap-4">
+                              <span className="text-slate-400 font-medium w-8">{index + 1}.</span>
+                              <div className="flex items-center gap-3">
+                                <p className="font-medium text-slate-900">{lesson.title}</p>
+                                {materialCount > 0 && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    <FileText className="w-3 h-3 mr-1" />
+                                    {materialCount}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {materialCount > 0 && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setSelectedLessonForView({ id: lesson.id, title: lesson.title })}
+                                >
+                                  <Eye className="w-4 h-4 mr-1" />
+                                  Pregledaj
+                                </Button>
+                              )}
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setSelectedLessonForAdd({ id: lesson.id, title: lesson.title })}
                               >
-                                <Trash2 className="mr-2 h-4 w-4" />
-                                Ukloni iz razreda
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                                <Plus className="w-4 h-4 mr-1" />
+                                Dodaj materijal
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Material Viewer Dialog */}
+              {selectedLessonForView && organizationId && (
+                <LessonMaterialViewer
+                  lessonId={selectedLessonForView.id}
+                  lessonTitle={selectedLessonForView.title}
+                  isOpen={!!selectedLessonForView}
+                  onClose={() => setSelectedLessonForView(null)}
+                  organizationId={organizationId}
+                  canAddMaterial={true}
+                  uploadedBy={user?.id || ''}
+                />
               )}
-            </CardContent>
-          </Card>
+
+              {/* Add Material Dialog */}
+              {selectedLessonForAdd && organizationId && user && (
+                <AddMaterialDialog
+                  open={!!selectedLessonForAdd}
+                  onOpenChange={(open) => !open && setSelectedLessonForAdd(null)}
+                  lessonId={selectedLessonForAdd.id}
+                  lessonTitle={selectedLessonForAdd.title}
+                  organizationId={organizationId}
+                  uploadedBy={user.id}
+                  onSuccess={() => {
+                    handleMaterialAdded(selectedLessonForAdd.id);
+                    setSelectedLessonForAdd(null);
+                  }}
+                />
+              )}
+            </TabsContent>
+          </Tabs>
 
           {/* Dialog - Uredi razred */}
           <Dialog open={isEditRazredDialogOpen} onOpenChange={setIsEditRazredDialogOpen}>

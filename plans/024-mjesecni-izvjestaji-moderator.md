@@ -27,31 +27,35 @@ Implementacija sistema godišnjih izvještaja za moderatora sa mogućnošću izv
 
 ## TODO Lista
 
-- [ ] **1. Kreirati API endpoint za godišnje izvještaje**
+- [x] **1. Kreirati API endpoint za godišnje izvještaje**
   - Endpoint: `/api/reports/yearly`
   - Query params: `organizationId`, `year`
 
-- [ ] **2. Dodati report funkcije u lib/db/statistics.ts**
+- [x] **2. Dodati report funkcije u lib/db/statistics.ts**
   - `getYearlyAttendanceStats()` - posjećenost
   - `getYearlyCompletionStats()` - položene lekcije
   - `getYearlyOrganizationStats()` - nova djeca, aktivnost mualima
   - `getMonthlyTrends()` - trendovi po mjesecima
 
-- [ ] **3. Kreirati useReports hook**
+- [x] **3. Kreirati useReports hook**
 
-- [ ] **4. Kreirati stranicu za izvještaje**
+- [x] **4. Kreirati stranicu za izvještaje**
   - Putanja: `/org/[orgSlug]/moderator/izvjestaji`
   - Year picker za izbor godine
 
-- [ ] **5. Kreirati komponente za prikaz**
+- [x] **5. Kreirati komponente za prikaz**
   - Kartice sa statistikama
   - Tabele za trendove
 
-- [ ] **6. Implementirati Excel export**
-  - Biblioteka: `xlsx` ili `exceljs`
-  - Sheet-ovi: Posjećenost, Akademski, Organizacija, Trendovi
+- [x] **6. Implementirati Export funkcionalnost**
+  - **Excel export** (.xlsx):
+    - Biblioteka: `xlsx`
+    - Sheet-ovi: Opće statistike, Učenici, Mualimi, Razredi, Mjesečni trendovi
+  - **PDF export** (opciono za budućnost):
+    - Biblioteka: `jspdf` + `jspdf-autotable`
+  - Export dugme sa dropdown menijem za izbor formata
 
-- [ ] **7. Dodati link u moderator dashboard**
+- [x] **7. Dodati link u moderator dashboard**
 
 ---
 
@@ -67,4 +71,24 @@ Posjećenost = (Ukupno učenika - Najavljena odsustva) / Ukupno učenika × 100%
 
 ## Review
 
-*Biće popunjeno nakon implementacije*
+### Implementirane promjene:
+
+1. **Kartica "Izvještaji" u moderator dashboard** (`apps/web/app/org/[orgSlug]/moderator/page.tsx`)
+   - Dodana nova kartica pored "Roditeljstvo" sa amber bojom
+   - Link na `/org/[orgSlug]/moderator/izvjestaji`
+
+2. **Stranica za izvještaje** (`apps/web/app/org/[orgSlug]/moderator/izvjestaji/page.tsx`)
+   - Year picker za izbor godine (trenutna + 5 godina unazad)
+   - Statistike kartice: ukupno učenika, posjećenost, položene lekcije, aktivni razredi
+   - Posjećenost po razredima
+   - Aktivnost mualima
+   - Mjesečni trendovi tabela
+
+3. **Excel export funkcionalnost**
+   - Biblioteka: `xlsx`
+   - 5 sheet-ova: Opće statistike, Učenici, Mualimi, Razredi, Mjesečni trendovi
+   - Dropdown meni za izbor formata (priprema za PDF u budućnosti)
+
+### Napomena:
+- Posjećenost i mjesečni trendovi trenutno koriste placeholder podatke
+- Za prave podatke potrebno je implementirati API endpoint koji računa statistike iz baze

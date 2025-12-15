@@ -15,7 +15,8 @@ export default function StudentViewMualimPage({
 }) {
   const { orgSlug, id } = use(params)
   const router = useRouter()
-  const { user, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, isLoading: authLoading, isAuthenticated, getRoleInOrganization } = useAuth()
+  const userRole = getRoleInOrganization(orgSlug)
   const { getMualimById, loading: mualimLoading } = useMualims({ autoFetch: false })
   const [mualim, setMualim] = useState<Mualim | null>(null)
   const [mualimError, setMualimError] = useState(false)
@@ -27,19 +28,19 @@ export default function StudentViewMualimPage({
   }, [authLoading, isAuthenticated, router])
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated && user?.role && user.role !== "dijete") {
-      router.push(`/org/${orgSlug}/${user.role}`)
+    if (!authLoading && isAuthenticated && userRole && userRole !== "dijete") {
+      router.push(`/org/${orgSlug}/${userRole}`)
     }
-  }, [authLoading, isAuthenticated, user?.role, orgSlug, router])
+  }, [authLoading, isAuthenticated, userRole, orgSlug, router])
 
   // Fetch mualim data
   useEffect(() => {
-    if (isAuthenticated && user?.role === "dijete" && id) {
+    if (isAuthenticated && userRole === "dijete" && id) {
       getMualimById(id)
         .then(data => setMualim(data))
         .catch(() => setMualimError(true))
     }
-  }, [isAuthenticated, user?.role, id, getMualimById])
+  }, [isAuthenticated, userRole, id, getMualimById])
 
   // Loading state
   if (authLoading || mualimLoading) {
@@ -59,7 +60,7 @@ export default function StudentViewMualimPage({
   }
 
   // Wrong role
-  if (user.role !== "dijete") {
+  if (userRole !== "dijete") {
     return null
   }
 

@@ -111,13 +111,13 @@ export default function StepenPage({ params }: PageProps) {
   const avgProgress = studentsByStepen.length > 0
     ? Math.round(
         studentsByStepen.reduce((sum, s) => {
-          return sum + calculateProgressPercentage(s.progress);
+          return sum + calculateProgressPercentage(s.stepen as 1|2|3|4|5, s.progress as Record<string, boolean>);
         }, 0) / studentsByStepen.length
       )
     : 0;
 
   const completedCount = studentsByStepen.filter(s => {
-    return calculateProgressPercentage(s.progress) === 100;
+    return calculateProgressPercentage(s.stepen as 1|2|3|4|5, s.progress as Record<string, boolean>) === 100;
   }).length;
 
   // Handler za dodavanje plana
@@ -269,7 +269,7 @@ export default function StepenPage({ params }: PageProps) {
                         </TableRow>
                       ) : (
                         filteredStudents.map((student, index) => {
-                          const studentProgress = calculateProgressPercentage(student.progress);
+                          const studentProgress = calculateProgressPercentage(student.stepen as 1|2|3|4|5, student.progress as Record<string, boolean>);
 
                           return (
                             <TableRow key={student.id}>

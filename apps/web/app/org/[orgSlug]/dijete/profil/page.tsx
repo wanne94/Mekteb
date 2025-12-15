@@ -7,41 +7,57 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
-import { useStudents, Student } from "@/hooks/useStudents"
+import { Student } from "@/hooks/useStudents"
 import { useNotes } from "@/hooks/useNotes"
 import { Header } from "@/components/layout/Header"
 import { formatDistanceToNow } from "date-fns"
 import { bs } from "date-fns/locale"
 import { toast } from "sonner"
+import { apiClient } from "@/lib/api/client"
 
 export default function StudentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = use(params);
-  const { session, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const [student, setStudent] = useState<Student | null>(null);
+  const [studentLoading, setStudentLoading] = useState(true);
 
-  const { getStudentById, loading: studentLoading } = useStudents({ autoFetch: false });
+  const userId = user?.id;
 
-  // Fetch student data
+  // Fetch student data by userId (same as dashboard)
   useEffect(() => {
     async function fetchStudent() {
-      if (session?.studentId && session?.organizationId) {
-        try {
-          const data = await getStudentById(session.studentId, session.organizationId);
-          setStudent(data);
-        } catch (error) {
-          console.error('Error fetching student:', error);
-        }
+      if (!organizationId || !userId) {
+        setStudentLoading(false);
+        return;
+      }
+
+      try {
+        setStudentLoading(true);
+        const data = await apiClient.get<Student>(
+          `/students?organizationId=${organizationId}&userId=${userId}`
+        );
+        setStudent(data);
+      } catch (error) {
+        console.error('Error fetching student:', error);
+      } finally {
+        setStudentLoading(false);
       }
     }
-    fetchStudent();
-  }, [session?.studentId, session?.organizationId, getStudentById]);
+
+    if (!authLoading) {
+      fetchStudent();
+    }
+  }, [authLoading, organizationId, userId]);
+
+  const studentId = student?.id || '';
 
   // Fetch notes for student
   const { notes, markAsRead, loading: notesLoading } = useNotes({
-    organizationId: session?.organizationId || '',
-    studentId: session?.studentId || '',
+    organizationId: organizationId || '',
+    studentId: studentId || '',
     isPrivate: false, // samo javne napomene za učenika
-    autoFetch: !!session?.organizationId && !!session?.studentId,
+    autoFetch: !!organizationId && !!studentId,
   });
 
   // Filter unread notes
@@ -103,11 +119,10 @@ export default function StudentProfilePage({ params }: { params: Promise<{ orgSl
       <>
         <Header
           role="dijete"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          userName={user?.name || user?.email}
+          userEmail={user?.email}
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -125,9 +140,8 @@ export default function StudentProfilePage({ params }: { params: Promise<{ orgSl
     <>
       <Header
         role="dijete"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={user?.name || user?.email}
+        userEmail={user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

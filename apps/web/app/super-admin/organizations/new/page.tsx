@@ -38,14 +38,40 @@ export default function NewOrganizationPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const response = await fetch('/api/organizations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          slug: formData.slug,
+          city: formData.city || undefined,
+          country: formData.country || undefined,
+          address: formData.address || undefined,
+          phone: formData.phone || undefined,
+          email: formData.email || undefined,
+          website: formData.website || undefined,
+          settings: {
+            language: formData.language,
+            timezone: formData.timezone,
+          },
+        }),
+      });
 
-    // TODO: Add actual API call to create organization
-    console.log('Creating organization:', formData);
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error?.message || 'Greška pri kreiranju organizacije');
+      }
 
-    // Redirect back to organizations list
-    router.push('/super-admin/organizations');
+      // Redirect back to organizations list
+      router.push('/super-admin/organizations');
+    } catch (error) {
+      console.error('Error creating organization:', error);
+      alert(error instanceof Error ? error.message : 'Došlo je do greške pri kreiranju organizacije');
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (field: string, value: string) => {

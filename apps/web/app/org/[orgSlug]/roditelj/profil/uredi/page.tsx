@@ -14,18 +14,21 @@ import { Header } from "@/components/layout/Header"
 export default function EditParentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const { session, isLoading: authLoading } = useAuth();
+  const { session, isLoading: authLoading, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const [parent, setParent] = useState<Parent | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
 
-  const { getParentById, updateParent, loading: parentLoading } = useParents({ autoFetch: false });
+  const { getParentByUserId, updateParent, loading: parentLoading } = useParents({ autoFetch: false });
 
   // Fetch parent data
   useEffect(() => {
     async function fetchParent() {
-      if (session?.parentId && session?.organizationId) {
+      // TODO: Koristimo user.id umjesto parentId jer parentId ne postoji u session
+      const userId = session?.user?.id;
+      if (userId && organizationId) {
         try {
-          const data = await getParentById(session.parentId, session.organizationId);
+          const data = await getParentByUserId(userId, organizationId);
           setParent(data);
         } catch (error) {
           console.error('Error fetching parent:', error);
@@ -33,7 +36,7 @@ export default function EditParentProfilePage({ params }: { params: Promise<{ or
       }
     }
     fetchParent();
-  }, [session?.parentId, session?.organizationId, getParentById]);
+  }, [session?.user?.id, organizationId, getParentByUserId]);
 
   const isLoading = authLoading || parentLoading;
 
@@ -56,11 +59,10 @@ export default function EditParentProfilePage({ params }: { params: Promise<{ or
       <>
         <Header
           role="parent"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          userName={session?.user?.name}
+          userEmail={session?.user?.email}
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -75,10 +77,10 @@ export default function EditParentProfilePage({ params }: { params: Promise<{ or
   }
 
   const handleProfileDataSubmit = async (data: ParentProfileData) => {
-    if (!session?.parentId || !session?.organizationId) return;
+    if (!parent?.id || !organizationId) return;
 
     try {
-      await updateParent(session.parentId, data, session.organizationId);
+      await updateParent(parent.id, data, organizationId);
       setShowSuccess(true);
       setTimeout(() => {
         router.push(`/org/${orgSlug}/roditelj`);
@@ -89,10 +91,10 @@ export default function EditParentProfilePage({ params }: { params: Promise<{ or
   }
 
   const handleProfileImageSubmit = async (imageUrl: string) => {
-    if (!session?.parentId || !session?.organizationId) return;
+    if (!parent?.id || !organizationId) return;
 
     try {
-      await updateParent(session.parentId, { profileImage: imageUrl }, session.organizationId);
+      await updateParent(parent.id, { profileImage: imageUrl }, organizationId);
       setShowSuccess(true);
       setTimeout(() => {
         router.push(`/org/${orgSlug}/roditelj`);
@@ -110,9 +112,8 @@ export default function EditParentProfilePage({ params }: { params: Promise<{ or
     <>
       <Header
         role="parent"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={session?.user?.name}
+        userEmail={session?.user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -159,7 +160,7 @@ export default function EditParentProfilePage({ params }: { params: Promise<{ or
                   firstName: parent.firstName,
                   lastName: parent.lastName,
                   email: parent.email,
-                  phone: parent.phone,
+                  phone: parent.phone || '',
                 }}
                 onSubmit={handleProfileDataSubmit}
                 onCancel={handleCancel}

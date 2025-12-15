@@ -1,9 +1,13 @@
 {
-  "buildCommand": "cd apps/web && npm run build",
+  "buildCommand": "cd apps/web && npx prisma migrate deploy && npx prisma generate && npm run build",
   "installCommand": "npm install",
   "framework": "nextjs",
   "outputDirectory": "apps/web/.next",
-  "headers": [
+  "public": true,
+  "env": {
+    "PRISMA_GENERATE_DATAPROXY": "true"
+  },
+    "headers": [
     {
       "source": "/(.*)",
       "headers": [

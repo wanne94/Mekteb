@@ -22,6 +22,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { useLanguage } from "@/lib/contexts/LanguageContext"
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher"
 
 type UserRole = "moderator" | "mualim" | "parent" | "dijete"
 
@@ -33,8 +35,8 @@ interface NavLink {
 
 interface HeaderProps {
   role: UserRole
-  userName?: string
-  userEmail?: string
+  userName?: string | null
+  userEmail?: string | null
   unreadMessagesCount?: number
   orgSlug: string
 }
@@ -42,6 +44,7 @@ interface HeaderProps {
 export function Header({ role, userName, userEmail, unreadMessagesCount = 0, orgSlug }: HeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
+  const { t, locale, setLocale } = useLanguage()
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
   const [mounted, setMounted] = React.useState(false)
 
@@ -51,20 +54,19 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
 
   const navigationByRole: Record<UserRole, NavLink[]> = {
     moderator: [
-      { id: "moderator-dashboard", href: `/org/${orgSlug}/moderator`, label: "Dashboard" },
-      { id: "moderator-razredi", href: `/org/${orgSlug}/moderator/razredi`, label: "Razredi" },
-      { id: "moderator-predmeti", href: `/org/${orgSlug}/moderator/predmeti`, label: "Predmeti" },
-      { id: "moderator-roditeljstvo", href: `/org/${orgSlug}/moderator/roditeljstvo`, label: "Roditeljstvo" },
+      { id: "moderator-dashboard", href: `/org/${orgSlug}/moderator`, label: t('header.dashboard') as string },
+      { id: "moderator-razredi", href: `/org/${orgSlug}/moderator/razredi`, label: t('header.classes') as string },
+      { id: "moderator-roditeljstvo", href: `/org/${orgSlug}/moderator/roditeljstvo`, label: t('header.parenting') as string },
     ],
     mualim: [
-      { id: "mualim-dashboard", href: `/org/${orgSlug}/mualim`, label: "Dashboard" },
+      { id: "mualim-dashboard", href: `/org/${orgSlug}/mualim`, label: t('header.dashboard') as string },
     ],
     parent: [
-      { id: "parent-dashboard", href: `/org/${orgSlug}/roditelj`, label: "Dashboard" },
-      { id: "parent-poruke", href: `/org/${orgSlug}/roditelj/poruka/nova`, label: "Poruke" },
+      { id: "parent-dashboard", href: `/org/${orgSlug}/roditelj`, label: t('header.dashboard') as string },
+      { id: "parent-poruke", href: `/org/${orgSlug}/roditelj/poruka/nova`, label: t('header.messages') as string },
     ],
     dijete: [
-      { id: "student-dashboard", href: `/org/${orgSlug}/dijete`, label: "Dashboard" },
+      { id: "student-dashboard", href: `/org/${orgSlug}/dijete`, label: t('header.dashboard') as string },
     ],
   }
 
@@ -127,15 +129,15 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
           <Link href={getRoleBasePath()} className="flex items-center gap-2">
             <div className="relative h-12 w-12 flex items-center justify-center">
               <Image
-                src="/mekteb-logo.jpg"
+                src="/mekteb-logo.png"
                 alt="Mekteb Logo"
                 width={48}
                 height={48}
-                className="object-contain rounded-md"
+                className="object-contain"
                 priority
               />
             </div>
-            <span className="font-bold text-lg text-primary hidden sm:block">Mekteb</span>
+            <span className="font-bold text-lg text-primary hidden sm:block">{t('header.mekteb')}</span>
           </Link>
         </div>
 
@@ -158,6 +160,9 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
 
         {/* Desktop User Menu */}
         <div className="hidden md:flex items-center gap-4">
+          {/* Language Switcher */}
+          <LanguageSwitcher currentLocale={locale} onLocaleChange={setLocale} />
+
           {/* Messages Notification Icon */}
           {showMessagesIcon && (
             <Link href={getMessagesPath()} className="relative">
@@ -205,17 +210,17 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href={`${getRoleBasePath()}/profil`}>Profil</Link>
+                <Link href={`${getRoleBasePath()}/profil`}>{t('header.profile')}</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href={`${getRoleBasePath()}/postavke`}>Postavke</Link>
+                <Link href={`${getRoleBasePath()}/postavke`}>{t('header.settings')}</Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-red-600 cursor-pointer"
                 onClick={handleLogout}
               >
-                Odjavi se
+                {t('header.logout')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -223,6 +228,9 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
 
         {/* Mobile Menu */}
         <div className="flex md:hidden items-center gap-2">
+          {/* Language Switcher - Mobile */}
+          <LanguageSwitcher currentLocale={locale} onLocaleChange={setLocale} />
+
           {/* Messages Notification Icon - Mobile */}
           {showMessagesIcon && (
             <Link href={getMessagesPath()} className="relative">
@@ -271,17 +279,17 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href={`${getRoleBasePath()}/profil`}>Profil</Link>
+                <Link href={`${getRoleBasePath()}/profil`}>{t('header.profile')}</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <Link href={`${getRoleBasePath()}/postavke`}>Postavke</Link>
+                <Link href={`${getRoleBasePath()}/postavke`}>{t('header.settings')}</Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-red-600 cursor-pointer"
                 onClick={handleLogout}
               >
-                Odjavi se
+                {t('header.logout')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -304,12 +312,12 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
                     d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
                   />
                 </svg>
-                <span className="sr-only">Otvori menu</span>
+                <span className="sr-only">{t('header.openMenu')}</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="left">
               <SheetHeader>
-                <SheetTitle>Mekteb</SheetTitle>
+                <SheetTitle>{t('header.mekteb')}</SheetTitle>
               </SheetHeader>
               <nav className="flex flex-col gap-4 mt-6">
                 {navLinks.map((link) => (

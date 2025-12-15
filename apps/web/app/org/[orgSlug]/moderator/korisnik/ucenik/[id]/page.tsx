@@ -108,7 +108,7 @@ export default function ModeratorViewStudentPage({
 
   // Transform student data to match ViewStudentProfile expectations
   const studentForView = {
-    id: parseInt(student.id) || 0,
+    id: student.id,
     firstName: student.firstName,
     lastName: student.lastName,
     parentName: student.parentName || "",
@@ -117,7 +117,7 @@ export default function ModeratorViewStudentPage({
     phone: student.phone || "",
     profileImage: student.profileImage || "",
     stepen: student.stepen,
-    mualimId: student.mualimId ? parseInt(student.mualimId) : undefined,
+    mualimId: student.mualimId ?? undefined,
   }
 
   return (

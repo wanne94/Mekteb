@@ -30,6 +30,7 @@ import { getStepenLabel } from "@/lib/constants";
 import { calculateProgressPercentage } from "@/lib/utils/progress";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { School, Users, TrendingUp } from "lucide-react";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 interface ClassesTabProps {
   classes: Razred[];
@@ -49,6 +50,7 @@ export function ClassesTab({
   onClassCreated,
   onClassUpdated,
 }: ClassesTabProps) {
+  const { t } = useLanguage();
   const { createRazred, updateRazred, deleteRazred } = useRazredi({
     organizationId,
     mualimId,
@@ -70,7 +72,7 @@ export function ClassesTab({
 
   const handleCreateClass = async () => {
     if (!newClassName || !newClassStepen) {
-      toast.error("Molimo popunite sva polja!");
+      toast.error(t("classesPage.fillAllFields"));
       return;
     }
 
@@ -85,7 +87,7 @@ export function ClassesTab({
         mualimId,
       });
 
-      toast.success(`Razred "${newClassName}" uspješno kreiran!`);
+      toast.success(String(t("classesPage.createSuccess")).replace("{name}", newClassName));
 
       // Reset i zatvori dialog
       setNewClassName("");
@@ -95,8 +97,8 @@ export function ClassesTab({
       // Notify parent component
       onClassCreated?.();
     } catch (error) {
-      toast.error("Greška pri kreiranju razreda", {
-        description: error instanceof Error ? error.message : "Pokušajte ponovo",
+      toast.error(t("classesPage.createError"), {
+        description: error instanceof Error ? error.message : t("toast.tryAgain"),
       });
     } finally {
       setIsCreating(false);
@@ -112,7 +114,7 @@ export function ClassesTab({
 
   const handleUpdateClass = async () => {
     if (!editingClass || !editClassName || !editClassStepen) {
-      toast.error("Molimo popunite sva polja!");
+      toast.error(t("classesPage.fillAllFields"));
       return;
     }
 
@@ -125,7 +127,7 @@ export function ClassesTab({
         stepen,
       });
 
-      toast.success(`Razred "${editClassName}" uspješno ažuriran!`);
+      toast.success(String(t("classesPage.updateSuccess")).replace("{name}", editClassName));
 
       // Reset i zatvori dialog
       setIsEditDialogOpen(false);
@@ -134,8 +136,8 @@ export function ClassesTab({
       // Notify parent component
       onClassUpdated?.();
     } catch (error) {
-      toast.error("Greška pri ažuriranju razreda", {
-        description: error instanceof Error ? error.message : "Pokušajte ponovo",
+      toast.error(t("classesPage.updateError"), {
+        description: error instanceof Error ? error.message : t("toast.tryAgain"),
       });
     } finally {
       setIsUpdating(false);
@@ -147,45 +149,45 @@ export function ClassesTab({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold">Moji razredi</h2>
-          <p className="text-muted-foreground">Upravljanje razredima i učenicima</p>
+          <h2 className="text-2xl font-bold">{t("classesPage.myClasses")}</h2>
+          <p className="text-muted-foreground">{t("classesPage.classManagement")}</p>
         </div>
         <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
           <DialogTrigger asChild>
             <Button>
               <School className="w-4 h-4 mr-2" />
-              Kreiraj novi razred
+              {t("classesPage.createNewClass")}
             </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Kreiraj novi razred</DialogTitle>
+              <DialogTitle>{t("classesPage.createDialog.title")}</DialogTitle>
               <DialogDescription>
-                Unesite naziv i stepen za novi razred
+                {t("classesPage.createDialog.description")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>
-                <Label htmlFor="class-name">Naziv razreda</Label>
+                <Label htmlFor="class-name">{t("classesPage.classNameLabel")}</Label>
                 <Input
                   id="class-name"
-                  placeholder="npr. Razred A"
+                  placeholder={String(t("classesPage.classNamePlaceholder"))}
                   value={newClassName}
                   onChange={(e) => setNewClassName(e.target.value)}
                 />
               </div>
               <div>
-                <Label htmlFor="class-stepen">Stepen</Label>
+                <Label htmlFor="class-stepen">{t("classesPage.levelLabel")}</Label>
                 <Select value={newClassStepen} onValueChange={setNewClassStepen}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Odaberi stepen" />
+                    <SelectValue placeholder={String(t("classesPage.levelPlaceholder"))} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="1">I Stepen</SelectItem>
-                    <SelectItem value="2">II Stepen</SelectItem>
-                    <SelectItem value="3">III Stepen</SelectItem>
-                    <SelectItem value="4">IV Stepen</SelectItem>
-                    <SelectItem value="5">V Stepen</SelectItem>
+                    <SelectItem value="1">{t("classesPage.levelOptions.1")}</SelectItem>
+                    <SelectItem value="2">{t("classesPage.levelOptions.2")}</SelectItem>
+                    <SelectItem value="3">{t("classesPage.levelOptions.3")}</SelectItem>
+                    <SelectItem value="4">{t("classesPage.levelOptions.4")}</SelectItem>
+                    <SelectItem value="5">{t("classesPage.levelOptions.5")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -196,10 +198,10 @@ export function ClassesTab({
                 onClick={() => setIsCreateDialogOpen(false)}
                 disabled={isCreating}
               >
-                Otkaži
+                {t("classesPage.cancel")}
               </Button>
               <Button onClick={handleCreateClass} disabled={isCreating}>
-                {isCreating ? "Kreiram..." : "Kreiraj razred"}
+                {isCreating ? t("classesPage.creating") : t("classesPage.createClass")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -210,11 +212,11 @@ export function ClassesTab({
       {classes.length === 0 ? (
         <EmptyState
           icon={School}
-          title="Nema kreiranih razreda"
-          description="Kreirajte svoj prvi razred da biste počeli sa radom"
+          title={String(t("classesPage.emptyTitle"))}
+          description={String(t("classesPage.emptyDescription"))}
           action={
             <Button onClick={() => setIsCreateDialogOpen(true)}>
-              Kreiraj prvi razred
+              {t("classesPage.createFirstClass")}
             </Button>
           }
         />
@@ -228,7 +230,7 @@ export function ClassesTab({
               studentCount > 0
                 ? Math.round(
                     (razred.razredStudents || []).reduce((sum, rs) => {
-                      return sum + calculateProgressPercentage(rs.student.progress);
+                      return sum + calculateProgressPercentage(rs.student.stepen as 1|2|3|4|5, rs.student.progress as Record<string, boolean>);
                     }, 0) / studentCount
                   )
                 : 0;
@@ -253,14 +255,14 @@ export function ClassesTab({
                     <div className="flex items-center gap-2 p-2 bg-slate-50 rounded">
                       <Users className="w-4 h-4 text-blue-600" />
                       <div>
-                        <p className="text-xs text-muted-foreground">Učenici</p>
+                        <p className="text-xs text-muted-foreground">{t("classesPage.students")}</p>
                         <p className="text-sm font-semibold">{studentCount}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 p-2 bg-slate-50 rounded">
                       <TrendingUp className="w-4 h-4 text-green-600" />
                       <div>
-                        <p className="text-xs text-muted-foreground">Napredak</p>
+                        <p className="text-xs text-muted-foreground">{t("classesPage.progressLabel")}</p>
                         <p className="text-sm font-semibold">{avgProgress}%</p>
                       </div>
                     </div>
@@ -269,7 +271,7 @@ export function ClassesTab({
                   {/* Progress bar */}
                   <div>
                     <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                      <span>Prosječan napredak razreda</span>
+                      <span>{t("classesPage.avgProgress")}</span>
                       <span>{avgProgress}%</span>
                     </div>
                     <Progress value={avgProgress} className="h-2" />
@@ -283,11 +285,11 @@ export function ClassesTab({
                       className="flex-1"
                       onClick={() => handleOpenEditDialog(razred)}
                     >
-                      Uredi
+                      {t("classesPage.edit")}
                     </Button>
                     <Button asChild variant="default" size="sm" className="flex-1">
                       <Link href={`/org/${orgSlug}/mualim/razred/${razred.id}`}>
-                        Detalji
+                        {t("classesPage.details")}
                       </Link>
                     </Button>
                   </div>
@@ -302,12 +304,12 @@ export function ClassesTab({
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Uredi razred</DialogTitle>
-            <DialogDescription>Ažurirajte naziv i stepen razreda</DialogDescription>
+            <DialogTitle>{t("classesPage.editDialog.title")}</DialogTitle>
+            <DialogDescription>{t("classesPage.editDialog.description")}</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="edit-class-name">Naziv razreda</Label>
+              <Label htmlFor="edit-class-name">{t("classesPage.classNameLabel")}</Label>
               <Input
                 id="edit-class-name"
                 value={editClassName}
@@ -315,17 +317,17 @@ export function ClassesTab({
               />
             </div>
             <div>
-              <Label htmlFor="edit-class-stepen">Stepen</Label>
+              <Label htmlFor="edit-class-stepen">{t("classesPage.levelLabel")}</Label>
               <Select value={editClassStepen} onValueChange={setEditClassStepen}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Odaberi stepen" />
+                  <SelectValue placeholder={String(t("classesPage.levelPlaceholder"))} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">I Stepen</SelectItem>
-                  <SelectItem value="2">II Stepen</SelectItem>
-                  <SelectItem value="3">III Stepen</SelectItem>
-                  <SelectItem value="4">IV Stepen</SelectItem>
-                  <SelectItem value="5">V Stepen</SelectItem>
+                  <SelectItem value="1">{t("classesPage.levelOptions.1")}</SelectItem>
+                  <SelectItem value="2">{t("classesPage.levelOptions.2")}</SelectItem>
+                  <SelectItem value="3">{t("classesPage.levelOptions.3")}</SelectItem>
+                  <SelectItem value="4">{t("classesPage.levelOptions.4")}</SelectItem>
+                  <SelectItem value="5">{t("classesPage.levelOptions.5")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -336,10 +338,10 @@ export function ClassesTab({
               onClick={() => setIsEditDialogOpen(false)}
               disabled={isUpdating}
             >
-              Otkaži
+              {t("classesPage.cancel")}
             </Button>
             <Button onClick={handleUpdateClass} disabled={isUpdating}>
-              {isUpdating ? "Sačuvavam..." : "Sačuvaj promjene"}
+              {isUpdating ? t("classesPage.saving") : t("classesPage.saveChanges")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -12,17 +12,21 @@ import { Header } from "@/components/layout/Header"
 export default function EditStudentProfileImagePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const router = useRouter()
-  const { session, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, getOrganizationIdBySlug } = useAuth();
+  const organizationId = getOrganizationIdBySlug(orgSlug);
   const [student, setStudent] = useState<Student | null>(null);
+
+  // TODO: studentId treba dohvatiti iz memberships ili API-ja
+  const studentId = (user as { studentId?: string } | null)?.studentId || '';
 
   const { getStudentById, updateStudent, loading: studentLoading } = useStudents({ autoFetch: false });
 
   // Fetch student data
   useEffect(() => {
     async function fetchStudent() {
-      if (session?.studentId && session?.organizationId) {
+      if (studentId && organizationId) {
         try {
-          const data = await getStudentById(session.studentId, session.organizationId);
+          const data = await getStudentById(studentId, organizationId);
           setStudent(data);
         } catch (error) {
           console.error('Error fetching student:', error);
@@ -30,7 +34,7 @@ export default function EditStudentProfileImagePage({ params }: { params: Promis
       }
     }
     fetchStudent();
-  }, [session?.studentId, session?.organizationId, getStudentById]);
+  }, [studentId, organizationId, getStudentById]);
 
   const isLoading = authLoading || studentLoading;
 
@@ -55,11 +59,10 @@ export default function EditStudentProfileImagePage({ params }: { params: Promis
       <>
         <Header
           role="dijete"
-          userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-          userEmail={session?.email}
-        
-        orgSlug={orgSlug}
-      />
+          userName={user?.name || user?.email}
+          userEmail={user?.email}
+          orgSlug={orgSlug}
+        />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
           <div className="max-w-2xl mx-auto">
             <Card>
@@ -74,10 +77,10 @@ export default function EditStudentProfileImagePage({ params }: { params: Promis
   }
 
   const handleSubmit = async (imageUrl: string) => {
-    if (!session?.studentId) return;
+    if (!studentId) return;
 
     try {
-      await updateStudent(session.studentId, { profileImage: imageUrl });
+      await updateStudent(studentId, { profileImage: imageUrl });
       setShowSuccess(true);
       // Redirect to student dashboard after 1.5 seconds
       setTimeout(() => {
@@ -96,9 +99,8 @@ export default function EditStudentProfileImagePage({ params }: { params: Promis
     <>
       <Header
         role="dijete"
-        userName={session ? `${session.firstName} ${session.lastName}` : undefined}
-        userEmail={session?.email}
-      
+        userName={user?.name || user?.email}
+        userEmail={user?.email}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">

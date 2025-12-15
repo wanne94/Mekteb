@@ -12,12 +12,13 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useMualims } from "@/hooks/useMualims"
-import { useAuth } from "@/hooks/useAuth"
 import { stepenNames } from "@/lib/constants"
+import { useLanguage } from "@/lib/contexts/LanguageContext"
 
 interface CreateClassFormProps {
   onSubmit: (data: ClassFormData) => void
   onCancel: () => void
+  organizationId?: string
 }
 
 export interface ClassFormData {
@@ -26,9 +27,9 @@ export interface ClassFormData {
   mualimId: number
 }
 
-export function CreateClassForm({ onSubmit, onCancel }: CreateClassFormProps) {
-  const { organizationId } = useAuth()
+export function CreateClassForm({ onSubmit, onCancel, organizationId }: CreateClassFormProps) {
   const { mualims } = useMualims({ organizationId: organizationId || undefined })
+  const { t } = useLanguage()
 
   const [formData, setFormData] = React.useState<ClassFormData>({
     naziv: "",
@@ -51,10 +52,10 @@ export function CreateClassForm({ onSubmit, onCancel }: CreateClassFormProps) {
 
     // Obavezna polja
     if (!formData.naziv.trim()) {
-      newErrors.naziv = "Naziv razreda je obavezan"
+      newErrors.naziv = t('forms.classNameRequired') as string
     }
     if (!formData.stepen || formData.stepen < 1 || formData.stepen > 5) {
-      newErrors.stepen = "Stepen mora biti između 1 i 5"
+      newErrors.stepen = t('forms.stepenRange') as string
     }
     // Mualim nije obavezan - može biti 0 (bez mualima)
 
@@ -74,17 +75,17 @@ export function CreateClassForm({ onSubmit, onCancel }: CreateClassFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* SEKCIJA: Podaci o razredu */}
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-slate-900">Podaci o razredu</h3>
+        <h3 className="text-lg font-semibold text-slate-900">{t('forms.classData')}</h3>
 
         <div className="space-y-2">
           <Label htmlFor="naziv">
-            Naziv razreda <span className="text-red-500">*</span>
+            {t('forms.className')} <span className="text-red-500">*</span>
           </Label>
           <Input
             id="naziv"
             value={formData.naziv}
             onChange={(e) => handleChange("naziv", e.target.value)}
-            placeholder="npr. Razred A - Početnici"
+            placeholder={t('forms.classNamePlaceholder') as string}
           />
           {errors.naziv && (
             <p className="text-sm text-red-600">{errors.naziv}</p>
@@ -94,14 +95,14 @@ export function CreateClassForm({ onSubmit, onCancel }: CreateClassFormProps) {
         <div className="grid md:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="stepen">
-              Stepen <span className="text-red-500">*</span>
+              {t('forms.stepen')} <span className="text-red-500">*</span>
             </Label>
             <Select
               value={formData.stepen.toString()}
               onValueChange={(value) => handleChange("stepen", parseInt(value) as 1 | 2 | 3 | 4 | 5)}
             >
               <SelectTrigger id="stepen">
-                <SelectValue placeholder="Izaberi stepen" />
+                <SelectValue placeholder={t('forms.selectStepen') as string} />
               </SelectTrigger>
               <SelectContent>
                 {[1, 2, 3, 4, 5].map((stepen) => (
@@ -118,17 +119,17 @@ export function CreateClassForm({ onSubmit, onCancel }: CreateClassFormProps) {
 
           <div className="space-y-2">
             <Label htmlFor="mualim">
-              Mualim <span className="text-slate-500">(opcionalno)</span>
+              {t('forms.mualim')} <span className="text-slate-500">({t('common.optional')})</span>
             </Label>
             <Select
               value={formData.mualimId.toString()}
               onValueChange={(value) => handleChange("mualimId", parseInt(value))}
             >
               <SelectTrigger id="mualim">
-                <SelectValue placeholder="Izaberi mualima" />
+                <SelectValue placeholder={t('forms.selectMualim') as string} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="0">Bez mualima (dodijeliti kasnije)</SelectItem>
+                <SelectItem value="0">{t('forms.noMualim')}</SelectItem>
                 {mualims.map((mualim) => (
                   <SelectItem key={mualim.id} value={mualim.id}>
                     {mualim.firstName} {mualim.lastName}
@@ -146,10 +147,10 @@ export function CreateClassForm({ onSubmit, onCancel }: CreateClassFormProps) {
       {/* Dugmad */}
       <div className="flex justify-end gap-3 pt-4">
         <Button type="button" variant="outline" onClick={onCancel}>
-          Otkaži
+          {t('common.cancel')}
         </Button>
         <Button type="submit">
-          Kreiraj razred
+          {t('forms.createClass')}
         </Button>
       </div>
     </form>

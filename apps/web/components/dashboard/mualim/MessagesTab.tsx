@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,7 +40,8 @@ interface MessageWithUser {
   title: string;
   content: string;
   read: boolean;
-  createdAt: string;
+  createdAt: string | Date;
+  organizationId?: string;
   fromUser?: {
     id: string;
     firstName: string;
@@ -80,9 +81,15 @@ export function MessagesTab({ mualimId, organizationId }: MessagesTabProps) {
   const [replyError, setReplyError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Razdvoji primljene i poslane poruke
-  const receivedMessages = allMessages.filter((m) => m.toUserId === userId);
-  const sentMessages = allMessages.filter((m) => m.fromUserId === userId);
+  // Razdvoji primljene i poslane poruke (memoizirano da izbjegnemo infinite loop)
+  const receivedMessages = useMemo(
+    () => allMessages.filter((m) => m.toUserId === userId),
+    [allMessages, userId]
+  );
+  const sentMessages = useMemo(
+    () => allMessages.filter((m) => m.fromUserId === userId),
+    [allMessages, userId]
+  );
 
   // Primijeni filter na primljene poruke
   useEffect(() => {
@@ -150,6 +157,8 @@ export function MessagesTab({ mualimId, organizationId }: MessagesTabProps) {
     try {
       // Pošalji novu poruku kao odgovor
       await sendMessage({
+        organizationId,
+        fromUserId: userId,
         toUserId: selectedMessage.fromUserId,
         title: `Re: ${selectedMessage.title}`,
         content: replyContent.trim(),

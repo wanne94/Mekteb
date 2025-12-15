@@ -10,10 +10,12 @@ import { useNotes } from "@/hooks/useNotes";
 import { Header } from "@/components/layout/Header";
 import { formatDateFull } from "@/lib/utils/dateUtils";
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
+import { AvailableQuizzes } from "@/components/quiz/AvailableQuizzes";
 import { formatDistanceToNow } from "date-fns";
-import { bs } from "date-fns/locale";
+import { bs, de } from "date-fns/locale";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api/client";
+import { useLanguage } from "@/lib/contexts/LanguageContext";
 
 // Tipovi
 interface Mualim {
@@ -54,11 +56,20 @@ interface StudentData {
 
 export default function DijetePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
+  const { t, locale } = useLanguage();
+  const dateLocale = locale === "de" ? de : bs;
   const { user, isLoading, getOrganizationIdBySlug } = useAuth();
 
   const [studentData, setStudentData] = useState<StudentData | null>(null);
   const [dataLoading, setDataLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [lessonsWithMaterials, setLessonsWithMaterials] = useState<Array<{
+    id: string;
+    title: string;
+    stepen: number;
+    orderIndex: number;
+    materialsCount: number;
+  }>>([]);
 
   const organizationId = getOrganizationIdBySlug(orgSlug);
   const userId = user?.id;
@@ -79,7 +90,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
         setStudentData(data);
       } catch (err) {
         console.error('Error fetching student data:', err);
-        setError('Greska pri ucitavanju podataka');
+        setError(String(t("dijeteDashboard.loadError")));
       } finally {
         setDataLoading(false);
       }
@@ -89,6 +100,31 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
       fetchStudentData();
     }
   }, [isLoading, organizationId, userId]);
+
+  // Fetch lessons with materials count
+  useEffect(() => {
+    async function fetchLessonsWithMaterials() {
+      if (!organizationId || !studentData?.stepen) return;
+
+      try {
+        const lessons = await apiClient.get<Array<{
+          id: string;
+          title: string;
+          stepen: number;
+          orderIndex: number;
+          materialsCount: number;
+        }>>(`/lessons?stepen=${studentData.stepen}&organizationId=${organizationId}&includeMaterialsCount=true`);
+
+        setLessonsWithMaterials(lessons);
+      } catch (err) {
+        console.error('Error fetching lessons with materials:', err);
+      }
+    }
+
+    if (studentData?.stepen && organizationId) {
+      fetchLessonsWithMaterials();
+    }
+  }, [studentData?.stepen, organizationId]);
 
   // Fetch notes
   const { notes, loading: notesLoading, markAsRead } = useNotes({
@@ -113,9 +149,9 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
   const handleMarkAsRead = async (noteId: string) => {
     try {
       await markAsRead(noteId);
-      toast.success("Napomena oznacena kao procitana");
+      toast.success(String(t("dijeteDashboard.noteMarkedAsRead")));
     } catch {
-      toast.error("Greska pri oznacavanju napomene");
+      toast.error(String(t("dijeteDashboard.noteMarkError")));
     }
   };
 
@@ -135,12 +171,12 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
   const getCategoryLabel = (category: string) => {
     switch (category) {
       case "progress":
-        return "Napredak";
+        return String(t("dijeteDashboard.categoryProgress"));
       case "behavior":
-        return "Ponasanje";
+        return String(t("dijeteDashboard.categoryBehavior"));
       case "general":
       default:
-        return "Opcenito";
+        return String(t("dijeteDashboard.categoryGeneral"));
     }
   };
 
@@ -155,7 +191,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-slate-600">Ucitavanje...</p>
+            <p className="text-slate-600">{t("common.loading")}</p>
           </div>
         </div>
       </>
@@ -182,7 +218,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
         <Header role="dijete" orgSlug={orgSlug} />
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
           <div className="text-center">
-            <p className="text-slate-600">Ucenik nije pronadjen</p>
+            <p className="text-slate-600">{t("dijeteDashboard.studentNotFound")}</p>
           </div>
         </div>
       </>
@@ -193,8 +229,8 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
     <>
       <Header
         role="dijete"
-        userName={user ? `${user.name}` : undefined}
-        userEmail={user?.email}
+        userName={user?.name || undefined}
+        userEmail={user?.email || undefined}
         orgSlug={orgSlug}
       />
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
@@ -203,59 +239,72 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
           <div className="mb-8 flex justify-between items-start">
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                Selam alejkum, {studentData.firstName}!
+                {String(t("dijeteDashboard.greeting")).replace("{name}", studentData.firstName)}
               </h1>
               <p className="text-slate-600">
                 {formatDateFull(new Date().toISOString())}
               </p>
             </div>
             <Button asChild variant="outline">
-              <Link href="/">Nazad</Link>
+              <Link href="/">{t("common.back")}</Link>
             </Button>
           </div>
         </div>
 
         {/* SEKCIJA: MOJ NAPREDAK */}
         <div className="mb-12 max-w-7xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Moj napredak</h2>
+          <h2 className="text-2xl font-bold text-slate-900 mb-6">{t("dijeteDashboard.myProgress")}</h2>
           <ProgressByStepen
             stepen={studentData.stepen as 1 | 2 | 3 | 4}
             progress={studentData.progress as never}
             isEditable={false}
             studentName={`${studentData.firstName} ${studentData.lastName}`}
+            lessonsWithMaterials={lessonsWithMaterials}
+            organizationId={organizationId || undefined}
           />
         </div>
+
+        {/* SEKCIJA: KVIZOVI */}
+        {organizationId && studentData.id && (
+          <div className="mb-12 max-w-7xl mx-auto">
+            <AvailableQuizzes
+              organizationId={organizationId}
+              studentId={studentData.id}
+              orgSlug={orgSlug}
+            />
+          </div>
+        )}
 
         {/* SEKCIJA: MOJ RAZRED */}
         {razred && (
           <div className="mb-12 max-w-7xl mx-auto">
-            <h2 className="text-2xl font-bold text-slate-900 mb-6">Moj razred</h2>
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">{t("dijeteDashboard.myClass")}</h2>
 
             <div className="grid md:grid-cols-2 gap-6">
               {/* Informacije o razredu */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Osnovne informacije</CardTitle>
+                  <CardTitle className="text-lg">{t("dijeteDashboard.basicInfo")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <p className="text-sm text-slate-600 mb-1">Naziv razreda</p>
+                    <p className="text-sm text-slate-600 mb-1">{t("dijeteDashboard.className")}</p>
                     <p className="font-semibold text-lg">{razred.naziv}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-slate-600 mb-1">Stepen</p>
+                    <p className="text-sm text-slate-600 mb-1">{t("dijeteDashboard.level")}</p>
                     <Badge variant="secondary" className="text-base">
-                      {razred.stepen}. stepen
+                      {razred.stepen}. {t("dijeteDashboard.levelSuffix")}
                     </Badge>
                   </div>
                   {mualim && (
                     <div>
-                      <p className="text-sm text-slate-600 mb-1">Mualim</p>
+                      <p className="text-sm text-slate-600 mb-1">{t("dijeteDashboard.mualim")}</p>
                       <p className="font-semibold">{mualim.firstName} {mualim.lastName}</p>
                     </div>
                   )}
                   <div>
-                    <p className="text-sm text-slate-600 mb-1">Ukupno ucenika</p>
+                    <p className="text-sm text-slate-600 mb-1">{t("dijeteDashboard.totalStudents")}</p>
                     <p className="font-semibold">{razred.razredStudents?.length || 0}</p>
                   </div>
                 </CardContent>
@@ -264,8 +313,8 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
               {/* Ucenici u razredu */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-lg">Moji drugovi ({classmatesData.length})</CardTitle>
-                  <CardDescription>Ucenici koji uce sa mnom</CardDescription>
+                  <CardTitle className="text-lg">{t("dijeteDashboard.myClassmates")} ({classmatesData.length})</CardTitle>
+                  <CardDescription>{t("dijeteDashboard.classmatesDesc")}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {classmatesData.length > 0 ? (
@@ -280,7 +329,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
                               {classmate.firstName} {classmate.lastName}
                             </p>
                             <p className="text-sm text-slate-600">
-                              {classmate.stepen}. stepen
+                              {classmate.stepen}. {t("dijeteDashboard.levelSuffix")}
                             </p>
                           </div>
                         </div>
@@ -288,7 +337,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
                     </div>
                   ) : (
                     <p className="text-slate-600 text-center py-4">
-                      Trenutno si jedini ucenik u ovom razredu
+                      {t("dijeteDashboard.onlyStudent")}
                     </p>
                   )}
                 </CardContent>
@@ -302,10 +351,10 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
           <div className="mb-12 max-w-7xl mx-auto">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-slate-900">
-                Napomene od mualima
+                {t("dijeteDashboard.notesFromMualim")}
               </h2>
               <Badge variant="destructive" className="text-lg">
-                {unreadNotes.length} {unreadNotes.length === 1 ? "nova" : "novih"}
+                {unreadNotes.length} {unreadNotes.length === 1 ? t("dijeteDashboard.newSingle") : t("dijeteDashboard.newPlural")}
               </Badge>
             </div>
 
@@ -313,7 +362,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
               {unreadNotes.map((note) => {
                 const timeAgo = formatDistanceToNow(new Date(note.createdAt), {
                   addSuffix: true,
-                  locale: bs,
+                  locale: dateLocale,
                 });
 
                 return (
@@ -331,7 +380,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
                             </CardDescription>
                           </div>
                         </div>
-                        <Badge variant="default">Novo</Badge>
+                        <Badge variant="default">{t("dijeteDashboard.new")}</Badge>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -343,7 +392,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
                         variant="outline"
                         className="w-full sm:w-auto"
                       >
-                        Oznaciti kao procitano
+                        {t("dijeteDashboard.markAsRead")}
                       </Button>
                     </CardContent>
                   </Card>

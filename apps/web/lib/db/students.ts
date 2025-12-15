@@ -35,7 +35,7 @@ export interface UpdateStudentInput {
   profileImage?: string;
   stepen?: number;
   mualimId?: string;
-  parentId?: string;
+  parentId?: string | null;
   progress?: Record<string, unknown>;
   badges?: unknown[];
   notes?: string;
@@ -117,9 +117,9 @@ export async function getStudentById(
           razred: true,
         },
       },
-      subjectCompletions: {
+      lessonCompletions: {
         include: {
-          subject: true,
+          lesson: true,
           mualim: true,
         },
       },
@@ -148,8 +148,8 @@ export async function createStudent(
       stepen: data.stepen,
       mualimId: data.mualimId,
       parentId: data.parentId,
-      progress: data.progress,
-      badges: data.badges || [],
+      progress: data.progress as Prisma.InputJsonValue,
+      badges: (data.badges || []) as Prisma.InputJsonValue,
       notes: data.notes,
     },
   });
@@ -168,9 +168,18 @@ export async function updateStudent(
     throw createError.notFound('Student', id);
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const updateData: any = { ...data };
+  if (data.progress) {
+    updateData.progress = data.progress as Prisma.InputJsonValue;
+  }
+  if (data.badges) {
+    updateData.badges = data.badges as Prisma.InputJsonValue;
+  }
+
   return prisma.student.update({
     where: { id },
-    data,
+    data: updateData,
   });
 }
 
@@ -206,7 +215,7 @@ export async function updateStudentProgress(
 
   return prisma.student.update({
     where: { id },
-    data: { progress },
+    data: { progress: progress as Prisma.InputJsonValue },
   });
 }
 
@@ -239,9 +248,9 @@ export async function getStudentByUserId(
           },
         },
       },
-      subjectCompletions: {
+      lessonCompletions: {
         include: {
-          subject: true,
+          lesson: true,
           mualim: true,
         },
       },
@@ -252,7 +261,7 @@ export async function getStudentByUserId(
 /**
  * Dohvati statistiku za organizaciju
  */
-export async function getStudentStats(organizationId: string) {
+export async function getOrganizationStudentStats(organizationId: string) {
   const total = await prisma.student.count({
     where: { organizationId },
   });

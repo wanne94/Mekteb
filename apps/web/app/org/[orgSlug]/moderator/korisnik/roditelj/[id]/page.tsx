@@ -15,7 +15,8 @@ export default function ModeratorViewParentPage({
 }) {
   const { orgSlug, id } = use(params)
   const router = useRouter()
-  const { user, isLoading: authLoading, isAuthenticated } = useAuth()
+  const { user, isLoading: authLoading, isAuthenticated, getRoleInOrganization } = useAuth()
+  const userRole = getRoleInOrganization(orgSlug)
   const { getParentById, loading: parentLoading } = useParents({ autoFetch: false })
   const [parent, setParent] = useState<Parent | null>(null)
   const [parentError, setParentError] = useState(false)
@@ -27,19 +28,19 @@ export default function ModeratorViewParentPage({
   }, [authLoading, isAuthenticated, router])
 
   useEffect(() => {
-    if (!authLoading && isAuthenticated && user?.role && user.role !== "moderator") {
-      router.push(`/org/${orgSlug}/${user.role}`)
+    if (!authLoading && isAuthenticated && userRole && userRole !== "moderator") {
+      router.push(`/org/${orgSlug}/${userRole}`)
     }
-  }, [authLoading, isAuthenticated, user?.role, orgSlug, router])
+  }, [authLoading, isAuthenticated, userRole, orgSlug, router])
 
   // Fetch parent data
   useEffect(() => {
-    if (isAuthenticated && user?.role === "moderator" && id) {
+    if (isAuthenticated && userRole === "moderator" && id) {
       getParentById(id)
         .then(data => setParent(data))
         .catch(() => setParentError(true))
     }
-  }, [isAuthenticated, user?.role, id, getParentById])
+  }, [isAuthenticated, userRole, id, getParentById])
 
   // Loading state
   if (authLoading || parentLoading) {
@@ -59,7 +60,7 @@ export default function ModeratorViewParentPage({
   }
 
   // Wrong role
-  if (user.role !== "moderator") {
+  if (userRole !== "moderator") {
     return null
   }
 
@@ -91,7 +92,7 @@ export default function ModeratorViewParentPage({
 
   // Transform parent data to match ViewParentProfile expectations
   const parentForView = {
-    id: parseInt(parent.id) || 0,
+    id: parent.id,
     firstName: parent.firstName,
     lastName: parent.lastName,
     email: parent.email,

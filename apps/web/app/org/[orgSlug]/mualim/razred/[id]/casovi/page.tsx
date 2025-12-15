@@ -23,7 +23,21 @@ export default function CasoviHistoryPage({ params }: PageProps) {
   const [razredId, setRazredId] = useState<string | null>(null);
   const [sessions] = useState<ClassSession[]>([]); // TODO: Replace with useSessions hook when implemented
 
-  const { organizationId } = useAuth();
+  const { getOrganizationIdBySlug } = useAuth();
+
+  const [razred, setRazred] = useState<Awaited<ReturnType<typeof getRazredById>> | null>(null);
+  const [organizationId, setOrganizationId] = useState<string | null>(null);
+
+  // Resolve params first
+  useEffect(() => {
+    params.then(({ orgSlug: slug, id }) => {
+      setOrgSlug(slug);
+      setRazredId(id);
+      const orgId = getOrganizationIdBySlug(slug);
+      setOrganizationId(orgId);
+    });
+  }, [params, getOrganizationIdBySlug]);
+
   const { getRazredById, loading: razrediLoading } = useRazredi({
     organizationId: organizationId || undefined,
     autoFetch: false
@@ -32,19 +46,16 @@ export default function CasoviHistoryPage({ params }: PageProps) {
     organizationId: organizationId || undefined
   });
 
-  const [razred, setRazred] = useState<Awaited<ReturnType<typeof getRazredById>> | null>(null);
-
+  // Load razred when organizationId is available
   useEffect(() => {
-    params.then(async ({ orgSlug: slug, id }) => {
-      setOrgSlug(slug);
-      setRazredId(id);
-
-      if (organizationId) {
-        const loadedRazred = await getRazredById(id, organizationId);
+    async function loadRazred() {
+      if (organizationId && razredId) {
+        const loadedRazred = await getRazredById(razredId, organizationId);
         setRazred(loadedRazred);
       }
-    });
-  }, [params, organizationId, getRazredById]);
+    }
+    loadRazred();
+  }, [organizationId, razredId, getRazredById]);
 
   const formatDate = (date: Date) => {
     return new Date(date).toLocaleDateString('bs-BA', {

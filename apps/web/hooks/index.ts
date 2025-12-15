@@ -45,14 +45,6 @@ export type {
   CreateLessonCompletionInput,
 } from './useLessons';
 
-// Data hooks - Completions
-export { useCompletions } from './useCompletions';
-export type {
-  UseCompletionsOptions,
-  UseCompletionsReturn,
-  CreateCompletionInput,
-} from './useCompletions';
-
 // Data hooks - Students
 export { useStudents } from './useStudents';
 export type { Student } from './useStudents';
@@ -92,3 +84,24 @@ export type {
   UseOdsustvaReturn,
   CreateOdsustvoInput,
 } from './useOdsustva';
+
+// Data hooks - Quizzes
+export { useQuizzes } from './useQuizzes';
+export type {
+  UseQuizzesOptions,
+  UseQuizzesReturn,
+  CreateQuizInput,
+  CreateQuestionInput,
+  QuizWithDetails,
+  LeaderboardEntry,
+  AttemptWithDetails,
+} from './useQuizzes';
+
+// Data hooks - Holidays
+export { useHolidays } from './useHolidays';
+export type {
+  UseHolidaysOptions,
+  UseHolidaysReturn,
+  CreateHolidayInput,
+  UpdateHolidayInput,
+} from './useHolidays';

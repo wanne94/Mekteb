@@ -13,27 +13,23 @@ import {
   Settings
 } from 'lucide-react';
 import { useOrganizations } from '@/hooks/useOrganizations';
-import { useUsers } from '@/hooks/useUsers';
-import { useStatistics } from '@/hooks/useStatistics';
 
 export default function SuperAdminDashboard() {
   // Hooks za podatke
   const { organizations, loading: orgsLoading } = useOrganizations();
-  const { users, loading: usersLoading } = useUsers();
-  const { statistics, loading: statsLoading } = useStatistics();
 
   // Calculate global statistics
-  const totalOrganizations = organizations.filter(org => org.status === 'active').length;
-  const totalUsers = users.length;
+  const totalOrganizations = (organizations || []).filter(org => org.status === 'active').length;
 
   // Placeholder counts - trebat će implementirati kroz API
-  const moderatorCount = statistics?.moderators || 0;
-  const mualimiCount = statistics?.mualims || 0;
-  const parentsCount = statistics?.parents || 0;
-  const studentsCount = statistics?.students || 0;
+  const totalUsers = 0;
+  const moderatorCount = 0;
+  const mualimiCount = 0;
+  const parentsCount = 0;
+  const studentsCount = 0;
 
   // Get organization stats - za sada placeholder
-  const orgStats = organizations.map(org => ({
+  const orgStats = (organizations || []).map(org => ({
     ...org,
     stats: {
       students: 0,
@@ -43,7 +39,7 @@ export default function SuperAdminDashboard() {
     }
   }));
 
-  if (orgsLoading || usersLoading) {
+  if (orgsLoading || !organizations) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 flex items-center justify-center">
         <div className="text-center">
