@@ -1,0 +1,77 @@
+# Test: RODITELJ Djeca List
+# ==========================
+# Verifies the children list screen works correctly
+#
+# Steps:
+# 1. Login as parent
+# 2. Navigate to Djeca tab
+# 3. Verify search input
+# 4. Verify children list
+# 5. Test search functionality
+#
+# Tags: roditelj, djeca, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Navigate to Djeca tab
+- tapOn:
+    text: "Djeca"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      text: "djece ukupno"
+    timeout: 5000
+
+# Verify header
+- assertVisible:
+    text: "Djeca"
+
+# Verify list scroll container
+- assertVisible:
+    id: "djeca-list-scroll"
+
+# Verify search input exists
+- assertVisible:
+    id: "djeca-search-input"
+
+# Verify search placeholder
+- assertVisible:
+    text: "Pretrazi djecu..."
+
+# Test search functionality
+- tapOn:
+    id: "djeca-search-input"
+
+- inputText: "Amir"
+
+# Wait for search results
+- extendedWaitUntil:
+    visible:
+      text: "Amir"
+    timeout: 3000
+
+# Clear search
+- tapOn:
+    id: "djeca-search-input"
+
+- eraseText: 4
+
+# Verify list is restored
+- scroll:
+    direction: UP
+    duration: 200
+
+# Verify we're still on Djeca screen
+- assertVisible:
+    text: "Djeca"

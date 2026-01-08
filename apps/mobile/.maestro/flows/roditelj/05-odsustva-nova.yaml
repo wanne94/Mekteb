@@ -1,0 +1,68 @@
+# Test: RODITELJ Create New Odsustvo
+# ====================================
+# Verifies creating a new absence works correctly
+#
+# Steps:
+# 1. Login as parent
+# 2. Navigate to Odsustva tab
+# 3. Tap FAB to create new
+# 4. Verify create form is shown
+# 5. Fill in form fields
+# 6. Submit (or cancel)
+#
+# Note: This test may need adjustment based on actual form implementation
+#
+# Tags: roditelj, odsustva, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Navigate to Odsustva tab
+- tapOn:
+    text: "Odsustva"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      id: "fab-novo-odsustvo"
+    timeout: 5000
+
+# Tap FAB to create new odsustvo
+- tapOn:
+    id: "fab-novo-odsustvo"
+
+# Wait for create form to appear
+- extendedWaitUntil:
+    visible:
+      text: ".*odsustvo.*"
+    timeout: 5000
+    optional: true
+
+# Verify we're on the create screen
+# Check for form elements
+- assertVisible:
+    text: ".*Dijete.*"
+    optional: true
+
+- assertVisible:
+    text: ".*Datum.*"
+    optional: true
+
+# Navigate back without submitting (to avoid test data pollution)
+- back
+
+# Verify we're back on Odsustva list
+- assertVisible:
+    text: "Odsustva"
+
+- assertVisible:
+    id: "odsustva-list-scroll"

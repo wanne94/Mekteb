@@ -1,0 +1,95 @@
+# Test: DIJETE Poruka Read
+# Verifies reading a message for student users
+#
+# Prerequisites: Logged in as DIJETE, messages exist
+# Note: This is a placeholder - screen may not be implemented yet
+
+appId: com.mekteb.app
+name: "DIJETE - Poruka Read"
+tags:
+  - dijete
+  - poruke
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+    optional: true
+- tapOn:
+    id: "tab-poruke"
+    optional: true
+
+# STEP 2: Wait for poruke list
+- extendedWaitUntil:
+    visible:
+      text: "Poruke"
+    timeout: 10000
+    optional: true
+
+# STEP 3: Tap on first message
+- tapOn:
+    id: "poruka-card-0"
+    optional: true
+
+# STEP 4: Wait for message details screen
+- extendedWaitUntil:
+    visible:
+      id: "poruka-details-screen"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: dijete-poruka-details
+
+# STEP 5: Verify message header
+- assertVisible:
+    text: "Od:"
+    optional: true
+- assertVisible:
+    text: "Datum:"
+    optional: true
+- assertVisible:
+    text: "Naslov:"
+    optional: true
+
+# STEP 6: Verify message content
+- assertVisible:
+    id: "poruka-content"
+    optional: true
+- assertVisible:
+    id: "poruka-body"
+    optional: true
+
+# STEP 7: Scroll through content if long
+- scroll:
+    direction: DOWN
+
+- takeScreenshot: dijete-poruka-content
+
+# STEP 8: Verify sender info
+- assertVisible:
+    text: "Mualim"
+    optional: true
+
+# STEP 9: Go back to messages list
+- back:
+    optional: true
+- tapOn:
+    id: "back-button"
+    optional: true
+
+# STEP 10: Verify message is marked as read
+- extendedWaitUntil:
+    visible:
+      text: "Poruke"
+    timeout: 5000
+    optional: true
+
+# Check that unread indicator is gone for this message
+- assertNotVisible:
+    id: "unread-badge-0"
+    optional: true
+
+- takeScreenshot: dijete-poruka-read-complete

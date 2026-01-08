@@ -1,0 +1,55 @@
+# Test: DIJETE Poruka Details
+# ============================
+# Verifies message detail screen works correctly
+#
+# Steps:
+# 1. Login as student
+# 2. Navigate to Poruke tab
+# 3. Tap on first message (if available)
+# 4. Verify message details
+# 5. Navigate back
+#
+# Note: This test depends on having messages in the system
+#
+# Tags: dijete, poruke, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      text: "Poruke"
+    timeout: 5000
+
+# Scroll through messages list
+- scroll:
+    direction: DOWN
+    duration: 300
+
+# Check if there are any message cards to tap
+# This is optional as there might be no messages
+- tapOn:
+    text: ".*mualim.*"
+    optional: true
+
+# If message detail opened, wait briefly then go back
+- back:
+    optional: true
+
+# Verify we're on Poruke screen or back on it
+- assertVisible:
+    text: "Poruke"

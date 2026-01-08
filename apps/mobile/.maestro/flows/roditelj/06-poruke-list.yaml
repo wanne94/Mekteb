@@ -1,0 +1,69 @@
+# Test: RODITELJ Poruke List
+# ===========================
+# Verifies the messages list screen works correctly
+#
+# Steps:
+# 1. Login as parent
+# 2. Navigate to Poruke tab
+# 3. Verify header with unread count
+# 4. Verify child filter (if multiple children)
+# 5. Verify FAB for new message
+# 6. Test pull-to-refresh
+#
+# Tags: roditelj, poruke, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      text: "Poruke"
+    timeout: 5000
+
+# Verify header
+- assertVisible:
+    text: "Poruke"
+
+# Verify unread count is shown (may be 0)
+- assertVisible:
+    text: "neprocitanih"
+
+# Verify scroll container
+- assertVisible:
+    id: "poruke-list-scroll"
+
+# If child filter exists (for parents with multiple children)
+- assertVisible:
+    id: "child-filter"
+    optional: true
+
+# Verify FAB for new message
+- assertVisible:
+    id: "fab-nova-poruka"
+
+# Test pull-to-refresh
+- scroll:
+    direction: DOWN
+    duration: 300
+
+- scroll:
+    direction: UP
+    duration: 500
+
+# Verify still on Poruke screen
+- assertVisible:
+    text: "Poruke"

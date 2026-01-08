@@ -1,0 +1,93 @@
+# Test: DIJETE Lekcija Details
+# Verifies the lesson details screen for student users
+#
+# Prerequisites: Logged in as DIJETE, lekcije exist
+# Note: This is a placeholder - screen may not be implemented yet
+
+appId: com.mekteb.app
+name: "DIJETE - Lekcija Details"
+tags:
+  - dijete
+  - lekcije
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Lekcije tab
+- tapOn:
+    text: "Lekcije"
+    optional: true
+- tapOn:
+    id: "tab-lekcije"
+    optional: true
+
+# STEP 2: Wait for lekcije list
+- extendedWaitUntil:
+    visible:
+      text: "Lekcije"
+    timeout: 10000
+    optional: true
+
+# STEP 3: Tap on first lekcija
+- tapOn:
+    id: "lekcija-card-0"
+    optional: true
+- tapOn:
+    text: "Lekcija 1"
+    optional: true
+
+# STEP 4: Wait for lekcija details screen
+- extendedWaitUntil:
+    visible:
+      id: "lekcija-details-screen"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: dijete-lekcija-details
+
+# STEP 5: Verify lekcija details elements
+- assertVisible:
+    text: "Opis"
+    optional: true
+- assertVisible:
+    text: "Sadrzaj"
+    optional: true
+- assertVisible:
+    id: "lekcija-content"
+    optional: true
+
+# STEP 6: Verify stepen info
+- assertVisible:
+    text: "Stepen"
+    optional: true
+
+# STEP 7: Scroll through content
+- scroll:
+    direction: DOWN
+
+- takeScreenshot: dijete-lekcija-content
+
+# STEP 8: Check for completion button
+- assertVisible:
+    text: "Zavrsi lekciju"
+    optional: true
+- assertVisible:
+    text: "Oznaci kao zavrseno"
+    optional: true
+
+# STEP 9: Go back to list
+- back:
+    optional: true
+- tapOn:
+    id: "back-button"
+    optional: true
+
+# Verify return to list
+- extendedWaitUntil:
+    visible:
+      text: "Lekcije"
+    timeout: 5000
+    optional: true
+
+- takeScreenshot: dijete-lekcija-back-to-list

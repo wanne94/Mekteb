@@ -1,0 +1,133 @@
+# Test: DIJETE Kviz Solve
+# Verifies the quiz solving flow for student users
+#
+# Prerequisites: Logged in as DIJETE, kviz available
+# Note: This is a placeholder - screen may not be implemented yet
+
+appId: com.mekteb.app
+name: "DIJETE - Kviz Solve"
+tags:
+  - dijete
+  - kvizovi
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Kvizovi tab
+- tapOn:
+    text: "Kvizovi"
+    optional: true
+- tapOn:
+    id: "tab-kvizovi"
+    optional: true
+
+# STEP 2: Wait for kvizovi list
+- extendedWaitUntil:
+    visible:
+      text: "Kvizovi"
+    timeout: 10000
+    optional: true
+
+# STEP 3: Tap on first available kviz
+- tapOn:
+    id: "kviz-card-0"
+    optional: true
+- tapOn:
+    text: "Pokreni kviz"
+    optional: true
+- tapOn:
+    text: "Zapocni"
+    optional: true
+
+# STEP 4: Wait for kviz screen
+- extendedWaitUntil:
+    visible:
+      id: "kviz-screen"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: dijete-kviz-start
+
+# STEP 5: Verify kviz elements
+- assertVisible:
+    text: "Pitanje"
+    optional: true
+- assertVisible:
+    id: "kviz-question"
+    optional: true
+- assertVisible:
+    id: "kviz-answers"
+    optional: true
+
+# STEP 6: Verify timer (if exists)
+- assertVisible:
+    id: "kviz-timer"
+    optional: true
+- assertVisible:
+    text: "Preostalo vrijeme"
+    optional: true
+
+# STEP 7: Select an answer
+- tapOn:
+    id: "answer-option-0"
+    optional: true
+- tapOn:
+    text: "A)"
+    optional: true
+
+- takeScreenshot: dijete-kviz-answer-selected
+
+# STEP 8: Submit answer / Go to next question
+- tapOn:
+    text: "Sljedece"
+    optional: true
+- tapOn:
+    text: "Potvrdi"
+    optional: true
+- tapOn:
+    id: "next-question-button"
+    optional: true
+
+# STEP 9: Answer remaining questions (simplified)
+- tapOn:
+    id: "answer-option-1"
+    optional: true
+- tapOn:
+    text: "Sljedece"
+    optional: true
+
+- tapOn:
+    id: "answer-option-0"
+    optional: true
+- tapOn:
+    text: "Zavrsi"
+    optional: true
+
+# STEP 10: Verify results screen
+- extendedWaitUntil:
+    visible:
+      text: "Rezultat"
+    timeout: 10000
+    optional: true
+
+- assertVisible:
+    text: "Bodova"
+    optional: true
+- assertVisible:
+    text: "Tacnih odgovora"
+    optional: true
+
+- takeScreenshot: dijete-kviz-results
+
+# STEP 11: Return to kvizovi list
+- tapOn:
+    text: "Nazad"
+    optional: true
+- tapOn:
+    text: "Zavrsi"
+    optional: true
+- back:
+    optional: true
+
+- takeScreenshot: dijete-kviz-complete

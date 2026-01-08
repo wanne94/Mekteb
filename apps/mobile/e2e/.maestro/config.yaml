@@ -1,0 +1,33 @@
+# Maestro Project Configuration
+# https://maestro.mobile.dev/
+
+# Flows directory
+flows:
+  - ../flows
+
+# Default app ID
+appId: com.mekteb.app
+
+# Flow execution settings
+executionOrder:
+  continueOnFailure: false
+
+# Tags for filtering tests
+tags:
+  smoke:
+    - smoke-test.yaml
+  dijete:
+    - flows/dijete/**
+    - flows/auth/login-dijete.yaml
+  roditelj:
+    - flows/roditelj/**
+    - flows/auth/login-roditelj.yaml
+  auth:
+    - flows/auth/**
+
+# Environment variables
+env:
+  DIJETE_EMAIL: amir.student@mekteb.app
+  DIJETE_PASSWORD: student123
+  RODITELJ_EMAIL: mustafa.parent@mekteb.app
+  RODITELJ_PASSWORD: roditelj123

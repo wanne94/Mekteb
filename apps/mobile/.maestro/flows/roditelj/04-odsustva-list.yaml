@@ -1,0 +1,78 @@
+# Test: RODITELJ Odsustva List
+# =============================
+# Verifies the absences list screen works correctly
+#
+# Steps:
+# 1. Login as parent
+# 2. Navigate to Odsustva tab
+# 3. Verify stats row
+# 4. Verify filter tabs
+# 5. Test status filters
+# 6. Verify FAB button
+#
+# Tags: roditelj, odsustva, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Navigate to Odsustva tab
+- tapOn:
+    text: "Odsustva"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      text: "ukupno"
+    timeout: 5000
+
+# Verify header
+- assertVisible:
+    text: "Odsustva"
+
+# Verify scroll container
+- assertVisible:
+    id: "odsustva-list-scroll"
+
+# Verify stats row
+- assertVisible:
+    text: "Na cekanju"
+
+- assertVisible:
+    text: "Odobreno"
+
+- assertVisible:
+    text: "Odbijeno"
+
+# Verify filter tabs
+- assertVisible:
+    id: "filter-all"
+
+- assertVisible:
+    text: "Svi"
+
+# Test filter - tap on "Na cekanju" filter
+- tapOn:
+    id: "filter-PENDING"
+
+# Wait for filter to apply
+- extendedWaitUntil:
+    visible:
+      text: "Svi"
+    timeout: 2000
+
+# Switch back to all
+- tapOn:
+    id: "filter-all"
+
+# Verify FAB button for creating new odsustvo
+- assertVisible:
+    id: "fab-novo-odsustvo"

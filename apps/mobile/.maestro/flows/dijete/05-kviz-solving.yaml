@@ -1,0 +1,63 @@
+# Test: DIJETE Quiz Solving Flow
+# ================================
+# Verifies the quiz solving functionality
+#
+# Steps:
+# 1. Login as student
+# 2. Navigate to Kvizovi tab
+# 3. Filter by "Novi" quizzes
+# 4. Open first available quiz
+# 5. Verify quiz interface
+#
+# Note: This is a placeholder test - quiz solving screen
+# may not be fully implemented yet
+#
+# Tags: dijete, kvizovi, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Navigate to Kvizovi tab
+- tapOn:
+    text: "Kvizovi"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      text: "Testira svoje znanje kroz kvizove"
+    timeout: 5000
+
+# Filter by new quizzes
+- tapOn:
+    text: "Novi"
+
+# Wait for filter to apply
+- extendedWaitUntil:
+    visible:
+      text: "Svi"
+    timeout: 2000
+
+# Scroll to find quizzes
+- scroll:
+    direction: DOWN
+    duration: 300
+
+# Note: Quiz card tapping would depend on actual quiz data
+# This is a basic visibility test
+
+# Verify the screen is still showing Kvizovi
+- assertVisible:
+    text: "Kvizovi"
+
+# Navigate back to Svi filter
+- tapOn:
+    text: "Svi"

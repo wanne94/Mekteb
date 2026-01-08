@@ -1,0 +1,185 @@
+/**
+ * Centralizovane konstante za mobile aplikaciju
+ * Kopirano iz apps/web/lib/constants.ts za konzistentnost
+ */
+
+// Kratki nazivi stepena (za badge-eve i kompaktne prikaze)
+export const STEPEN_NAMES_SHORT: Record<number, string> = {
+  1: "I Stepen",
+  2: "II Stepen",
+  3: "III Stepen",
+  4: "IV Stepen",
+  5: "V Stepen",
+};
+
+// Detaljni nazivi stepena (za headere i opise)
+export const STEPEN_NAMES_DETAILED: Record<number, string> = {
+  1: "I Stepen - Osnove",
+  2: "II Stepen - Sufara",
+  3: "III Stepen - Hatma",
+  4: "IV Stepen - Tedzvid",
+  5: "V Stepen - Napredni",
+};
+
+// Kompatibilnost sa starim kodom - stepenNames (detaljni)
+export const stepenNames: Record<number, string> = {
+  1: "I stepen - Osnove",
+  2: "II stepen - Sufara",
+  3: "III stepen - Hatma",
+  4: "IV stepen - Ilmihal",
+  5: "V stepen - Hifz",
+};
+
+/**
+ * Helper funkcija za dobijanje naziva stepena
+ * @param stepen - Broj stepena (1-5)
+ * @param detailed - Da li vratiti detaljni naziv (default: false)
+ * @returns Naziv stepena ili fallback vrijednost
+ */
+export function getStepenLabel(stepen: number, detailed = false): string {
+  if (detailed) {
+    return STEPEN_NAMES_DETAILED[stepen] || `${stepen}. Stepen`;
+  }
+  return STEPEN_NAMES_SHORT[stepen] || `${stepen}. Stepen`;
+}
+
+/**
+ * Get total number of items for a stepen
+ */
+export function getTotalItemsForStepen(stepen: 1 | 2 | 3 | 4 | 5): number {
+  switch (stepen) {
+    case 1:
+      return 23; // I Stepen - Osnove
+    case 2:
+      return 28; // II Stepen - SUFARA
+    case 3:
+      return 50; // III Stepen - KUR'AN
+    case 4:
+      return 14; // IV Stepen - TEDZVID
+    case 5:
+      return 0; // V Stepen - Not defined yet
+    default:
+      return 0;
+  }
+}
+
+/**
+ * Get number of completed items from progress object
+ */
+export function getCompletedItemsForStepen(
+  progress: Record<string, boolean>
+): number {
+  return Object.values(progress).filter((value) => value === true).length;
+}
+
+/**
+ * Calculate progress percentage
+ */
+export function calculateProgressPercentage(
+  stepen: 1 | 2 | 3 | 4 | 5,
+  progress: Record<string, boolean> | undefined | null
+): number {
+  if (!progress) return 0;
+  const total = getTotalItemsForStepen(stepen);
+  if (total === 0) return 0;
+
+  const completed = getCompletedItemsForStepen(progress);
+  return Math.round((completed / total) * 100);
+}
+
+// ============================================
+// Mobile-specific Constants
+// ============================================
+
+/**
+ * API endpoints za mobile
+ */
+export const API_ENDPOINTS = {
+  AUTH: {
+    LOGIN: "/mobile/auth/login",
+    VERIFY: "/mobile/auth/verify",
+    LOGOUT: "/mobile/auth/logout",
+  },
+  DIJETE: {
+    PROFILE: "/mobile/dijete/profile",
+    LESSONS: "/mobile/dijete/lessons",
+    PROGRESS: "/mobile/dijete/progress",
+    QUIZ: "/mobile/dijete/quiz",
+    MESSAGES: "/mobile/dijete/messages",
+  },
+  RODITELJ: {
+    PROFILE: "/mobile/roditelj/profile",
+    CHILDREN: "/mobile/roditelj/children",
+    MESSAGES: "/mobile/roditelj/messages",
+    ATTENDANCE: "/mobile/roditelj/attendance",
+    ABSENCE: "/mobile/roditelj/absence",
+  },
+} as const;
+
+/**
+ * Screen names for navigation
+ */
+export const SCREENS = {
+  AUTH: {
+    LOGIN: "/(auth)/login",
+    FORGOT_PASSWORD: "/(auth)/forgot-password",
+  },
+  DIJETE: {
+    HOME: "/(app)/(tabs)",
+    LESSONS: "/(app)/(tabs)/lessons",
+    QUIZ: "/(app)/(tabs)/quiz",
+    PROFILE: "/(app)/(tabs)/profile",
+  },
+  RODITELJ: {
+    HOME: "/(app)/(tabs)",
+    CHILDREN: "/(app)/(tabs)/children",
+    MESSAGES: "/(app)/(tabs)/messages",
+    PROFILE: "/(app)/(tabs)/profile",
+  },
+} as const;
+
+/**
+ * Cache keys for MMKV storage
+ */
+export const CACHE_KEYS = {
+  LESSONS: "cache_lessons",
+  PROGRESS: "cache_progress",
+  MESSAGES: "cache_messages",
+  CHILDREN: "cache_children",
+  LAST_SYNC: "cache_last_sync",
+} as const;
+
+/**
+ * Cache TTL values in milliseconds
+ */
+export const CACHE_TTL = {
+  SHORT: 5 * 60 * 1000, // 5 minutes
+  MEDIUM: 30 * 60 * 1000, // 30 minutes
+  LONG: 60 * 60 * 1000, // 1 hour
+  DAY: 24 * 60 * 60 * 1000, // 24 hours
+} as const;
+
+/**
+ * Colors matching Tailwind config
+ */
+export const COLORS = {
+  primary: {
+    DEFAULT: "#3b82f6",
+    dark: "#2563eb",
+  },
+  secondary: {
+    DEFAULT: "#4f46e5",
+    dark: "#4338ca",
+  },
+  success: "#10b981",
+  warning: "#f59e0b",
+  error: "#ef4444",
+  background: {
+    light: "#f8fafc",
+    dark: "#0f172a",
+  },
+  text: {
+    primary: "#1e293b",
+    secondary: "#64748b",
+  },
+} as const;

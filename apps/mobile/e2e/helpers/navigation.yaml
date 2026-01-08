@@ -1,0 +1,71 @@
+# Helper: Navigation Actions
+# Reusable navigation commands
+
+appId: com.mekteb.app
+---
+
+# This file contains reusable navigation snippets
+# Use runFlow with specific sections
+
+# Navigate to Home tab
+- tapOn:
+    text: "Home"
+    optional: true
+- tapOn:
+    id: "tab-home"
+    optional: true
+
+# Navigate to Lekcije tab
+- tapOn:
+    text: "Lekcije"
+    optional: true
+- tapOn:
+    id: "tab-lekcije"
+    optional: true
+
+# Navigate to Kvizovi tab
+- tapOn:
+    text: "Kvizovi"
+    optional: true
+- tapOn:
+    id: "tab-kvizovi"
+    optional: true
+
+# Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+    optional: true
+- tapOn:
+    id: "tab-poruke"
+    optional: true
+
+# Navigate to Profil tab
+- tapOn:
+    text: "Profil"
+    optional: true
+- tapOn:
+    id: "tab-profil"
+    optional: true
+
+# Navigate to Odsustva tab (RODITELJ only)
+- tapOn:
+    text: "Odsustva"
+    optional: true
+- tapOn:
+    id: "tab-odsustva"
+    optional: true
+
+# Navigate to Djeca tab (RODITELJ only)
+- tapOn:
+    text: "Djeca"
+    optional: true
+- tapOn:
+    id: "tab-djeca"
+    optional: true
+
+# Go back
+- tapOn:
+    id: "back-button"
+    optional: true
+- back:
+    optional: true

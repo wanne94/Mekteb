@@ -1,0 +1,79 @@
+# Test: RODITELJ Dashboard
+# =========================
+# Verifies the parent dashboard displays correctly
+#
+# Steps:
+# 1. Login as parent
+# 2. Verify greeting message
+# 3. Verify quick stats (children count, pending absences)
+# 4. Verify quick actions buttons
+# 5. Verify children list section
+#
+# Tags: roditelj, dashboard, smoke
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Verify dashboard scroll container
+- assertVisible:
+    id: "roditelj-dashboard-scroll"
+
+# Verify parent name is shown
+- assertVisible:
+    text: "Mustafa"
+
+# Verify quick stats section
+- assertVisible:
+    text: "Djece"
+
+- assertVisible:
+    text: "Na cekanju"
+
+# Verify quick actions section
+- assertVisible:
+    text: "Brze akcije"
+
+# Verify quick action buttons with testID
+- assertVisible:
+    id: "quick-action-odsustvo"
+
+- assertVisible:
+    id: "quick-action-poruka"
+
+# Verify quick action labels
+- assertVisible:
+    text: "Najavi odsustvo"
+
+- assertVisible:
+    text: "Poruka mualim-u"
+
+# Verify children section
+- assertVisible:
+    text: "Vasa djeca"
+
+# If there are children, verify "Vidi sve" link
+- assertVisible:
+    text: "Vidi sve"
+    optional: true
+
+# Test pull-to-refresh
+- scroll:
+    direction: DOWN
+    duration: 300
+
+- scroll:
+    direction: UP
+    duration: 500
+
+# Verify still on dashboard
+- assertVisible:
+    id: "roditelj-dashboard-scroll"

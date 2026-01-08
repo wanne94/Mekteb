@@ -1,0 +1,35 @@
+# Test: Login as DIJETE (Student)
+# ================================
+# Verifies that a student can successfully log in
+#
+# Steps:
+# 1. Open app
+# 2. Enter valid credentials
+# 3. Verify dashboard is shown
+#
+# Tags: auth, dijete, smoke
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch app with clean state
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+# Run login helper
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Verify we are on the dashboard
+- assertVisible:
+    text: "Napredak po stepenima"
+
+# Verify quick actions are visible
+- assertVisible:
+    text: "Brze akcije"
+
+# Verify navigation tabs are visible
+- assertVisible:
+    text: "Lekcije"

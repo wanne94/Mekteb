@@ -1,0 +1,68 @@
+# Test: DIJETE Lekcije List
+# ==========================
+# Verifies the lessons list screen works correctly
+#
+# Steps:
+# 1. Login as student
+# 2. Navigate to Lekcije tab
+# 3. Verify filter tabs are visible
+# 4. Verify lessons are displayed
+# 5. Test filter by stepen
+#
+# Tags: dijete, lekcije, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Navigate to Lekcije tab
+- tapOn:
+    text: "Lekcije"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      text: "Odaberi stepen za pregled lekcija"
+    timeout: 5000
+
+# Verify header
+- assertVisible:
+    text: "Lekcije"
+
+# Verify filter tabs are visible
+- assertVisible:
+    text: "Svi"
+
+- assertVisible:
+    text: "I"
+
+- assertVisible:
+    text: "II"
+
+# Test filter - tap on Stepen I
+- tapOn:
+    text: "I"
+
+# Wait for filtered results
+- extendedWaitUntil:
+    visible:
+      text: "I. stepen"
+    timeout: 3000
+
+# Switch back to all
+- tapOn:
+    text: "Svi"
+
+# Wait for all lessons
+- extendedWaitUntil:
+    visible:
+      text: "Odaberi stepen za pregled lekcija"
+    timeout: 3000

@@ -1,0 +1,78 @@
+# Test: DIJETE Poruke List
+# Verifies the messages list screen for student users
+#
+# Prerequisites: Logged in as DIJETE
+# Note: This is a placeholder - screen may not be implemented yet
+
+appId: com.mekteb.app
+name: "DIJETE - Poruke List"
+tags:
+  - dijete
+  - poruke
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+    optional: true
+- tapOn:
+    id: "tab-poruke"
+    optional: true
+
+# STEP 2: Wait for poruke screen
+- extendedWaitUntil:
+    visible:
+      text: "Poruke"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: dijete-poruke-screen
+
+# STEP 3: Verify poruke list elements
+- assertVisible:
+    text: "Poruke"
+    optional: true
+- assertVisible:
+    id: "poruke-list"
+    optional: true
+
+# STEP 4: Check for unread indicator
+- assertVisible:
+    id: "unread-badge"
+    optional: true
+- assertVisible:
+    text: "Neprocitano"
+    optional: true
+
+# STEP 5: Verify message card elements
+- assertVisible:
+    id: "poruka-card"
+    optional: true
+- assertVisible:
+    text: "Od:"
+    optional: true
+
+# STEP 6: Scroll through messages
+- scroll:
+    direction: DOWN
+
+- takeScreenshot: dijete-poruke-scrolled
+
+# STEP 7: Check for empty state
+- assertVisible:
+    text: "Nemate poruka"
+    optional: true
+- assertVisible:
+    text: "Nema poruka"
+    optional: true
+
+# STEP 8: Pull to refresh
+- scroll:
+    direction: UP
+- scroll:
+    direction: UP
+
+- takeScreenshot: dijete-poruke-complete

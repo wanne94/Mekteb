@@ -1,0 +1,71 @@
+# Test: Logout Flow
+# Verifies successful logout from the app
+#
+# Prerequisites: User must be logged in
+
+appId: com.mekteb.app
+name: "Auth - Logout"
+tags:
+  - auth
+  - smoke
+---
+
+# First, login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Profile tab
+- tapOn:
+    text: "Profil"
+    optional: true
+- tapOn:
+    id: "tab-profil"
+    optional: true
+
+# STEP 2: Wait for profile screen
+- extendedWaitUntil:
+    visible:
+      text: "Informacije o profilu"
+    timeout: 10000
+    optional: true
+
+- extendedWaitUntil:
+    visible:
+      text: "Odjavi se"
+    timeout: 10000
+
+- takeScreenshot: logout-profile-screen
+
+# STEP 3: Scroll to logout button if needed
+- scroll:
+    direction: DOWN
+
+# STEP 4: Tap logout button
+- tapOn:
+    text: "Odjavi se"
+
+# STEP 5: Handle confirmation dialog if present
+- tapOn:
+    text: "Da"
+    optional: true
+- tapOn:
+    text: "Potvrdi"
+    optional: true
+- tapOn:
+    text: "OK"
+    optional: true
+
+# STEP 6: Verify return to login screen
+- extendedWaitUntil:
+    visible:
+      text: "Mekteb"
+    timeout: 10000
+
+- assertVisible:
+    text: "Prijavi se"
+
+- takeScreenshot: logout-success
+
+# STEP 7: Verify app state is cleared
+- assertNotVisible:
+    text: "Amir"
+    optional: true

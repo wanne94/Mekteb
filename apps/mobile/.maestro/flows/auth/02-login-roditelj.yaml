@@ -1,0 +1,42 @@
+# Test: Login as RODITELJ (Parent)
+# =================================
+# Verifies that a parent can successfully log in
+#
+# Steps:
+# 1. Open app
+# 2. Enter valid parent credentials
+# 3. Verify parent dashboard is shown
+#
+# Tags: auth, roditelj, smoke
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch app with clean state
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+# Run login helper
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Verify we are on the parent dashboard
+- assertVisible:
+    id: "roditelj-dashboard-scroll"
+
+# Verify quick actions section is visible
+- assertVisible:
+    text: "Brze akcije"
+
+# Verify children section is visible
+- assertVisible:
+    text: "Vasa djeca"
+
+# Verify quick action buttons are available
+- assertVisible:
+    id: "quick-action-odsustvo"
+
+- assertVisible:
+    id: "quick-action-poruka"

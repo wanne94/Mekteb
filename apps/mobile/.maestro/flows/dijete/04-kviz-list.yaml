@@ -1,0 +1,71 @@
+# Test: DIJETE Kvizovi List
+# ==========================
+# Verifies the quizzes list screen works correctly
+#
+# Steps:
+# 1. Login as student
+# 2. Navigate to Kvizovi tab
+# 3. Verify stats cards are visible
+# 4. Verify filter tabs are visible
+# 5. Test status filters
+#
+# Tags: dijete, kvizovi, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Navigate to Kvizovi tab
+- tapOn:
+    text: "Kvizovi"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      text: "Testira svoje znanje kroz kvizove"
+    timeout: 5000
+
+# Verify header
+- assertVisible:
+    text: "Kvizovi"
+
+# Verify stats cards
+- assertVisible:
+    text: "Novi"
+
+- assertVisible:
+    text: "U toku"
+
+- assertVisible:
+    text: "Zavrseni"
+
+# Verify filter tabs
+- assertVisible:
+    text: "Svi"
+
+# Test filter - tap on Novi
+- tapOn:
+    text: "Novi"
+
+# Wait for filter to apply
+- extendedWaitUntil:
+    visible:
+      text: "Svi"
+    timeout: 2000
+
+# Switch back to all
+- tapOn:
+    text: "Svi"
+
+# Verify we can scroll the list
+- scroll:
+    direction: DOWN
+    duration: 300

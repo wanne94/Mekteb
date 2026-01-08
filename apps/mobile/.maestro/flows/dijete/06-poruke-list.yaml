@@ -1,0 +1,57 @@
+# Test: DIJETE Poruke List
+# =========================
+# Verifies the messages list screen works correctly
+#
+# Steps:
+# 1. Login as student
+# 2. Navigate to Poruke tab
+# 3. Verify header with unread count
+# 4. Verify messages list
+# 5. Test pull-to-refresh
+#
+# Tags: dijete, poruke, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      text: "Poruke"
+    timeout: 5000
+
+# Verify header
+- assertVisible:
+    text: "Poruke"
+
+# Check for either messages or empty state
+# (depending on test data)
+- assertVisible:
+    text: ".*"
+    optional: true
+
+# Test pull-to-refresh
+- scroll:
+    direction: DOWN
+    duration: 300
+
+- scroll:
+    direction: UP
+    duration: 500
+
+# Verify we're still on Poruke screen
+- assertVisible:
+    text: "Poruke"

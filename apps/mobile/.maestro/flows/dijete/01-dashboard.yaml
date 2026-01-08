@@ -1,0 +1,59 @@
+# Test: DIJETE Dashboard
+# =======================
+# Verifies the student dashboard displays correctly
+#
+# Steps:
+# 1. Login as student
+# 2. Verify welcome message
+# 3. Verify current stepen progress card
+# 4. Verify progress by stepen section
+# 5. Verify quick actions
+# 6. Verify recent activity section
+#
+# Tags: dijete, dashboard, smoke
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Verify welcome message
+- assertVisible:
+    text: "Selam alejkum"
+
+- assertVisible:
+    text: "Amir"
+
+# Verify current stepen progress section
+- assertVisible:
+    text: "Napredak po stepenima"
+
+# Verify quick actions section
+- assertVisible:
+    text: "Brze akcije"
+
+- assertVisible:
+    text: "Nova lekcija"
+
+- assertVisible:
+    text: "Moji kvizovi"
+
+# Verify recent activity section
+- assertVisible:
+    text: "Nedavne aktivnosti"
+
+# Test pull-to-refresh
+- scroll:
+    direction: DOWN
+    duration: 300
+
+- scroll:
+    direction: UP
+    duration: 500

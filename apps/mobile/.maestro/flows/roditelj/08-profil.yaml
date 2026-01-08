@@ -1,0 +1,107 @@
+# Test: RODITELJ Profil Screen
+# =============================
+# Verifies the parent profile screen works correctly
+#
+# Steps:
+# 1. Login as parent
+# 2. Navigate to Profil tab
+# 3. Verify avatar and name
+# 4. Verify children list
+# 5. Verify settings options
+# 6. Verify logout button is present
+#
+# Tags: roditelj, profil, smoke
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Navigate to Profil tab
+- tapOn:
+    text: "Profil"
+
+# Wait for profile to load
+- extendedWaitUntil:
+    visible:
+      id: "profil-scroll"
+    timeout: 5000
+
+# Verify scroll container
+- assertVisible:
+    id: "profil-scroll"
+
+# Verify parent name and email
+- assertVisible:
+    text: "Mustafa"
+
+- assertVisible:
+    text: "mustafa.parent@mekteb.app"
+
+# Verify children count stat
+- assertVisible:
+    text: "Djece"
+
+# Verify children section
+- assertVisible:
+    text: "Vasa djeca"
+
+# Scroll to settings
+- scroll:
+    direction: DOWN
+    duration: 300
+
+# Verify settings section
+- assertVisible:
+    text: "Postavke"
+
+# Verify settings items with testID
+- assertVisible:
+    id: "settings-notifications"
+
+- assertVisible:
+    id: "settings-privacy"
+
+- assertVisible:
+    id: "settings-help"
+
+- assertVisible:
+    id: "settings-about"
+
+# Verify setting labels
+- assertVisible:
+    text: "Notifikacije"
+
+- assertVisible:
+    text: "Privatnost"
+
+- assertVisible:
+    text: "Pomoc i podrska"
+
+- assertVisible:
+    text: "O aplikaciji"
+
+# Scroll to logout
+- scrollUntilVisible:
+    element:
+      id: "logout-button"
+    direction: DOWN
+    timeout: 3000
+
+# Verify logout button
+- assertVisible:
+    id: "logout-button"
+
+- assertVisible:
+    text: "Odjavi se"
+
+# Verify app version
+- assertVisible:
+    text: "Verzija 1.0.0"

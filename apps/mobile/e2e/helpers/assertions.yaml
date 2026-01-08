@@ -1,0 +1,62 @@
+# Helper: Common Assertions
+# Reusable assertion patterns
+
+appId: com.mekteb.app
+---
+
+# This file documents common assertion patterns
+# These are examples - copy and adapt as needed
+
+# Assert login screen elements
+# - assertVisible:
+#     text: "Mekteb"
+# - assertVisible:
+#     text: "Prijavi se"
+# - assertVisible:
+#     text: "Korisnicko ime"
+# - assertVisible:
+#     text: "Lozinka"
+
+# Assert home screen elements
+# - assertVisible:
+#     text: "Dobrodosli u Mekteb"
+# - assertVisible:
+#     text: "Brze Radnje"
+# - assertVisible:
+#     text: "Statistika"
+
+# Assert profile screen elements
+# - assertVisible:
+#     text: "Informacije o profilu"
+# - assertVisible:
+#     text: "Postavke"
+# - assertVisible:
+#     text: "Odjavi se"
+
+# Assert error messages
+# - assertVisible:
+#     text: "Greska"
+#     optional: true
+# - assertVisible:
+#     text: "Pogresna lozinka"
+#     optional: true
+
+# Assert success messages
+# - assertVisible:
+#     text: "Uspjesno"
+#     optional: true
+
+# Assert loading states
+# - assertVisible:
+#     id: "loading-indicator"
+#     optional: true
+
+# Wait patterns
+# - extendedWaitUntil:
+#     visible:
+#       text: "Target Element"
+#     timeout: 10000
+
+# Not visible assertions
+# - assertNotVisible:
+#     text: "Error Message"

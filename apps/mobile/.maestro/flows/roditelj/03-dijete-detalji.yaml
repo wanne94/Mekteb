@@ -1,0 +1,62 @@
+# Test: RODITELJ Dijete Details
+# ==============================
+# Verifies the child detail screen works correctly
+#
+# Steps:
+# 1. Login as parent
+# 2. Navigate to Djeca tab
+# 3. Tap on first child card
+# 4. Verify child details are displayed
+# 5. Navigate back
+#
+# Tags: roditelj, djeca, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Navigate to Djeca tab
+- tapOn:
+    text: "Djeca"
+
+# Wait for children list to load
+- extendedWaitUntil:
+    visible:
+      id: "djeca-list-scroll"
+    timeout: 5000
+
+# Scroll to ensure children are visible
+- scroll:
+    direction: DOWN
+    duration: 200
+
+# Tap on first child card (Amir)
+- tapOn:
+    text: "Amir"
+
+# Wait for detail screen
+- extendedWaitUntil:
+    visible:
+      text: ".*stepen.*"
+    timeout: 5000
+    optional: true
+
+# Verify child name is shown
+- assertVisible:
+    text: "Amir"
+    optional: true
+
+# Navigate back to list
+- back
+
+# Verify we're back on Djeca list
+- assertVisible:
+    text: "Djeca"

@@ -1,0 +1,68 @@
+# Test: RODITELJ Create New Message
+# ===================================
+# Verifies creating a new message works correctly
+#
+# Steps:
+# 1. Login as parent
+# 2. Navigate to Poruke tab
+# 3. Tap FAB to create new message
+# 4. Verify compose form is shown
+# 5. Cancel without sending
+#
+# Note: This test does not actually send a message
+# to avoid polluting test data
+#
+# Tags: roditelj, poruke, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+# Wait for screen to load
+- extendedWaitUntil:
+    visible:
+      id: "fab-nova-poruka"
+    timeout: 5000
+
+# Tap FAB to create new message
+- tapOn:
+    id: "fab-nova-poruka"
+
+# Wait for compose form to appear
+- extendedWaitUntil:
+    visible:
+      text: ".*poruk.*"
+    timeout: 5000
+    optional: true
+
+# Verify we're on compose screen
+# Check for form elements (recipient selector, message input)
+- assertVisible:
+    text: ".*Primatelj.*"
+    optional: true
+
+- assertVisible:
+    text: ".*Poruka.*"
+    optional: true
+
+# Navigate back without sending
+- back
+
+# Verify we're back on Poruke list
+- assertVisible:
+    text: "Poruke"
+
+- assertVisible:
+    id: "poruke-list-scroll"

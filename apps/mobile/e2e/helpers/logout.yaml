@@ -1,0 +1,45 @@
+# Helper: Logout
+# Reusable flow for logging out from any screen
+
+appId: com.mekteb.app
+---
+
+# Navigate to Profile tab (if tab navigation exists)
+- tapOn:
+    text: "Profil"
+    optional: true
+- tapOn:
+    id: "tab-profil"
+    optional: true
+
+# Wait for profile screen
+- extendedWaitUntil:
+    visible:
+      text: "Informacije o profilu"
+    timeout: 5000
+    optional: true
+
+# Scroll to logout button if needed
+- scroll:
+    direction: DOWN
+
+# Tap logout button
+- tapOn:
+    text: "Odjavi se"
+
+# Confirm logout if dialog appears
+- tapOn:
+    text: "Da"
+    optional: true
+- tapOn:
+    text: "Potvrdi"
+    optional: true
+
+# Wait for login screen
+- extendedWaitUntil:
+    visible:
+      text: "Prijavi se"
+    timeout: 10000
+
+# Take screenshot
+- takeScreenshot: logout-success

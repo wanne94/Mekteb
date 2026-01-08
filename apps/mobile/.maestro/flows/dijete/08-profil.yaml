@@ -1,0 +1,93 @@
+# Test: DIJETE Profil Screen
+# ===========================
+# Verifies the student profile screen works correctly
+#
+# Steps:
+# 1. Login as student
+# 2. Navigate to Profil tab
+# 3. Verify avatar and name
+# 4. Verify progress stats
+# 5. Verify settings options
+# 6. Verify logout button is present
+#
+# Tags: dijete, profil, smoke
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch and login
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Navigate to Profil tab
+- tapOn:
+    text: "Profil"
+
+# Wait for profile to load
+- extendedWaitUntil:
+    visible:
+      text: "Tvoj napredak"
+    timeout: 5000
+
+# Verify student name and email
+- assertVisible:
+    text: "Amir"
+
+- assertVisible:
+    text: "amir.student@mekteb.app"
+
+# Verify stepen badge is shown
+- assertVisible:
+    text: "stepen"
+
+# Verify progress section
+- assertVisible:
+    text: "Tvoj napredak"
+
+- assertVisible:
+    text: "Ukupan napredak"
+
+# Verify current stepen progress
+- assertVisible:
+    text: "Trenutni stepen"
+
+- assertVisible:
+    text: "Zavrseno lekcija"
+
+# Scroll to settings
+- scroll:
+    direction: DOWN
+    duration: 300
+
+# Verify settings section
+- assertVisible:
+    text: "Podesavanja"
+
+# Verify settings options
+- assertVisible:
+    text: "Obavjestenja"
+
+- assertVisible:
+    text: "Pomoc i podrska"
+
+- assertVisible:
+    text: "O aplikaciji"
+
+# Verify logout button
+- scrollUntilVisible:
+    element:
+      text: "Odjavi se"
+    direction: DOWN
+    timeout: 3000
+
+- assertVisible:
+    text: "Odjavi se"
+
+# Verify version info
+- assertVisible:
+    text: "Verzija 1.0.0"

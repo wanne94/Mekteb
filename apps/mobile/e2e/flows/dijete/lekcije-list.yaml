@@ -1,0 +1,75 @@
+# Test: DIJETE Lekcije List
+# Verifies the lessons list screen for student users
+#
+# Prerequisites: Logged in as DIJETE
+# Note: This is a placeholder - screen may not be implemented yet
+
+appId: com.mekteb.app
+name: "DIJETE - Lekcije List"
+tags:
+  - dijete
+  - lekcije
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Lekcije tab
+- tapOn:
+    text: "Lekcije"
+    optional: true
+- tapOn:
+    id: "tab-lekcije"
+    optional: true
+
+# STEP 2: Wait for lekcije screen
+- extendedWaitUntil:
+    visible:
+      text: "Lekcije"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: dijete-lekcije-screen
+
+# STEP 3: Verify lekcije list elements
+- assertVisible:
+    text: "Lekcije"
+    optional: true
+- assertVisible:
+    id: "lekcije-list"
+    optional: true
+
+# STEP 4: Verify filter options (by stepen)
+- assertVisible:
+    text: "Stepen"
+    optional: true
+- assertVisible:
+    text: "Svi stepeni"
+    optional: true
+
+# STEP 5: Verify lekcija cards are displayed
+- assertVisible:
+    id: "lekcija-card"
+    optional: true
+
+# STEP 6: Scroll through list
+- scroll:
+    direction: DOWN
+- scroll:
+    direction: DOWN
+
+- takeScreenshot: dijete-lekcije-scrolled
+
+# STEP 7: Test filter functionality
+- tapOn:
+    text: "Stepen 1"
+    optional: true
+
+# Verify filtered results
+- extendedWaitUntil:
+    visible:
+      text: "Stepen 1"
+    timeout: 5000
+    optional: true
+
+- takeScreenshot: dijete-lekcije-filtered

@@ -1,0 +1,62 @@
+# Test: Login as RODITELJ (Parent)
+# Verifies successful login flow for parent users
+#
+# Prerequisites: App installed, API running
+# Test User: mustafa.parent@mekteb.app / roditelj123
+
+appId: com.mekteb.app
+name: "Auth - Login RODITELJ"
+tags:
+  - auth
+  - roditelj
+  - smoke
+---
+
+# Launch app with clean state
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+# STEP 1: Verify login screen is displayed
+- assertVisible:
+    text: "Mekteb"
+- assertVisible:
+    text: "Prijavite se na vas nalog"
+- takeScreenshot: roditelj-login-screen
+
+# STEP 2: Enter credentials
+- tapOn:
+    text: "Unesite korisnicko ime"
+    optional: true
+- inputText: "mustafa.parent@mekteb.app"
+
+- tapOn:
+    text: "Unesite lozinku"
+    optional: true
+- inputText: "roditelj123"
+
+- hideKeyboard
+
+# STEP 3: Submit login form
+- tapOn:
+    text: "Prijavi se"
+
+# STEP 4: Wait for and verify home screen
+- extendedWaitUntil:
+    visible:
+      text: "Dobrodosli u Mekteb"
+    timeout: 15000
+
+# STEP 5: Verify home screen elements
+- assertVisible:
+    text: "Brze Radnje"
+- assertVisible:
+    text: "Statistika"
+
+# STEP 6: Take success screenshot
+- takeScreenshot: roditelj-login-success
+
+# STEP 7: Verify parent-specific elements (optional)
+- assertVisible:
+    text: "Mustafa"
+    optional: true

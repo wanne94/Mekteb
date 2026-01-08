@@ -1,0 +1,49 @@
+# Helper: Login as DIJETE (Student)
+# ===================================
+# Reusable flow for logging in as a student user
+#
+# Test User:
+#   Email: amir.student@mekteb.app
+#   Password: student123
+#   Organization ID: org_1
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Wait for login screen to be visible
+- assertVisible:
+    text: "Mekteb"
+
+- assertVisible:
+    text: "Prijavite se na svoj"
+
+# Enter email
+- tapOn:
+    text: "vas.email@primjer.com"
+- inputText: "amir.student@mekteb.app"
+
+# Enter password
+- tapOn:
+    text: "Unesite lozinku"
+- inputText: "student123"
+
+# Enter organization ID
+- tapOn:
+    text: "Unesite organization ID"
+- inputText: "org_1"
+
+# Submit login
+- tapOn:
+    text: "Prijavi se"
+
+# Wait for dashboard to appear
+- extendedWaitUntil:
+    visible:
+      text: "Selam alejkum"
+    timeout: 10000
+
+# Verify student name is displayed
+- assertVisible:
+    text: "Amir"

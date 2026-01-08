@@ -1,0 +1,100 @@
+# Test: DIJETE Profil Screen
+# Verifies the profile screen for student users
+#
+# Prerequisites: Logged in as DIJETE
+
+appId: com.mekteb.app
+name: "DIJETE - Profil"
+tags:
+  - dijete
+  - profil
+  - smoke
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Profil tab
+- tapOn:
+    text: "Profil"
+    optional: true
+- tapOn:
+    id: "tab-profil"
+    optional: true
+
+# STEP 2: Wait for profile screen
+- extendedWaitUntil:
+    visible:
+      text: "Informacije o profilu"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: dijete-profil-screen
+
+# STEP 3: Verify profile header
+- assertVisible:
+    id: "profile-avatar"
+    optional: true
+- assertVisible:
+    text: "Amir"
+    optional: true
+
+# STEP 4: Verify profile information section
+- assertVisible:
+    text: "Informacije o profilu"
+- assertVisible:
+    text: "Email:"
+- assertVisible:
+    text: "Uloga:"
+    optional: true
+
+# STEP 5: Verify contact info
+- assertVisible:
+    text: "Telefon:"
+    optional: true
+
+# STEP 6: Scroll to settings
+- scroll:
+    direction: DOWN
+
+# STEP 7: Verify settings section
+- assertVisible:
+    text: "Postavke"
+- assertVisible:
+    text: "Uredi profil"
+- assertVisible:
+    text: "Promijeni lozinku"
+- assertVisible:
+    text: "Notifikacije"
+- assertVisible:
+    text: "Privatnost"
+
+- takeScreenshot: dijete-profil-settings
+
+# STEP 8: Verify logout button
+- assertVisible:
+    text: "Odjavi se"
+
+# STEP 9: Test settings navigation
+- tapOn:
+    text: "Uredi profil"
+    optional: true
+
+# Verify edit profile screen
+- extendedWaitUntil:
+    visible:
+      text: "Uredi profil"
+    timeout: 5000
+    optional: true
+
+- back:
+    optional: true
+
+# STEP 10: Verify footer
+- scroll:
+    direction: DOWN
+- assertVisible:
+    text: "Mekteb Mobile"
+    optional: true
+
+- takeScreenshot: dijete-profil-complete

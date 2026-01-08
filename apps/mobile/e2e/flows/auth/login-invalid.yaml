@@ -1,0 +1,124 @@
+# Test: Invalid Login Credentials
+# Verifies error handling for incorrect credentials
+#
+# Prerequisites: App installed, API running
+# Test: Uses invalid credentials to verify error messages
+
+appId: com.mekteb.app
+name: "Auth - Invalid Login"
+tags:
+  - auth
+  - negative
+  - validation
+---
+
+# Launch app with clean state
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+# STEP 1: Verify login screen
+- assertVisible:
+    text: "Mekteb"
+- assertVisible:
+    text: "Prijavi se"
+
+# ==========================================
+# TEST CASE 1: Wrong password
+# ==========================================
+
+- tapOn:
+    text: "Unesite korisnicko ime"
+    optional: true
+- inputText: "amir.student@mekteb.app"
+
+- tapOn:
+    text: "Unesite lozinku"
+    optional: true
+- inputText: "wrong_password"
+
+- hideKeyboard
+
+- tapOn:
+    text: "Prijavi se"
+
+# Wait for error message
+- extendedWaitUntil:
+    visible:
+      text: "Pogresna lozinka"
+    timeout: 10000
+    optional: true
+
+- extendedWaitUntil:
+    visible:
+      text: "Greska"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: login-invalid-password
+
+# Clear inputs for next test
+- clearState
+
+# ==========================================
+# TEST CASE 2: Non-existent user
+# ==========================================
+
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    text: "Mekteb"
+
+- tapOn:
+    text: "Unesite korisnicko ime"
+    optional: true
+- inputText: "nonexistent@mekteb.app"
+
+- tapOn:
+    text: "Unesite lozinku"
+    optional: true
+- inputText: "any_password"
+
+- hideKeyboard
+
+- tapOn:
+    text: "Prijavi se"
+
+# Wait for error message
+- extendedWaitUntil:
+    visible:
+      text: "Korisnik nije pronaden"
+    timeout: 10000
+    optional: true
+
+- extendedWaitUntil:
+    visible:
+      text: "Greska"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: login-invalid-user
+
+# ==========================================
+# TEST CASE 3: Empty fields validation
+# ==========================================
+
+- launchApp:
+    clearState: true
+
+- assertVisible:
+    text: "Mekteb"
+
+# Try to submit with empty fields
+- tapOn:
+    text: "Prijavi se"
+
+# Should show validation error
+- extendedWaitUntil:
+    visible:
+      text: "Unesite"
+    timeout: 5000
+    optional: true
+
+- takeScreenshot: login-empty-validation

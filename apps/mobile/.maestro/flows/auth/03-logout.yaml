@@ -1,0 +1,58 @@
+# Test: Logout Flow
+# ==================
+# Verifies that users can successfully log out
+#
+# Steps:
+# 1. Login as DIJETE
+# 2. Navigate to profile
+# 3. Tap logout
+# 4. Confirm logout
+# 5. Verify login screen is shown
+#
+# Tags: auth, dijete, regression
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Launch app with clean state
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# Navigate to Profile tab
+- tapOn:
+    text: "Profil"
+
+# Wait for profile to load
+- assertVisible:
+    text: "Tvoj napredak"
+
+# Scroll down to find logout button
+- scrollUntilVisible:
+    element:
+      text: "Odjavi se"
+    direction: DOWN
+    timeout: 5000
+
+# Tap logout button
+- tapOn:
+    text: "Odjavi se"
+
+# Confirm logout in alert dialog
+- tapOn:
+    text: "Da, odjavi se"
+
+# Wait for login screen
+- extendedWaitUntil:
+    visible:
+      text: "Mekteb"
+    timeout: 5000
+
+# Verify we are back on login screen
+- assertVisible:
+    text: "Prijavite se na svoj"

@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom base styles for React Native */
+@layer base {
+  /* Default text styling */
+  .text-base {
+    @apply text-text-primary;
+  }
+}
+
+/* Custom component styles */
+@layer components {
+  /* Button variants */
+  .btn-primary {
+    @apply bg-primary-500 px-4 py-3 rounded-lg active:bg-primary-600;
+  }
+
+  .btn-secondary {
+    @apply bg-surface px-4 py-3 rounded-lg border border-border active:bg-border-light;
+  }
+
+  .btn-outline {
+    @apply bg-transparent px-4 py-3 rounded-lg border border-primary-500 active:bg-primary-50;
+  }
+
+  /* Card styles */
+  .card {
+    @apply bg-white rounded-xl p-4 shadow-sm;
+  }
+
+  .card-elevated {
+    @apply bg-white rounded-xl p-4 shadow-md;
+  }
+
+  /* Input styles */
+  .input {
+    @apply bg-white border border-border rounded-lg px-4 py-3 text-text-primary;
+  }
+
+  .input-error {
+    @apply border-error-500;
+  }
+
+  /* Badge styles */
+  .badge {
+    @apply px-2 py-1 rounded-full text-xs font-medium;
+  }
+
+  .badge-primary {
+    @apply bg-primary-100 text-primary-700;
+  }
+
+  .badge-success {
+    @apply bg-success-100 text-success-700;
+  }
+
+  .badge-warning {
+    @apply bg-warning-100 text-warning-700;
+  }
+
+  .badge-error {
+    @apply bg-error-100 text-error-700;
+  }
+}

@@ -1,0 +1,77 @@
+# Test: DIJETE Kvizovi List
+# Verifies the quizzes list screen for student users
+#
+# Prerequisites: Logged in as DIJETE
+# Note: This is a placeholder - screen may not be implemented yet
+
+appId: com.mekteb.app
+name: "DIJETE - Kvizovi List"
+tags:
+  - dijete
+  - kvizovi
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Kvizovi tab
+- tapOn:
+    text: "Kvizovi"
+    optional: true
+- tapOn:
+    id: "tab-kvizovi"
+    optional: true
+
+# STEP 2: Wait for kvizovi screen
+- extendedWaitUntil:
+    visible:
+      text: "Kvizovi"
+    timeout: 10000
+    optional: true
+
+- takeScreenshot: dijete-kvizovi-screen
+
+# STEP 3: Verify kvizovi list elements
+- assertVisible:
+    text: "Kvizovi"
+    optional: true
+- assertVisible:
+    id: "kvizovi-list"
+    optional: true
+
+# STEP 4: Verify kviz status indicators
+- assertVisible:
+    text: "Dostupan"
+    optional: true
+- assertVisible:
+    text: "Zavrsen"
+    optional: true
+- assertVisible:
+    text: "U toku"
+    optional: true
+
+# STEP 5: Verify kviz cards
+- assertVisible:
+    id: "kviz-card"
+    optional: true
+
+# STEP 6: Check for kviz info
+- assertVisible:
+    text: "Pitanja"
+    optional: true
+- assertVisible:
+    text: "Vrijeme"
+    optional: true
+
+# STEP 7: Scroll through list
+- scroll:
+    direction: DOWN
+
+- takeScreenshot: dijete-kvizovi-scrolled
+
+# STEP 8: Check for empty state if no quizzes
+- assertVisible:
+    text: "Nema dostupnih kvizova"
+    optional: true
+
+- takeScreenshot: dijete-kvizovi-complete

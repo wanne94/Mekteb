@@ -1,0 +1,82 @@
+# Test: DIJETE Dashboard Screen
+# Verifies the home/dashboard screen for student users
+#
+# Prerequisites: Logged in as DIJETE
+
+appId: com.mekteb.app
+name: "DIJETE - Dashboard"
+tags:
+  - dijete
+  - dashboard
+  - smoke
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Verify dashboard header
+- assertVisible:
+    text: "Dobrodosli u Mekteb"
+- assertVisible:
+    text: "Sistem za pracenje ucenika mekteba"
+
+- takeScreenshot: dijete-dashboard-header
+
+# STEP 2: Verify Quick Actions section
+- assertVisible:
+    text: "Brze Radnje"
+
+- assertVisible:
+    text: "Ucenici"
+- assertVisible:
+    text: "Razredi"
+- assertVisible:
+    text: "Napredak"
+- assertVisible:
+    text: "Izvjestaji"
+
+- takeScreenshot: dijete-dashboard-quick-actions
+
+# STEP 3: Scroll to Statistics section
+- scroll:
+    direction: DOWN
+
+# STEP 4: Verify Statistics section
+- assertVisible:
+    text: "Statistika"
+- assertVisible:
+    text: "Ukupno Ucenika"
+- assertVisible:
+    text: "Aktivnih Razreda"
+- assertVisible:
+    text: "Mualima"
+
+- takeScreenshot: dijete-dashboard-stats
+
+# STEP 5: Verify navigation tabs are present (if implemented)
+- assertVisible:
+    text: "Home"
+    optional: true
+- assertVisible:
+    text: "Lekcije"
+    optional: true
+- assertVisible:
+    text: "Kvizovi"
+    optional: true
+- assertVisible:
+    text: "Poruke"
+    optional: true
+- assertVisible:
+    text: "Profil"
+    optional: true
+
+# STEP 6: Test card interactions
+- tapOn:
+    text: "Ucenici"
+    optional: true
+
+# Return to dashboard
+- back:
+    optional: true
+
+- takeScreenshot: dijete-dashboard-complete

@@ -1,0 +1,54 @@
+# Helper: Login as DIJETE (Student)
+# Reusable flow for logging in as a student user
+#
+# Test User:
+#   Email: amir.student@mekteb.app
+#   Password: student123
+
+appId: com.mekteb.app
+---
+
+# Launch app with clean state
+- launchApp:
+    clearState: true
+    clearKeychain: true
+
+# Wait for login screen to load
+- extendedWaitUntil:
+    visible:
+      text: "Mekteb"
+    timeout: 10000
+
+# Enter email/username
+- tapOn:
+    text: "Unesite korisnicko ime"
+    optional: true
+- tapOn:
+    id: "email-input"
+    optional: true
+- inputText: "amir.student@mekteb.app"
+
+# Enter password
+- tapOn:
+    text: "Unesite lozinku"
+    optional: true
+- tapOn:
+    id: "password-input"
+    optional: true
+- inputText: "student123"
+
+# Hide keyboard
+- hideKeyboard
+
+# Tap login button
+- tapOn:
+    text: "Prijavi se"
+
+# Wait for home screen to load
+- extendedWaitUntil:
+    visible:
+      text: "Dobrodosli"
+    timeout: 15000
+
+# Take screenshot for verification
+- takeScreenshot: login-dijete-success

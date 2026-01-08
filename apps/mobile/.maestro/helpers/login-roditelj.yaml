@@ -1,0 +1,49 @@
+# Helper: Login as RODITELJ (Parent)
+# ====================================
+# Reusable flow for logging in as a parent user
+#
+# Test User:
+#   Email: mustafa.parent@mekteb.app
+#   Password: roditelj123
+#   Organization ID: org_1
+# ---
+
+appId: com.mekteb.app
+
+---
+
+# Wait for login screen to be visible
+- assertVisible:
+    text: "Mekteb"
+
+- assertVisible:
+    text: "Prijavite se na svoj"
+
+# Enter email
+- tapOn:
+    text: "vas.email@primjer.com"
+- inputText: "mustafa.parent@mekteb.app"
+
+# Enter password
+- tapOn:
+    text: "Unesite lozinku"
+- inputText: "roditelj123"
+
+# Enter organization ID
+- tapOn:
+    text: "Unesite organization ID"
+- inputText: "org_1"
+
+# Submit login
+- tapOn:
+    text: "Prijavi se"
+
+# Wait for dashboard to appear (RODITELJ dashboard uses greeting)
+- extendedWaitUntil:
+    visible:
+      id: "roditelj-dashboard-scroll"
+    timeout: 10000
+
+# Verify parent name is displayed
+- assertVisible:
+    text: "Mustafa"

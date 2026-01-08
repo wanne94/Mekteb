@@ -1,0 +1,27 @@
+# Maestro E2E Test Configuration
+# Mekteb Mobile App
+
+# Application Configuration
+appId: com.mekteb.app
+
+# Test Environment
+env:
+  API_URL: http://localhost:3000/api
+  TEST_MODE: true
+
+# Default Settings
+defaultTimeout: 10000
+defaultRetries: 2
+
+# Screenshot Settings
+onFlowComplete:
+  takeScreenshot: true
+
+onFlowError:
+  takeScreenshot: true
+
+# Test Tags
+tags:
+  - mobile
+  - e2e
+  - mekteb
