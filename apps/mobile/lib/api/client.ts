@@ -27,17 +27,27 @@ export class ApiError extends Error {
 const getBaseUrl = (): string => {
   // Check for environment variable first
   const envUrl = Constants.expoConfig?.extra?.apiUrl;
-  if (envUrl) return envUrl;
+  if (envUrl) {
+    console.log(`📡 API Base URL (from config): ${envUrl}`);
+    return envUrl;
+  }
 
   // Development fallback - adjust this for your local development
   if (__DEV__) {
     // For Android emulator, use 10.0.2.2 instead of localhost
     // For iOS simulator, localhost works
-    return "http://localhost:3000/api";
+    const devUrl = "http://localhost:3000/api";
+    console.log(`📡 API Base URL (dev fallback): ${devUrl}`);
+    console.warn(
+      "⚠️ Using fallback API URL. Configure 'apiUrl' in app.json for better control."
+    );
+    return devUrl;
   }
 
   // Production URL - replace with your actual production API
-  return "https://api.mekteb.app/api";
+  const prodUrl = "https://api.mekteb.app/api";
+  console.log(`📡 API Base URL (production): ${prodUrl}`);
+  return prodUrl;
 };
 
 /**
@@ -75,6 +85,17 @@ const createApiClient = (): AxiosInstance => {
       const statusText = error.response?.statusText || "Network Error";
       const data = error.response?.data;
 
+      // Log detailed error information for debugging
+      console.error("❌ API Request Failed:", {
+        url: error.config?.url,
+        method: error.config?.method?.toUpperCase(),
+        baseURL: error.config?.baseURL,
+        fullURL: `${error.config?.baseURL}${error.config?.url}`,
+        status,
+        statusText,
+        message: error.message,
+      });
+
       // Handle 401 Unauthorized - clear token and redirect to login
       if (status === 401) {
         await removeAuthToken();
@@ -89,6 +110,16 @@ const createApiClient = (): AxiosInstance => {
         message = (data as { message: string }).message;
       } else if (error.message) {
         message = error.message;
+      }
+
+      // Add helpful context for network errors
+      if (error.code === "ERR_NETWORK" || error.message === "Network Error") {
+        console.error(
+          "💡 Network Error Tip: Make sure the backend server is running on the configured URL."
+        );
+        console.error(
+          `   Expected URL: ${error.config?.baseURL}${error.config?.url}`
+        );
       }
 
       return Promise.reject(new ApiError(message, status, statusText, data));

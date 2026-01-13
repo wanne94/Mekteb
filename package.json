@@ -7,7 +7,8 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "concurrently --names \"WEB,MOBILE\" --prefix-colors \"cyan,magenta\" \"npm run dev:web\" \"npm run dev:mobile\"",
+    "start": "concurrently --names \"WEB,MOBILE\" --prefix-colors \"cyan,magenta\" \"npm run dev:web\" \"npm run dev:mobile\"",
+    "dev": "npm run start",
     "dev:web": "npm run dev --workspace=@mekteb/web",
     "dev:mobile": "npm run start --workspace=@mekteb/mobile",
     "android": "npm run android --workspace=@mekteb/mobile",
@@ -25,6 +26,7 @@
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.12",
+    "ajv": "^8.17.1",
     "framer-motion": "^12.23.24"
   }
 }

@@ -95,7 +95,20 @@ export default function RootLayout() {
                 headerShown: false,
               }}
             />
-            {/* Main app screens (authenticated) */}
+            {/* DEV MODE: Simple dashboard screens */}
+            <Stack.Screen
+              name="dijete"
+              options={{
+                headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name="roditelj"
+              options={{
+                headerShown: false,
+              }}
+            />
+            {/* Main app screens (authenticated) - disabled for dev */}
             <Stack.Screen
               name="(app)"
               options={{

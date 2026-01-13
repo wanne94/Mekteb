@@ -41,7 +41,8 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 200
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true
@@ -52,7 +53,8 @@
       },
       "eas": {
         "projectId": "your-project-id"
-      }
+      },
+      "apiUrl": "http://192.168.0.42:3000/api"
     }
   }
 }

@@ -33,7 +33,7 @@ export const useParentMessages = (childId?: number) => {
       if (childId) params.childId = childId;
 
       const response = await api.get<ParentMessagesResponse>(
-        "/mobile/roditelj/messages",
+        "/mobile/messages",
         params
       );
       return response;
@@ -50,7 +50,7 @@ export const useParentMessage = (id: number) => {
     queryKey: ["parent", "message", id],
     queryFn: async () => {
       const response = await api.get<MessageDetailResponse>(
-        `/mobile/roditelj/messages/${id}`
+        `/mobile/messages/${id}`
       );
       return response.data;
     },
@@ -67,7 +67,7 @@ export const useMarkParentMessageRead = () => {
   return useMutation({
     mutationFn: async (messageId: number) => {
       const response = await api.patch<{ success: boolean }>(
-        `/mobile/roditelj/messages/${messageId}/read`
+        `/mobile/messages/${messageId}/read`
       );
       return response;
     },
@@ -103,7 +103,7 @@ export const useSendMessage = () => {
   return useMutation({
     mutationFn: async (input: CreateMessageInput) => {
       const response = await api.post<SendMessageResponse>(
-        "/mobile/roditelj/messages",
+        "/mobile/messages",
         input
       );
       return response;
@@ -123,7 +123,7 @@ export const useParentUnreadMessagesCount = () => {
     queryKey: ["parent", "messages", "unread-count"],
     queryFn: async () => {
       const response = await api.get<{ count: number }>(
-        "/mobile/roditelj/messages/unread-count"
+        "/mobile/messages/unread-count"
       );
       return response.count;
     },

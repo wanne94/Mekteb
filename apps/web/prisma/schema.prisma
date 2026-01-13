@@ -1,6 +1,3 @@
-// Mekteb Prisma Schema
-// PostgreSQL Database Schema za multi-tenant sistem upravljanja mektebom
-
 generator client {
   provider = "prisma-client-js"
   output   = "../lib/generated/prisma"
@@ -12,73 +9,432 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// =============================================================================
-// MULTI-TENANCY MODELI
-// =============================================================================
-
-// Organization (Mekteb/Tenant)
 model Organization {
-  id        String   @id @default(uuid())
-  name      String
-  slug      String   @unique
-  city      String?
-  country   String?
-  address   String?
-  phone     String?
-  email     String?
-  logo      String?
-  website   String?
-  status    OrganizationStatus @default(ACTIVE)
-  settings  Json     // { language, timezone, academic_year_start }
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-
-  // Relations
-  memberships        OrganizationMembership[]
-  students           Student[]
-  mualims            Mualim[]
-  parents            Parent[]
-  razredi            Razred[]
-  studentNotes       StudentNote[]
-  messages           Message[]
-  learningMaterials  LearningMaterial[]
-  odsustva           Odsustvo[]
-  quizzes            Quiz[]
-  holidays           Holiday[]
-  alumni             Alumni[]
+  id                String                   @id @default(uuid())
+  name              String
+  slug              String                   @unique
+  city              String?
+  country           String?
+  address           String?
+  phone             String?
+  email             String?
+  logo              String?
+  website           String?
+  status            OrganizationStatus       @default(ACTIVE)
+  settings          Json
+  createdAt         DateTime                 @default(now()) @map("created_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+  alumni            Alumni[]
+  holidays          Holiday[]
+  learningMaterials LearningMaterial[]
+  messages          Message[]
+  mualims           Mualim[]
+  odsustva          Odsustvo[]
+  memberships       OrganizationMembership[]
+  parents           Parent[]
+  quizzes           Quiz[]
+  razredi           Razred[]
+  studentNotes      StudentNote[]
+  students          Student[]
 
   @@map("organizations")
+}
+
+model UserAccount {
+  id               String                   @id @default(uuid())
+  email            String                   @unique
+  passwordHash     String                   @map("password_hash")
+  firstName        String                   @map("first_name")
+  lastName         String                   @map("last_name")
+  phone            String?
+  avatarUrl        String?                  @map("avatar_url")
+  globalRole       GlobalRole               @default(USER) @map("global_role")
+  status           UserStatus               @default(ACTIVE)
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
+  sentMessages     Message[]                @relation("SentMessages")
+  receivedMessages Message[]                @relation("ReceivedMessages")
+  mualims          Mualim[]
+  memberships      OrganizationMembership[]
+  parents          Parent[]
+  students         Student[]
+
+  @@map("user_accounts")
+}
+
+model OrganizationMembership {
+  id             String           @id @default(uuid())
+  userId         String           @map("user_id")
+  organizationId String           @map("organization_id")
+  role           OrganizationRole
+  status         MembershipStatus @default(ACTIVE)
+  metadata       Json?
+  joinedAt       DateTime         @default(now()) @map("joined_at")
+  mualims        Mualim[]
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           UserAccount      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parents        Parent[]
+  students       Student[]
+
+  @@unique([userId, organizationId])
+  @@index([userId])
+  @@index([organizationId])
+  @@map("organization_memberships")
+}
+
+model Student {
+  id                String                 @id @default(uuid())
+  organizationId    String                 @map("organization_id")
+  userId            String                 @map("user_id")
+  membershipId      String                 @map("membership_id")
+  firstName         String                 @map("first_name")
+  lastName          String                 @map("last_name")
+  parentName        String?                @map("parent_name")
+  dateOfBirth       DateTime?              @map("date_of_birth") @db.Date
+  city              String?
+  phone             String?
+  profileImage      String?                @map("profile_image")
+  stepen            Int                    @db.SmallInt
+  mualimId          String?                @map("mualim_id")
+  parentId          String?                @map("parent_id")
+  progress          Json
+  badges            Json                   @default("[]")
+  notes             String?
+  createdAt         DateTime               @default(now()) @map("created_at")
+  status            StudentStatus          @default(ACTIVE)
+  lessonCompletions LessonCompletion[]
+  odsustva          Odsustvo[]
+  quizAttempts      QuizAttempt[]
+  razredStudents    RazredStudent[]
+  stepenCompletions StepenCompletion[]
+  studentNotes      StudentNote[]
+  membership        OrganizationMembership @relation(fields: [membershipId], references: [id])
+  mualim            Mualim?                @relation(fields: [mualimId], references: [id])
+  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parent            Parent?                @relation(fields: [parentId], references: [id])
+  user              UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([mualimId])
+  @@index([stepen])
+  @@index([status])
+  @@map("students")
+}
+
+model Mualim {
+  id                String                 @id @default(uuid())
+  organizationId    String                 @map("organization_id")
+  userId            String                 @map("user_id")
+  membershipId      String                 @map("membership_id")
+  firstName         String                 @map("first_name")
+  lastName          String                 @map("last_name")
+  email             String
+  phone             String?
+  profileImage      String?                @map("profile_image")
+  createdAt         DateTime               @default(now()) @map("created_at")
+  lessonCompletions LessonCompletion[]
+  membership        OrganizationMembership @relation(fields: [membershipId], references: [id])
+  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user              UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizzes           Quiz[]
+  razredi           Razred[]
+  studentNotes      StudentNote[]
+  students          Student[]
+
+  @@index([organizationId])
+  @@map("mualims")
+}
+
+model Parent {
+  id             String                 @id @default(uuid())
+  organizationId String                 @map("organization_id")
+  userId         String                 @map("user_id")
+  membershipId   String                 @map("membership_id")
+  firstName      String                 @map("first_name")
+  lastName       String                 @map("last_name")
+  email          String
+  phone          String?
+  profileImage   String?                @map("profile_image")
+  createdAt      DateTime               @default(now()) @map("created_at")
+  odsustva       Odsustvo[]
+  membership     OrganizationMembership @relation(fields: [membershipId], references: [id])
+  organization   Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  children       Student[]
+
+  @@index([organizationId])
+  @@map("parents")
+}
+
+model Razred {
+  id                String             @id @default(uuid())
+  organizationId    String             @map("organization_id")
+  naziv             String
+  stepen            Int                @db.SmallInt
+  mualimId          String             @map("mualim_id")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  lessonCompletions LessonCompletion[]
+  quizzes           Quiz[]
+  razredStudents    RazredStudent[]
+  mualim            Mualim             @relation(fields: [mualimId], references: [id])
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("razredi")
+}
+
+model RazredStudent {
+  razredId   String   @map("razred_id")
+  studentId  String   @map("student_id")
+  enrolledAt DateTime @default(now()) @map("enrolled_at")
+  razred     Razred   @relation(fields: [razredId], references: [id], onDelete: Cascade)
+  student    Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@id([razredId, studentId])
+  @@map("razred_students")
+}
+
+model Lesson {
+  id                String             @id @default(uuid())
+  title             String
+  orderIndex        Int                @map("order_index")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  stepen            Int                @db.SmallInt
+  learningMaterials LearningMaterial[]
+  lessonCompletions LessonCompletion[]
+
+  @@index([stepen])
+  @@map("lessons")
+}
+
+model LessonCompletion {
+  id          String   @id @default(uuid())
+  studentId   String   @map("student_id")
+  lessonId    String   @map("lesson_id")
+  completedAt DateTime @default(now()) @map("completed_at")
+  mualimId    String   @map("mualim_id")
+  razredId    String?  @map("razred_id")
+  notes       String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  mualim      Mualim   @relation(fields: [mualimId], references: [id])
+  razred      Razred?  @relation(fields: [razredId], references: [id])
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, lessonId])
+  @@index([studentId])
+  @@index([lessonId])
+  @@map("lesson_completions")
+}
+
+model StudentNote {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  studentId      String       @map("student_id")
+  mualimId       String       @map("mualim_id")
+  category       NoteCategory
+  content        String
+  isPrivate      Boolean      @default(false) @map("is_private")
+  read           Boolean      @default(false)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  mualim         Mualim       @relation(fields: [mualimId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  student        Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId])
+  @@map("student_notes")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  fromUserId     String       @map("from_user_id")
+  toUserId       String       @map("to_user_id")
+  title          String
+  content        String
+  read           Boolean      @default(false)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  fromUser       UserAccount  @relation("SentMessages", fields: [fromUserId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  toUser         UserAccount  @relation("ReceivedMessages", fields: [toUserId], references: [id])
+
+  @@index([toUserId])
+  @@map("messages")
+}
+
+model LearningMaterial {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  type           MaterialType
+  title          String
+  description    String?
+  content        String?
+  fileUrl        String?      @map("file_url")
+  thumbnailUrl   String?      @map("thumbnail_url")
+  uploadedBy     String       @map("uploaded_by")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  lessonId       String       @map("lesson_id")
+  lesson         Lesson       @relation(fields: [lessonId], references: [id])
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([lessonId])
+  @@map("learning_materials")
+}
+
+model Odsustvo {
+  id             String         @id @default(uuid())
+  organizationId String         @map("organization_id")
+  studentId      String         @map("student_id")
+  parentId       String         @map("parent_id")
+  datum          DateTime       @db.Date
+  razlog         String?
+  status         OdsustvoStatus @default(NAJAVLJENO)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  parent         Parent         @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  student        Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, datum])
+  @@index([organizationId])
+  @@index([studentId])
+  @@index([datum])
+  @@map("odsustva")
+}
+
+model Quiz {
+  id              String         @id @default(uuid())
+  organizationId  String         @map("organization_id")
+  mualimId        String         @map("mualim_id")
+  razredId        String         @map("razred_id")
+  title           String
+  description     String?
+  timePerQuestion Int            @default(30) @map("time_per_question")
+  maxAttempts     Int            @default(1) @map("max_attempts")
+  isActive        Boolean        @default(true) @map("is_active")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  attempts        QuizAttempt[]
+  questions       QuizQuestion[]
+  mualim          Mualim         @relation(fields: [mualimId], references: [id])
+  organization    Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  razred          Razred         @relation(fields: [razredId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([razredId])
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id            String       @id @default(uuid())
+  quizId        String       @map("quiz_id")
+  questionText  String       @map("question_text")
+  type          QuestionType @default(MULTIPLE_CHOICE)
+  options       Json
+  correctAnswer Int          @map("correct_answer")
+  points        Int          @default(1)
+  orderIndex    Int          @map("order_index")
+  answers       QuizAnswer[]
+  quiz          Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+  @@map("quiz_questions")
+}
+
+model QuizAttempt {
+  id          String        @id @default(uuid())
+  quizId      String        @map("quiz_id")
+  studentId   String        @map("student_id")
+  startedAt   DateTime      @default(now()) @map("started_at")
+  completedAt DateTime?     @map("completed_at")
+  totalScore  Int           @default(0) @map("total_score")
+  maxScore    Int           @default(0) @map("max_score")
+  status      AttemptStatus @default(IN_PROGRESS)
+  answers     QuizAnswer[]
+  quiz        Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  student     Student       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+  @@index([studentId])
+  @@map("quiz_attempts")
+}
+
+model QuizAnswer {
+  id             String       @id @default(uuid())
+  attemptId      String       @map("attempt_id")
+  questionId     String       @map("question_id")
+  selectedAnswer Int?         @map("selected_answer")
+  isCorrect      Boolean      @default(false) @map("is_correct")
+  pointsEarned   Int          @default(0) @map("points_earned")
+  answeredAt     DateTime     @default(now()) @map("answered_at")
+  attempt        QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question       QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@map("quiz_answers")
+}
+
+model Holiday {
+  id             String       @id @default(uuid())
+  organizationId String       @map("organization_id")
+  name           String
+  startDate      DateTime     @map("start_date") @db.Date
+  endDate        DateTime     @map("end_date") @db.Date
+  description    String?
+  createdBy      String       @map("created_by")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([startDate])
+  @@index([endDate])
+  @@map("holidays")
+}
+
+model StepenCompletion {
+  id          String   @id @default(uuid())
+  studentId   String   @map("student_id")
+  stepen      Int      @db.SmallInt
+  completedAt DateTime @default(now()) @map("completed_at")
+  verifiedBy  String   @map("verified_by")
+  mualimName  String   @map("mualim_name")
+  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, stepen])
+  @@index([studentId])
+  @@map("stepen_completions")
+}
+
+model Alumni {
+  id                String       @id @default(uuid())
+  organizationId    String       @map("organization_id")
+  firstName         String       @map("first_name")
+  lastName          String       @map("last_name")
+  parentName        String?      @map("parent_name")
+  dateOfBirth       DateTime?    @map("date_of_birth") @db.Date
+  city              String?
+  profileImage      String?      @map("profile_image")
+  enrolledAt        DateTime     @map("enrolled_at")
+  graduatedAt       DateTime     @default(now()) @map("graduated_at")
+  completedSteps    Json         @map("completed_steps")
+  quizResults       Json?        @map("quiz_results")
+  badges            Json         @default("[]")
+  notes             String?
+  originalStudentId String?      @map("original_student_id")
+  createdAt         DateTime     @default(now()) @map("created_at")
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([graduatedAt])
+  @@map("alumni")
 }
 
 enum OrganizationStatus {
   ACTIVE
   SUSPENDED
   INACTIVE
-}
-
-// User Account (Global)
-model UserAccount {
-  id          String   @id @default(uuid())
-  email       String   @unique
-  passwordHash String  @map("password_hash")
-  firstName   String   @map("first_name")
-  lastName    String   @map("last_name")
-  phone       String?
-  avatarUrl   String?  @map("avatar_url")
-  globalRole  GlobalRole @default(USER) @map("global_role")
-  status      UserStatus @default(ACTIVE)
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
-
-  // Relations
-  memberships      OrganizationMembership[]
-  students         Student[]
-  mualims          Mualim[]
-  parents          Parent[]
-  sentMessages     Message[] @relation("SentMessages")
-  receivedMessages Message[] @relation("ReceivedMessages")
-
-  @@map("user_accounts")
 }
 
 enum GlobalRole {
@@ -89,29 +445,6 @@ enum GlobalRole {
 enum UserStatus {
   ACTIVE
   SUSPENDED
-}
-
-// Organization Membership (Many-to-Many: User <-> Organization)
-model OrganizationMembership {
-  id             String   @id @default(uuid())
-  userId         String   @map("user_id")
-  organizationId String   @map("organization_id")
-  role           OrganizationRole
-  status         MembershipStatus @default(ACTIVE)
-  metadata       Json?    // stepenIds, childrenIds, progress, etc.
-  joinedAt       DateTime @default(now()) @map("joined_at")
-
-  // Relations
-  user         UserAccount  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  students     Student[]
-  mualims      Mualim[]
-  parents      Parent[]
-
-  @@unique([userId, organizationId])
-  @@index([userId])
-  @@index([organizationId])
-  @@map("organization_memberships")
 }
 
 enum OrganizationRole {
@@ -126,264 +459,16 @@ enum MembershipStatus {
   SUSPENDED
 }
 
-// =============================================================================
-// CORE ENTITETI
-// =============================================================================
-
-// Status ucenika
 enum StudentStatus {
-  ACTIVE      // Aktivan ucenik
-  GRADUATED   // Zavrsio mekteb (u alumni)
-  INACTIVE    // Neaktivan (ispisan)
-}
-
-// Student (Dijete)
-model Student {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  userId         String   @map("user_id")
-  membershipId   String   @map("membership_id")
-  firstName      String   @map("first_name")
-  lastName       String   @map("last_name")
-  parentName     String?  @map("parent_name")
-  dateOfBirth    DateTime? @map("date_of_birth") @db.Date
-  city           String?
-  phone          String?
-  profileImage   String?  @map("profile_image")
-  stepen         Int      @db.SmallInt
-  status         StudentStatus @default(ACTIVE)
-  mualimId       String?  @map("mualim_id")
-  parentId       String?  @map("parent_id")
-  progress       Json     // Stepen1Progress | Stepen2Progress | Stepen3Progress | Stepen4Progress
-  badges         Json     @default("[]")
-  notes          String?
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  // Relations
-  organization       Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user               UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  membership         OrganizationMembership @relation(fields: [membershipId], references: [id])
-  mualim             Mualim?                @relation(fields: [mualimId], references: [id])
-  parent             Parent?                @relation(fields: [parentId], references: [id])
-  razredStudents     RazredStudent[]
-  lessonCompletions  LessonCompletion[]
-  studentNotes       StudentNote[]
-  odsustva           Odsustvo[]
-  quizAttempts       QuizAttempt[]
-  stepenCompletions  StepenCompletion[]
-
-  @@index([organizationId])
-  @@index([mualimId])
-  @@index([stepen])
-  @@index([status])
-  @@map("students")
-}
-
-// Mualim (Teacher)
-model Mualim {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  userId         String   @map("user_id")
-  membershipId   String   @map("membership_id")
-  firstName      String   @map("first_name")
-  lastName       String   @map("last_name")
-  email          String
-  phone          String?
-  profileImage   String?  @map("profile_image")
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  // Relations
-  organization       Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user               UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  membership         OrganizationMembership @relation(fields: [membershipId], references: [id])
-  students           Student[]
-  razredi            Razred[]
-  lessonCompletions  LessonCompletion[]
-  studentNotes       StudentNote[]
-  quizzes            Quiz[]
-
-  @@index([organizationId])
-  @@map("mualims")
-}
-
-// Parent (Roditelj)
-model Parent {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  userId         String   @map("user_id")
-  membershipId   String   @map("membership_id")
-  firstName      String   @map("first_name")
-  lastName       String   @map("last_name")
-  email          String
-  phone          String?
-  profileImage   String?  @map("profile_image")
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  // Relations
-  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  membership   OrganizationMembership @relation(fields: [membershipId], references: [id])
-  children     Student[]
-  odsustva     Odsustvo[]
-
-  @@index([organizationId])
-  @@map("parents")
-}
-
-// Razred (Class)
-model Razred {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  naziv          String
-  stepen         Int      @db.SmallInt
-  mualimId       String   @map("mualim_id")
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  // Relations
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  mualim             Mualim              @relation(fields: [mualimId], references: [id])
-  razredStudents     RazredStudent[]
-  lessonCompletions  LessonCompletion[]
-  quizzes            Quiz[]
-
-  @@index([organizationId])
-  @@map("razredi")
-}
-
-// Razred-Student junction table (Many-to-Many)
-model RazredStudent {
-  razredId   String   @map("razred_id")
-  studentId  String   @map("student_id")
-  enrolledAt DateTime @default(now()) @map("enrolled_at")
-
-  // Relations
-  razred  Razred  @relation(fields: [razredId], references: [id], onDelete: Cascade)
-  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
-
-  @@id([razredId, studentId])
-  @@map("razred_students")
-}
-
-// =============================================================================
-// LEKCIJE (Direktno po stepenima, bez predmeta)
-// =============================================================================
-
-// Lesson (Lekcija) - direktno vezana za stepen
-model Lesson {
-  id         String   @id @default(uuid())
-  stepen     Int      @db.SmallInt  // 1, 2, 3, ili 4
-  title      String                  // "Elif - ا", "Stranica 1", "Šehadet"
-  orderIndex Int      @map("order_index")
-  createdAt  DateTime @default(now()) @map("created_at")
-
-  // Relations
-  lessonCompletions LessonCompletion[]
-  learningMaterials LearningMaterial[]
-
-  @@index([stepen])
-  @@map("lessons")
-}
-
-// Lesson Completion (Završena lekcija)
-model LessonCompletion {
-  id          String   @id @default(uuid())
-  studentId   String   @map("student_id")
-  lessonId    String   @map("lesson_id")
-  completedAt DateTime @default(now()) @map("completed_at")
-  mualimId    String   @map("mualim_id")
-  razredId    String?  @map("razred_id")
-  notes       String?
-  createdAt   DateTime @default(now()) @map("created_at")
-
-  // Relations
-  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
-  mualim  Mualim  @relation(fields: [mualimId], references: [id])
-  razred  Razred? @relation(fields: [razredId], references: [id])
-
-  @@unique([studentId, lessonId])
-  @@index([studentId])
-  @@index([lessonId])
-  @@map("lesson_completions")
-}
-
-// =============================================================================
-// NAPOMENE I PORUKE
-// =============================================================================
-
-// Student Note (Napomena o učeniku)
-model StudentNote {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  studentId      String   @map("student_id")
-  mualimId       String   @map("mualim_id")
-  category       NoteCategory
-  content        String
-  isPrivate      Boolean  @default(false) @map("is_private")
-  read           Boolean  @default(false)
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  // Relations
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  mualim       Mualim       @relation(fields: [mualimId], references: [id])
-
-  @@index([studentId])
-  @@map("student_notes")
+  ACTIVE
+  GRADUATED
+  INACTIVE
 }
 
 enum NoteCategory {
   BEHAVIOR
   PROGRESS
   GENERAL
-}
-
-// Message (Poruka između korisnika)
-model Message {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  fromUserId     String   @map("from_user_id")
-  toUserId       String   @map("to_user_id")
-  title          String
-  content        String
-  read           Boolean  @default(false)
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  // Relations
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  fromUser     UserAccount  @relation("SentMessages", fields: [fromUserId], references: [id])
-  toUser       UserAccount  @relation("ReceivedMessages", fields: [toUserId], references: [id])
-
-  @@index([toUserId])
-  @@map("messages")
-}
-
-// =============================================================================
-// LEARNING MATERIALS
-// =============================================================================
-
-// Learning Material (Materijali za učenje) - vezano za lekciju
-model LearningMaterial {
-  id             String              @id @default(uuid())
-  organizationId String              @map("organization_id")
-  lessonId       String              @map("lesson_id")
-  type           MaterialType
-  title          String
-  description    String?
-  content        String?             // Za tekstualni sadržaj ili URL
-  fileUrl        String?             @map("file_url")
-  thumbnailUrl   String?             @map("thumbnail_url")
-  uploadedBy     String              @map("uploaded_by") // mualimId
-  createdAt      DateTime            @default(now()) @map("created_at")
-  updatedAt      DateTime            @updatedAt @map("updated_at")
-
-  // Relations
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  lesson       Lesson       @relation(fields: [lessonId], references: [id])
-
-  @@index([organizationId])
-  @@index([lessonId])
-  @@map("learning_materials")
 }
 
 enum MaterialType {
@@ -393,85 +478,9 @@ enum MaterialType {
   LINK
 }
 
-// =============================================================================
-// ODSUSTVA (Najava odsustva učenika)
-// =============================================================================
-
-// Odsustvo (Absence announcement by parent)
-model Odsustvo {
-  id             String        @id @default(uuid())
-  organizationId String        @map("organization_id")
-  studentId      String        @map("student_id")
-  parentId       String        @map("parent_id")
-  datum          DateTime      @db.Date
-  razlog         String?
-  status         OdsustvoStatus @default(NAJAVLJENO)
-  createdAt      DateTime      @default(now()) @map("created_at")
-  updatedAt      DateTime      @updatedAt @map("updated_at")
-
-  // Relations
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  student      Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  parent       Parent       @relation(fields: [parentId], references: [id], onDelete: Cascade)
-
-  @@unique([studentId, datum])
-  @@index([organizationId])
-  @@index([studentId])
-  @@index([datum])
-  @@map("odsustva")
-}
-
 enum OdsustvoStatus {
   NAJAVLJENO
   EVIDENTIRANO
-}
-
-// =============================================================================
-// KVIZ SISTEM
-// =============================================================================
-
-// Kviz
-model Quiz {
-  id              String        @id @default(uuid())
-  organizationId  String        @map("organization_id")
-  mualimId        String        @map("mualim_id")
-  razredId        String        @map("razred_id")
-  title           String
-  description     String?
-  timePerQuestion Int           @default(30) @map("time_per_question") // sekunde
-  maxAttempts     Int           @default(1) @map("max_attempts")
-  isActive        Boolean       @default(true) @map("is_active")
-  createdAt       DateTime      @default(now()) @map("created_at")
-
-  // Relations
-  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  mualim       Mualim         @relation(fields: [mualimId], references: [id])
-  razred       Razred         @relation(fields: [razredId], references: [id], onDelete: Cascade)
-  questions    QuizQuestion[]
-  attempts     QuizAttempt[]
-
-  @@index([organizationId])
-  @@index([razredId])
-  @@map("quizzes")
-}
-
-// Pitanje u kvizu
-model QuizQuestion {
-  id            String       @id @default(uuid())
-  quizId        String       @map("quiz_id")
-  questionText  String       @map("question_text")
-  type          QuestionType @default(MULTIPLE_CHOICE)
-  options       Json         // ["Opcija A", "Opcija B", ...] ili ["Tačno", "Netačno"]
-  correctAnswer Int          @map("correct_answer") // Index tačnog odgovora
-  points        Int          @default(1)
-  orderIndex    Int          @map("order_index")
-
-  // Relations
-  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  answers QuizAnswer[]
-
-  @@index([quizId])
-  @@map("quiz_questions")
 }
 
 enum QuestionType {
@@ -479,128 +488,7 @@ enum QuestionType {
   TRUE_FALSE
 }
 
-// Pokušaj rješavanja kviza
-model QuizAttempt {
-  id          String        @id @default(uuid())
-  quizId      String        @map("quiz_id")
-  studentId   String        @map("student_id")
-  startedAt   DateTime      @default(now()) @map("started_at")
-  completedAt DateTime?     @map("completed_at")
-  totalScore  Int           @default(0) @map("total_score")
-  maxScore    Int           @default(0) @map("max_score")
-  status      AttemptStatus @default(IN_PROGRESS)
-
-  // Relations
-  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  student Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  answers QuizAnswer[]
-
-  @@index([quizId])
-  @@index([studentId])
-  @@map("quiz_attempts")
-}
-
 enum AttemptStatus {
   IN_PROGRESS
   COMPLETED
-}
-
-// Odgovor na pitanje
-model QuizAnswer {
-  id             String   @id @default(uuid())
-  attemptId      String   @map("attempt_id")
-  questionId     String   @map("question_id")
-  selectedAnswer Int?     @map("selected_answer")
-  isCorrect      Boolean  @default(false) @map("is_correct")
-  pointsEarned   Int      @default(0) @map("points_earned")
-  answeredAt     DateTime @default(now()) @map("answered_at")
-
-  // Relations
-  attempt  QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
-  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
-
-  @@unique([attemptId, questionId])
-  @@map("quiz_answers")
-}
-
-// =============================================================================
-// PRAZNICI (Holidays - dani kada nema nastave)
-// =============================================================================
-
-// Praznik (Holiday)
-model Holiday {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-  name           String   // "Ramazanski Bajram", "Kurban Bajram", etc.
-  startDate      DateTime @map("start_date") @db.Date
-  endDate        DateTime @map("end_date") @db.Date
-  description    String?
-  createdBy      String   @map("created_by") // userId moderatora koji je kreirao
-  createdAt      DateTime @default(now()) @map("created_at")
-  updatedAt      DateTime @updatedAt @map("updated_at")
-
-  // Relations
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId])
-  @@index([startDate])
-  @@index([endDate])
-  @@map("holidays")
-}
-
-// =============================================================================
-// NAPREDOVANJE I ALUMNI SISTEM
-// =============================================================================
-
-// Pracenje zavrsetka stepena
-model StepenCompletion {
-  id          String   @id @default(uuid())
-  studentId   String   @map("student_id")
-  stepen      Int      @db.SmallInt
-  completedAt DateTime @default(now()) @map("completed_at")
-  verifiedBy  String   @map("verified_by") // mualimId koji je verificirao
-  mualimName  String   @map("mualim_name") // Ime mualima za historiju
-
-  // Relations
-  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
-
-  @@unique([studentId, stepen])
-  @@index([studentId])
-  @@map("stepen_completions")
-}
-
-// Alumni - Zavrseni ucenici (permanentni zapis)
-model Alumni {
-  id             String   @id @default(uuid())
-  organizationId String   @map("organization_id")
-
-  // Licni podaci (kopija iz Student)
-  firstName      String   @map("first_name")
-  lastName       String   @map("last_name")
-  parentName     String?  @map("parent_name")
-  dateOfBirth    DateTime? @map("date_of_birth") @db.Date
-  city           String?
-  profileImage   String?  @map("profile_image")
-
-  // Skolovanje
-  enrolledAt     DateTime @map("enrolled_at")
-  graduatedAt    DateTime @default(now()) @map("graduated_at")
-
-  // Arhivirani podaci
-  completedSteps Json     @map("completed_steps") // [{stepen, mualimName, completedAt}]
-  quizResults    Json?    @map("quiz_results")
-  badges         Json     @default("[]")
-  notes          String?
-
-  // Referenca (nullable jer student se moze obrisati)
-  originalStudentId String? @map("original_student_id")
-
-  createdAt      DateTime @default(now()) @map("created_at")
-
-  // Relations
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-
-  @@index([organizationId])
-  @@index([graduatedAt])
-  @@map("alumni")
 }

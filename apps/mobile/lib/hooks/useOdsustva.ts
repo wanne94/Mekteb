@@ -9,6 +9,24 @@ import {
 } from "@/lib/types";
 
 /**
+ * API response from /mobile/odsustva
+ */
+interface OdsustvaApiResponse {
+  odsustva: Array<{
+    id: string;
+    childId: string;
+    childName: string;
+    datum: string;
+    razlog: string | null;
+    status: string;
+    createdAt: string;
+  }>;
+  meta: {
+    total: number;
+  };
+}
+
+/**
  * Hook to fetch odsustva (absences)
  * @param childId - Optional child ID to filter by
  * @param status - Optional status filter
@@ -21,11 +39,12 @@ export const useOdsustva = (childId?: number, status?: OdsustvoStatus) => {
       if (childId) params.childId = childId;
       if (status) params.status = status;
 
-      const response = await api.get<OdsustvaResponse>(
-        "/mobile/roditelj/odsustva",
+      // api.get() već vraća response.data
+      const response = await api.get<OdsustvaApiResponse>(
+        "/mobile/odsustva",
         params
       );
-      return response;
+      return response.odsustva;
     },
   });
 };
@@ -39,7 +58,7 @@ export const useCreateOdsustvo = () => {
   return useMutation({
     mutationFn: async (input: CreateOdsustvoInput) => {
       const response = await api.post<CreateOdsustvoResponse>(
-        "/mobile/roditelj/odsustva",
+        "/mobile/odsustva",
         input
       );
       return response;
@@ -60,7 +79,7 @@ export const useDeleteOdsustvo = () => {
   return useMutation({
     mutationFn: async (odsustvoId: number) => {
       const response = await api.delete<{ success: boolean }>(
-        `/mobile/roditelj/odsustva/${odsustvoId}`
+        `/mobile/odsustva/${odsustvoId}`
       );
       return response;
     },
@@ -93,7 +112,7 @@ export const useOdsustvo = (odsustvoId: number) => {
     queryKey: ["odsustvo", odsustvoId],
     queryFn: async () => {
       const response = await api.get<{ success: boolean; data: Odsustvo }>(
-        `/mobile/roditelj/odsustva/${odsustvoId}`
+        `/mobile/odsustva/${odsustvoId}`
       );
       return response.data;
     },
@@ -108,14 +127,22 @@ export const useOdsustvaStats = () => {
   return useQuery({
     queryKey: ["odsustva", "stats"],
     queryFn: async () => {
-      const response = await api.get<OdsustvaResponse>(
-        "/mobile/roditelj/odsustva"
-      );
+      // api.get() već vraća response.data
+      const response = await api.get<OdsustvaApiResponse>("/mobile/odsustva");
+
+      // Broj odsustva po statusu
+      const pending = response.odsustva.filter(
+        (o) => o.status === "NAJAVLJENO"
+      ).length;
+      const approved = response.odsustva.filter(
+        (o) => o.status === "EVIDENTIRANO"
+      ).length;
+
       return {
-        pending: response.pending,
-        approved: response.approved,
-        rejected: response.rejected,
-        total: response.data.length,
+        pending,
+        approved,
+        rejected: 0, // API trenutno nema REJECTED status
+        total: response.meta.total,
       };
     },
   });

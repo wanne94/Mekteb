@@ -20,7 +20,7 @@ interface LoginResponse {
   success: boolean;
   token: string;
   user: {
-    id: number;
+    id: string;
     email: string;
     firstName: string;
     lastName: string;
@@ -176,7 +176,7 @@ export async function POST(request: NextRequest) {
       success: true,
       token,
       user: {
-        id: parseInt(userAccount.id),
+        id: userAccount.id,
         email: userAccount.email,
         firstName: userAccount.firstName,
         lastName: userAccount.lastName,
@@ -188,7 +188,10 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(response);
   } catch (error) {
-    logger.error("Mobile login error:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    logger.error("Mobile login error:", { message: errorMessage, stack: errorStack });
+    console.error("Mobile login error details:", errorMessage, errorStack);
     return NextResponse.json(
       { error: "Greška prilikom prijave" },
       { status: 500 }

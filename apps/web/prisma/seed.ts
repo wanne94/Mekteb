@@ -1172,6 +1172,264 @@ async function seedAlumni() {
 }
 
 /**
+ * Seed Mobile Test Users (Specifični korisnici za testiranje mobile app)
+ */
+async function seedMobileTestUsers() {
+  console.log('📱 Seeding Mobile Test Users...');
+
+  const passwordHash = await bcrypt.hash('password123', 10);
+  const orgId = 'org_1';
+
+  // ============================================
+  // 1. Test Dijete (učenik)
+  // ============================================
+  const testDijeteEmail = 'test.dijete@mekteb.ba';
+
+  // Kreiraj UserAccount za dijete
+  const dijeteUser = await prisma.userAccount.upsert({
+    where: { email: testDijeteEmail },
+    update: {
+      passwordHash,
+      firstName: 'Test',
+      lastName: 'Dijete',
+      status: 'ACTIVE',
+    },
+    create: {
+      email: testDijeteEmail,
+      passwordHash,
+      firstName: 'Test',
+      lastName: 'Dijete',
+      globalRole: 'USER',
+      status: 'ACTIVE',
+    },
+  });
+
+  // Kreiraj Membership za dijete
+  const dijeteMembership = await prisma.organizationMembership.upsert({
+    where: { userId_organizationId: { userId: dijeteUser.id, organizationId: orgId } },
+    update: { status: 'ACTIVE', role: 'DIJETE' },
+    create: {
+      userId: dijeteUser.id,
+      organizationId: orgId,
+      role: 'DIJETE',
+      status: 'ACTIVE',
+    },
+  });
+
+  // ============================================
+  // 2. Test Roditelj
+  // ============================================
+  const testRoditeljEmail = 'test.roditelj@mekteb.ba';
+
+  // Kreiraj UserAccount za roditelja
+  const roditeljUser = await prisma.userAccount.upsert({
+    where: { email: testRoditeljEmail },
+    update: {
+      passwordHash,
+      firstName: 'Test',
+      lastName: 'Roditelj',
+      status: 'ACTIVE',
+    },
+    create: {
+      email: testRoditeljEmail,
+      passwordHash,
+      firstName: 'Test',
+      lastName: 'Roditelj',
+      phone: '+387 61 123 456',
+      globalRole: 'USER',
+      status: 'ACTIVE',
+    },
+  });
+
+  // Kreiraj Membership za roditelja
+  const roditeljMembership = await prisma.organizationMembership.upsert({
+    where: { userId_organizationId: { userId: roditeljUser.id, organizationId: orgId } },
+    update: { status: 'ACTIVE', role: 'PARENT' },
+    create: {
+      userId: roditeljUser.id,
+      organizationId: orgId,
+      role: 'PARENT',
+      status: 'ACTIVE',
+    },
+  });
+
+  // Kreiraj Parent profil za roditelja
+  const testParent = await prisma.parent.upsert({
+    where: { id: 'parent_test_mobile' },
+    update: {
+      firstName: 'Test',
+      lastName: 'Roditelj',
+      email: testRoditeljEmail,
+    },
+    create: {
+      id: 'parent_test_mobile',
+      userId: roditeljUser.id,
+      membershipId: roditeljMembership.id,
+      organizationId: orgId,
+      firstName: 'Test',
+      lastName: 'Roditelj',
+      email: testRoditeljEmail,
+      phone: '+387 61 123 456',
+    },
+  });
+
+  // Nađi prvog mualima za org_1
+  const mualim = await prisma.mualim.findFirst({
+    where: { organizationId: orgId },
+  });
+
+  // Kreiraj Student profil za dijete (povezan sa test roditeljom)
+  const testStudent = await prisma.student.upsert({
+    where: { id: 'student_test_mobile' },
+    update: {
+      firstName: 'Test',
+      lastName: 'Dijete',
+      parentId: testParent.id,
+      mualimId: mualim?.id,
+    },
+    create: {
+      id: 'student_test_mobile',
+      userId: dijeteUser.id,
+      membershipId: dijeteMembership.id,
+      organizationId: orgId,
+      firstName: 'Test',
+      lastName: 'Dijete',
+      parentName: 'Test Roditelj',
+      dateOfBirth: new Date('2015-05-15'),
+      stepen: 2,
+      status: 'ACTIVE',
+      progress: generateProgress(2, 60), // 60% zavrseno na stepenu 2
+      badges: ['ustrajnost'],
+      parentId: testParent.id,
+      mualimId: mualim?.id,
+    },
+  });
+
+  // Dodaj test ucenika u razred (ako postoji razred_2)
+  const razred2 = await prisma.razred.findUnique({ where: { id: 'razred_2' } });
+  if (razred2) {
+    await prisma.razredStudent.upsert({
+      where: { razredId_studentId: { razredId: 'razred_2', studentId: testStudent.id } },
+      update: {},
+      create: {
+        razredId: 'razred_2',
+        studentId: testStudent.id,
+      },
+    });
+  }
+
+  // Dodaj LessonCompletion za neke lekcije (da se vidi napredak)
+  if (mualim) {
+    const completedLessons = ['lesson_s2_1', 'lesson_s2_2', 'lesson_s2_3', 'lesson_s2_4', 'lesson_s2_5'];
+    for (const lessonId of completedLessons) {
+      await prisma.lessonCompletion.upsert({
+        where: { studentId_lessonId: { studentId: testStudent.id, lessonId } },
+        update: {},
+        create: {
+          studentId: testStudent.id,
+          lessonId,
+          mualimId: mualim.id,
+          razredId: razred2?.id,
+          completedAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000),
+        },
+      });
+    }
+  }
+
+  // Dodaj StepenCompletion za stepen 1 (test dijete je sada na stepenu 2)
+  await prisma.stepenCompletion.upsert({
+    where: { studentId_stepen: { studentId: testStudent.id, stepen: 1 } },
+    update: {},
+    create: {
+      studentId: testStudent.id,
+      stepen: 1,
+      completedAt: new Date('2024-06-15'),
+      verifiedBy: mualim?.id || 'mualim_1',
+      mualimName: mualim ? `${mualim.firstName} ${mualim.lastName}` : 'Muhamed Efendic',
+    },
+  });
+
+  // Dodaj neke StudentNote za test dijete
+  if (mualim) {
+    await prisma.studentNote.upsert({
+      where: { id: 'note_test_mobile_1' },
+      update: {},
+      create: {
+        id: 'note_test_mobile_1',
+        organizationId: orgId,
+        studentId: testStudent.id,
+        mualimId: mualim.id,
+        category: 'PROGRESS',
+        content: 'Test dijete odlično napreduje u učenju arapskih slova. Posebno dobro poznaje harfove sa tačkama.',
+        isPrivate: false,
+        read: false,
+        createdAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
+      },
+    });
+
+    await prisma.studentNote.upsert({
+      where: { id: 'note_test_mobile_2' },
+      update: {},
+      create: {
+        id: 'note_test_mobile_2',
+        organizationId: orgId,
+        studentId: testStudent.id,
+        mualimId: mualim.id,
+        category: 'BEHAVIOR',
+        content: 'Redovno dolazi na nastavu i pokazuje veliku zainteresovanost za učenje.',
+        isPrivate: false,
+        read: true,
+        createdAt: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
+      },
+    });
+  }
+
+  // Dodaj odsustvo za test dijete (najavljeno za sutra)
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(0, 0, 0, 0);
+
+  await prisma.odsustvo.upsert({
+    where: { studentId_datum: { studentId: testStudent.id, datum: tomorrow } },
+    update: {},
+    create: {
+      organizationId: orgId,
+      studentId: testStudent.id,
+      parentId: testParent.id,
+      datum: tomorrow,
+      razlog: 'Porodični razlozi',
+      status: 'NAJAVLJENO',
+    },
+  });
+
+  // Dodaj poruku od mualima ka roditelju
+  if (mualim) {
+    const mualimUser = await prisma.userAccount.findUnique({ where: { id: mualim.userId } });
+    if (mualimUser) {
+      await prisma.message.upsert({
+        where: { id: 'msg_test_mobile_1' },
+        update: {},
+        create: {
+          id: 'msg_test_mobile_1',
+          organizationId: orgId,
+          fromUserId: mualimUser.id,
+          toUserId: roditeljUser.id,
+          title: 'Napredak vašeg djeteta',
+          content: 'Poštovani roditelju, htio sam vas obavijestiti da vaše dijete odlično napreduje u učenju. Posebno me raduje njegova ustrajnost i zainteresovanost za gradivo.',
+          read: false,
+          createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        },
+      });
+    }
+  }
+
+  console.log(`✅ Created mobile test users:`);
+  console.log(`   📱 Dijete: ${testDijeteEmail} / password123`);
+  console.log(`   📱 Roditelj: ${testRoditeljEmail} / password123`);
+  console.log(`   🏫 Organizacija: org_1 (Mekteb Prizren)`);
+}
+
+/**
  * Seed Quizzes (Kvizovi sa pitanjima i pokusajima)
  */
 async function seedQuizzes() {
@@ -1445,6 +1703,9 @@ async function main() {
 
     // 15. Quizzes (kvizovi sa pitanjima i pokusajima)
     await seedQuizzes();
+
+    // 16. Mobile Test Users (specifični korisnici za testiranje mobile app)
+    await seedMobileTestUsers();
 
     console.log('\n✅ Database seed completed successfully!');
     console.log('\n📊 Summary:');

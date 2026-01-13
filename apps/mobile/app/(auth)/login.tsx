@@ -1,49 +1,18 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-  Alert,
-} from "react-native";
+import { View, Text, ScrollView, TextInput, Alert, KeyboardAvoidingView, Platform } from "react-native";
 import { useRouter } from "expo-router";
-import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { Feather } from "@expo/vector-icons";
+import { api } from "@/lib/api/client";
+import { setAuthToken, setUserData, setOrganizationId } from "@/lib/storage/auth";
 import { useAuthStore } from "@/lib/store/authStore";
-import { api, ApiError } from "@/lib/api/client";
-import { API_ENDPOINTS } from "@/lib/constants";
 
-/**
- * Login form validation schema
- */
-const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, "Email je obavezan")
-    .email("Nevažeći email format"),
-  password: z
-    .string()
-    .min(6, "Lozinka mora imati najmanje 6 karaktera"),
-  organizationId: z
-    .string()
-    .min(1, "Organization ID je obavezan"),
-});
-
-type LoginFormData = z.infer<typeof loginSchema>;
-
-/**
- * API response type for login
- */
 interface LoginResponse {
   success: boolean;
   token: string;
   user: {
-    id: number;
+    id: string;
     email: string;
     firstName: string;
     lastName: string;
@@ -56,78 +25,87 @@ interface LoginResponse {
 /**
  * Login Screen
  *
- * Allows users to authenticate with email, password, and organization ID
+ * Pravi login form sa email/password autentifikacijom.
+ * Koristi JWT token za mobile API.
  */
 export default function LoginScreen() {
   const router = useRouter();
-  const login = useAuthStore((state) => state.login);
+  const { login } = useAuthStore();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-      organizationId: "",
-    },
-  });
+  const handleLogin = async () => {
+    // Validacija
+    if (!email.trim()) {
+      setError("Unesite email adresu");
+      return;
+    }
+    if (!password.trim()) {
+      setError("Unesite lozinku");
+      return;
+    }
 
-  /**
-   * Handle form submission
-   */
-  const onSubmit = async (data: LoginFormData) => {
+    setIsLoading(true);
+    setError(null);
+
     try {
-      setIsLoading(true);
-      setErrorMessage(null);
+      const response = await api.post<LoginResponse>("/mobile/auth/login", {
+        email: email.trim().toLowerCase(),
+        password,
+        organizationId: "org_1", // Hardkodirano za sada
+      });
 
-      // Call login API
-      const response = await api.post<LoginResponse>(
-        API_ENDPOINTS.AUTH.LOGIN,
-        {
-          email: data.email,
-          password: data.password,
-          organizationId: data.organizationId,
-        }
-      );
-
-      if (!response.success) {
-        throw new Error("Login neuspješan");
-      }
-
-      // Store auth data in secure storage and update state
-      await login(
-        {
+      if (response.success && response.token) {
+        // Sačuvaj auth podatke
+        await setAuthToken(response.token);
+        await setUserData({
           id: response.user.id,
           email: response.user.email,
           firstName: response.user.firstName,
           lastName: response.user.lastName,
           role: response.user.role,
+          organizationId: response.organizationId,
           profileImage: response.user.profileImage,
-        },
-        response.token,
-        response.organizationId
-      );
+        });
+        await setOrganizationId(response.organizationId);
 
-      // Navigation will be handled automatically by index.tsx
-      // based on authentication state and role
-    } catch (error) {
-      console.error("Login error:", error);
+        // Ažuriraj auth store
+        login(
+          {
+            id: response.user.id,
+            email: response.user.email,
+            firstName: response.user.firstName,
+            lastName: response.user.lastName,
+            role: response.user.role,
+            organizationId: response.organizationId,
+            profileImage: response.user.profileImage,
+          },
+          response.token,
+          response.organizationId
+        );
 
-      let message = "Neuspješna prijava. Pokušajte ponovo.";
-
-      if (error instanceof ApiError) {
-        message = error.message;
-      } else if (error instanceof Error) {
-        message = error.message;
+        // Redirect bazirano na ulogu
+        if (response.user.role === "DIJETE") {
+          router.replace("/(app)/(tabs)");
+        } else {
+          router.replace("/(app)/(roditelj)/(tabs)");
+        }
       }
+    } catch (err: any) {
+      console.error("Login error:", err);
 
-      setErrorMessage(message);
-      Alert.alert("Greška", message);
+      // Prikaži error poruku
+      if (err.response?.data?.error) {
+        setError(err.response.data.error);
+      } else if (err.message === "Network Error") {
+        setError("Greška u mreži. Provjerite internet konekciju.");
+      } else {
+        setError("Greška prilikom prijave. Pokušajte ponovo.");
+      }
     } finally {
       setIsLoading(false);
     }
@@ -136,112 +114,137 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : "height"}
-      className="flex-1 bg-background-light"
+      className="flex-1"
     >
       <ScrollView
+        className="flex-1 bg-gradient-to-b from-primary-50 to-white"
         contentContainerClassName="flex-grow justify-center px-6 py-8"
         keyboardShouldPersistTaps="handled"
       >
         {/* Logo/Title */}
         <View className="items-center mb-8">
-          <Text className="text-4xl font-bold text-primary-500 mb-2">
+          <View className="w-20 h-20 bg-primary-500 rounded-full items-center justify-center mb-4 shadow-lg">
+            <Feather name="book-open" size={40} color="white" />
+          </View>
+          <Text className="text-4xl font-bold text-primary-600 mb-2">
             Mekteb
           </Text>
           <Text className="text-text-secondary text-base">
-            Prijavite se na svoj račun
+            Prijavite se u svoj račun
           </Text>
         </View>
 
         {/* Login Form */}
         <Card className="mb-6">
-          <View className="gap-4">
-            {/* Email Input */}
-            <Controller
-              control={control}
-              name="email"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  label="Email"
-                  placeholder="vas.email@primjer.com"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoComplete="email"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.email?.message}
-                  editable={!isLoading}
-                />
-              )}
-            />
+          {/* Error Message */}
+          {error && (
+            <View className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4 flex-row items-center">
+              <Feather name="alert-circle" size={20} color="#dc2626" />
+              <Text className="text-red-600 text-sm ml-2 flex-1">{error}</Text>
+            </View>
+          )}
 
-            {/* Password Input */}
-            <Controller
-              control={control}
-              name="password"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  label="Lozinka"
-                  placeholder="Unesite lozinku"
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoComplete="password"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.password?.message}
-                  editable={!isLoading}
-                />
-              )}
-            />
+          {/* Email Input */}
+          <View className="mb-4">
+            <Text className="text-text-primary font-medium mb-2">Email</Text>
+            <View className="flex-row items-center border border-gray-300 rounded-lg bg-white">
+              <View className="pl-3">
+                <Feather name="mail" size={20} color="#6b7280" />
+              </View>
+              <TextInput
+                className="flex-1 px-3 py-3 text-base text-text-primary"
+                placeholder="vas@email.com"
+                placeholderTextColor="#9ca3af"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                editable={!isLoading}
+              />
+            </View>
+          </View>
 
-            {/* Organization ID Input */}
-            <Controller
-              control={control}
-              name="organizationId"
-              render={({ field: { onChange, onBlur, value } }) => (
-                <Input
-                  label="Organization ID"
-                  placeholder="Unesite organization ID"
-                  autoCapitalize="none"
-                  value={value}
-                  onChangeText={onChange}
-                  onBlur={onBlur}
-                  error={errors.organizationId?.message}
-                  helperText="Dobili ste organization ID od vaše mekteb administratora"
-                  editable={!isLoading}
+          {/* Password Input */}
+          <View className="mb-6">
+            <Text className="text-text-primary font-medium mb-2">Lozinka</Text>
+            <View className="flex-row items-center border border-gray-300 rounded-lg bg-white">
+              <View className="pl-3">
+                <Feather name="lock" size={20} color="#6b7280" />
+              </View>
+              <TextInput
+                className="flex-1 px-3 py-3 text-base text-text-primary"
+                placeholder="••••••••"
+                placeholderTextColor="#9ca3af"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                editable={!isLoading}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                onPress={() => setShowPassword(!showPassword)}
+                className="pr-3"
+              >
+                <Feather
+                  name={showPassword ? "eye-off" : "eye"}
+                  size={20}
+                  color="#6b7280"
                 />
-              )}
-            />
+              </Button>
+            </View>
+          </View>
 
-            {/* Error Message */}
-            {errorMessage && (
-              <View className="bg-error-500/10 border border-error-500 rounded-lg p-3">
-                <Text className="text-error-500 text-sm text-center">
-                  {errorMessage}
+          {/* Login Button */}
+          <Button
+            variant="primary"
+            size="lg"
+            onPress={handleLogin}
+            disabled={isLoading}
+            className="w-full"
+          >
+            {isLoading ? (
+              <View className="flex-row items-center justify-center">
+                <Text className="text-white font-semibold text-base">
+                  Prijavljivanje...
+                </Text>
+              </View>
+            ) : (
+              <View className="flex-row items-center justify-center">
+                <Feather name="log-in" size={20} color="white" />
+                <Text className="text-white font-semibold text-base ml-2">
+                  Prijavi se
                 </Text>
               </View>
             )}
-
-            {/* Submit Button */}
-            <Button
-              variant="primary"
-              size="lg"
-              onPress={handleSubmit(onSubmit)}
-              isLoading={isLoading}
-              disabled={isLoading}
-              className="mt-2"
-            >
-              Prijavi se
-            </Button>
-          </View>
+          </Button>
         </Card>
 
-        {/* Help Text */}
-        <View className="items-center mt-4">
-          <Text className="text-text-muted text-sm text-center">
-            Zaboravili ste lozinku?{"\n"}
-            Kontaktirajte vašeg administratora.
+        {/* Test Credentials Info */}
+        <Card className="bg-blue-50 border border-blue-200">
+          <View className="flex-row items-center mb-2">
+            <Feather name="info" size={18} color="#3b82f6" />
+            <Text className="text-blue-800 font-semibold text-sm ml-2">
+              Test pristup
+            </Text>
+          </View>
+          <Text className="text-blue-700 text-xs mb-1">
+            <Text className="font-medium">Dijete:</Text> test.dijete@mekteb.ba
+          </Text>
+          <Text className="text-blue-700 text-xs mb-1">
+            <Text className="font-medium">Roditelj:</Text> test.roditelj@mekteb.ba
+          </Text>
+          <Text className="text-blue-700 text-xs">
+            <Text className="font-medium">Lozinka:</Text> password123
+          </Text>
+        </Card>
+
+        {/* Footer */}
+        <View className="items-center mt-6">
+          <Text className="text-text-muted text-xs text-center">
+            © 2024 Mekteb. Sva prava zadržana.
           </Text>
         </View>
       </ScrollView>

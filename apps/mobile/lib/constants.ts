@@ -101,18 +101,18 @@ export const API_ENDPOINTS = {
     LOGOUT: "/mobile/auth/logout",
   },
   DIJETE: {
-    PROFILE: "/mobile/dijete/profile",
-    LESSONS: "/mobile/dijete/lessons",
-    PROGRESS: "/mobile/dijete/progress",
-    QUIZ: "/mobile/dijete/quiz",
-    MESSAGES: "/mobile/dijete/messages",
+    PROFILE: "/mobile/student/me",
+    LESSONS: "/mobile/lessons",
+    PROGRESS: "/mobile/student/progress",
+    QUIZ: "/mobile/quizzes",
+    MESSAGES: "/mobile/messages",
   },
   RODITELJ: {
-    PROFILE: "/mobile/roditelj/profile",
-    CHILDREN: "/mobile/roditelj/children",
-    MESSAGES: "/mobile/roditelj/messages",
-    ATTENDANCE: "/mobile/roditelj/attendance",
-    ABSENCE: "/mobile/roditelj/absence",
+    PROFILE: "/mobile/parent/me",
+    CHILDREN: "/mobile/parent/children",
+    MESSAGES: "/mobile/messages",
+    ATTENDANCE: "/mobile/parent/attendance",
+    ABSENCE: "/mobile/odsustva",
   },
 } as const;
 
@@ -181,5 +181,30 @@ export const COLORS = {
   text: {
     primary: "#1e293b",
     secondary: "#64748b",
+  },
+} as const;
+
+/**
+ * Test credentials za development i testing
+ * Ovi kredencijali odgovaraju korisnicima iz seed podataka (prisma/seed.ts)
+ *
+ * Kreirani u seedMobileTestUsers():
+ * - test.dijete@mekteb.ba / password123
+ * - test.roditelj@mekteb.ba / password123
+ */
+export const TEST_CREDENTIALS = {
+  STUDENT: {
+    email: "test.dijete@mekteb.ba",
+    password: "password123",
+    organizationId: "org_1",
+    label: "Test Login - Učenik",
+    expectedRole: "DIJETE" as const,
+  },
+  PARENT: {
+    email: "test.roditelj@mekteb.ba",
+    password: "password123",
+    organizationId: "org_1",
+    label: "Test Login - Roditelj",
+    expectedRole: "RODITELJ" as const,
   },
 } as const;

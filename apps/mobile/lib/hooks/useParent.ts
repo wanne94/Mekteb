@@ -13,30 +13,34 @@ import {
 
 /**
  * Hook to fetch parent profile
+ *
+ * API vraća direktno profil podatke (ne wrappiran u { success, data })
  */
 export const useParent = () => {
   return useQuery({
     queryKey: ["parent", "profile"],
     queryFn: async () => {
-      const response = await api.get<ParentProfileResponse>(
-        "/mobile/roditelj/profile"
-      );
-      return response.data;
+      // api.get() već vraća response.data, tako da dobijamo profil direktno
+      const profile = await api.get<RoditeljProfil>("/mobile/parent/me");
+      return profile;
     },
   });
 };
 
 /**
  * Hook to fetch parent's children list
+ *
+ * API vraća { children: ChildSummary[] }
  */
 export const useParentChildren = () => {
   return useQuery({
     queryKey: ["parent", "children"],
     queryFn: async () => {
-      const response = await api.get<ParentChildrenResponse>(
-        "/mobile/roditelj/children"
+      // api.get() već vraća response.data
+      const response = await api.get<{ children: ChildSummary[] }>(
+        "/mobile/parent/children"
       );
-      return response.data;
+      return response.children;
     },
   });
 };
@@ -50,7 +54,7 @@ export const useChildDetails = (childId: number) => {
     queryKey: ["parent", "children", childId],
     queryFn: async () => {
       const response = await api.get<ChildDetailsResponse>(
-        `/mobile/roditelj/children/${childId}`
+        `/mobile/parent/children/${childId}`
       );
       return response.data;
     },
@@ -66,7 +70,7 @@ export const useMualimi = () => {
     queryKey: ["parent", "mualimi"],
     queryFn: async () => {
       const response = await api.get<MualimiResponse>(
-        "/mobile/roditelj/mualimi"
+        "/mobile/parent/mualimi"
       );
       return response.data;
     },
@@ -89,7 +93,7 @@ export const useChildLessons = (childId: number) => {
           stepen: number;
           completedAt: string;
         }>;
-      }>(`/mobile/roditelj/children/${childId}/lessons`);
+      }>(`/mobile/parent/children/${childId}/lessons`);
       return response.data;
     },
     enabled: !!childId,
@@ -113,7 +117,7 @@ export const useChildQuizzes = (childId: number) => {
           totalQuestions: number;
           completedAt: string;
         }>;
-      }>(`/mobile/roditelj/children/${childId}/quizzes`);
+      }>(`/mobile/parent/children/${childId}/quizzes`);
       return response.data;
     },
     enabled: !!childId,
@@ -136,7 +140,7 @@ export const useChildNotes = (childId: number) => {
           mualimName: string;
           createdAt: string;
         }>;
-      }>(`/mobile/roditelj/children/${childId}/notes`);
+      }>(`/mobile/parent/children/${childId}/notes`);
       return response.data;
     },
     enabled: !!childId,

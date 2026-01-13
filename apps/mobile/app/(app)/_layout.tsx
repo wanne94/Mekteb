@@ -1,54 +1,46 @@
 import { useEffect } from "react";
 import { Stack, useRouter, useSegments } from "expo-router";
-import { useAuthStore } from "@/lib/store/authStore";
-import { LoadingScreen } from "@/components/shared/LoadingScreen";
+import { useAuthStore, useIsAuthenticated, useUserRole } from "@/lib/store/authStore";
 
 /**
- * App Layout - Protected Routes with Role-Based Routing
+ * App Layout - Protected Routes
  *
- * This layout wraps all authenticated routes and handles:
- * - Authentication check
- * - Role-based redirection (DIJETE vs RODITELJ)
- * - Redirect to login if not authenticated
- * - Stack navigation wrapper
+ * Provjerava autentifikaciju i preusmjerava na login ako korisnik nije ulogovan.
+ * Automatski rutira na odgovarajući stack bazirano na ulozi korisnika.
  */
 export default function AppLayout() {
   const router = useRouter();
   const segments = useSegments();
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-  const isLoading = useAuthStore((state) => state.isLoading);
-  const role = useAuthStore((state) => state.role);
+  const isAuthenticated = useIsAuthenticated();
+  const role = useUserRole();
+  const { isLoading } = useAuthStore();
 
   useEffect(() => {
-    // Redirect to login if not authenticated
-    if (!isLoading && !isAuthenticated) {
+    // Čekaj dok se učita auth state
+    if (isLoading) return;
+
+    // Ako nije autentificiran, vrati na login
+    if (!isAuthenticated) {
       router.replace("/(auth)/login");
       return;
     }
 
-    // Role-based routing
-    if (!isLoading && isAuthenticated && role) {
-      const inRoditeljGroup = segments.includes("(roditelj)");
-      const inTabsGroup = segments.includes("(tabs)") && !inRoditeljGroup;
+    // Ako je autentificiran, provjeri da li je na pravom stack-u
+    const inRoditeljGroup = segments[1] === "(roditelj)";
+    const inDijeteGroup = segments[1] === "(tabs)";
 
-      if (role === "RODITELJ" && inTabsGroup && !inRoditeljGroup) {
-        // Parent trying to access DIJETE tabs - redirect to RODITELJ tabs
-        router.replace("/(app)/(roditelj)/(tabs)");
-      } else if (role === "DIJETE" && inRoditeljGroup) {
-        // Child trying to access RODITELJ tabs - redirect to DIJETE tabs
-        router.replace("/(app)/(tabs)");
-      }
+    if (role === "RODITELJ" && !inRoditeljGroup) {
+      // Roditelj treba biti na roditelj stack-u
+      router.replace("/(app)/(roditelj)/(tabs)");
+    } else if (role === "DIJETE" && !inDijeteGroup) {
+      // Dijete treba biti na dijete stack-u
+      router.replace("/(app)/(tabs)");
     }
-  }, [isAuthenticated, isLoading, role, router, segments]);
+  }, [isAuthenticated, isLoading, role, segments]);
 
-  // Show loading while checking auth
+  // Čekaj dok se učita auth state
   if (isLoading) {
-    return <LoadingScreen message="Provjera autentifikacije..." />;
-  }
-
-  // Don't render protected content if not authenticated
-  if (!isAuthenticated) {
-    return <LoadingScreen message="Preusmjeravanje..." />;
+    return null;
   }
 
   return (
@@ -61,16 +53,16 @@ export default function AppLayout() {
         },
       }}
     >
-      {/* DIJETE tabs */}
+      {/* RODITELJ tabs - mora biti prvi jer je specifičnija ruta */}
       <Stack.Screen
-        name="(tabs)"
+        name="(roditelj)"
         options={{
           headerShown: false,
         }}
       />
-      {/* RODITELJ tabs */}
+      {/* DIJETE tabs */}
       <Stack.Screen
-        name="(roditelj)"
+        name="(tabs)"
         options={{
           headerShown: false,
         }}
