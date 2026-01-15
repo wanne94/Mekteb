@@ -16,17 +16,16 @@ interface OdsustvoCardProps {
 
 /**
  * Get status badge variant based on status
+ * Usklađeno sa Prisma schema - koristi NAJAVLJENO/EVIDENTIRANO
  */
 function getStatusVariant(
   status: OdsustvoStatus
-): "warning" | "success" | "error" {
+): "warning" | "success" {
   switch (status) {
-    case "PENDING":
+    case "NAJAVLJENO":
       return "warning";
-    case "APPROVED":
+    case "EVIDENTIRANO":
       return "success";
-    case "REJECTED":
-      return "error";
     default:
       return "warning";
   }
@@ -34,15 +33,14 @@ function getStatusVariant(
 
 /**
  * Get status label in Bosnian
+ * Usklađeno sa Prisma schema - koristi NAJAVLJENO/EVIDENTIRANO
  */
 function getStatusLabel(status: OdsustvoStatus): string {
   switch (status) {
-    case "PENDING":
-      return "Na cekanju";
-    case "APPROVED":
-      return "Odobreno";
-    case "REJECTED":
-      return "Odbijeno";
+    case "NAJAVLJENO":
+      return "Najavljeno";
+    case "EVIDENTIRANO":
+      return "Evidentirano";
     default:
       return status;
   }
@@ -106,7 +104,7 @@ export function OdsustvoCard({
     );
   };
 
-  const isPending = odsustvo.status === "PENDING";
+  const isNajavljeno = odsustvo.status === "NAJAVLJENO";
 
   return (
     <TouchableOpacity
@@ -120,7 +118,7 @@ export function OdsustvoCard({
         <View className="flex-row items-center justify-between mb-3">
           <View className="flex-row items-center flex-1">
             <View className="bg-primary-100 rounded-full p-2 mr-3">
-              <Feather name="calendar" size={18} color="#3b82f6" />
+              <Feather name="calendar" size={18} color="#E5A800" />
             </View>
             <View className="flex-1">
               <Text className="text-text-primary font-semibold">
@@ -168,8 +166,8 @@ export function OdsustvoCard({
             Prijavljeno: {formatDate(odsustvo.createdAt)}
           </Text>
 
-          {/* Delete button (only for pending) */}
-          {isPending && onDelete && (
+          {/* Delete button (only for najavljeno) */}
+          {isNajavljeno && onDelete && (
             <TouchableOpacity
               onPress={handleDelete}
               disabled={isDeleting}
@@ -214,28 +212,22 @@ export function OdsustvoCardCompact({
         {/* Icon */}
         <View
           className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${
-            odsustvo.status === "PENDING"
+            odsustvo.status === "NAJAVLJENO"
               ? "bg-warning-100"
-              : odsustvo.status === "APPROVED"
-              ? "bg-success-100"
-              : "bg-error-100"
+              : "bg-success-100"
           }`}
         >
           <Feather
             name={
-              odsustvo.status === "PENDING"
+              odsustvo.status === "NAJAVLJENO"
                 ? "clock"
-                : odsustvo.status === "APPROVED"
-                ? "check"
-                : "x"
+                : "check"
             }
             size={18}
             color={
-              odsustvo.status === "PENDING"
+              odsustvo.status === "NAJAVLJENO"
                 ? "#f59e0b"
-                : odsustvo.status === "APPROVED"
-                ? "#10b981"
-                : "#ef4444"
+                : "#10b981"
             }
           />
         </View>

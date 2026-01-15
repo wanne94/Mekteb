@@ -5,7 +5,12 @@
  */
 
 // Student hooks
-export { useStudent, useStudentProgress, useRecentActivity } from "./useStudent";
+export {
+  useStudent,
+  useStudentProgress,
+  useRecentActivity,
+  useUpdateStudentProfile,
+} from "./useStudent";
 
 // Lessons hooks
 export {
@@ -22,6 +27,7 @@ export {
   useStartQuiz,
   useSubmitQuiz,
   useSaveQuizProgress,
+  useQuizLeaderboard,
 } from "./useQuizzes";
 
 // Messages hooks (DIJETE)
@@ -32,6 +38,7 @@ export {
   useMarkMessageRead,
   useMarkAllMessagesRead,
   useDeleteMessage,
+  useSendStudentMessage,
 } from "./useMessages";
 
 // Parent hooks
@@ -43,6 +50,7 @@ export {
   useChildLessons,
   useChildQuizzes,
   useChildNotes,
+  useUpdateParentProfile,
 } from "./useParent";
 
 // Odsustva hooks
@@ -63,5 +71,37 @@ export {
   useParentUnreadMessagesCount,
 } from "./useParentMessages";
 
+// Mualim hooks
+export { useMualim, useMyMualim } from "./useMualim";
+
+// Razred hooks
+export { useRazred, useDrugoviCount } from "./useRazred";
+export type {
+  RazredInfo,
+  RazredMualim,
+  Drug,
+  RazredResponse,
+} from "./useRazred";
+
+// Student Notes hooks
+export {
+  useStudentNotes,
+  useUnreadNotesCount,
+  useMarkNoteAsRead,
+  getNoteIcon,
+  getNoteIconColor,
+  getNoteCategoryLabel,
+} from "./useStudentNotes";
+export type { NoteCategory, StudentNoteItem } from "./useStudentNotes";
+
 // Re-export types
-export type { QuizStatus, QuizQuestion, Quiz, QuizDetail, QuizAnswer } from "./useQuizzes";
+export type {
+  QuizStatus,
+  QuizQuestion,
+  Quiz,
+  QuizDetail,
+  QuizAnswer,
+  LeaderboardEntry,
+  QuizLeaderboardResponse,
+} from "./useQuizzes";
+export type { MualimProfile } from "./useMualim";

@@ -67,9 +67,8 @@ export default function OdsustvaListScreen() {
 
   const filters: { key: FilterType; label: string }[] = [
     { key: "all", label: "Svi" },
-    { key: "PENDING", label: "Na cekanju" },
-    { key: "APPROVED", label: "Odobreno" },
-    { key: "REJECTED", label: "Odbijeno" },
+    { key: "NAJAVLJENO", label: "Najavljeno" },
+    { key: "EVIDENTIRANO", label: "Evidentirano" },
   ];
 
   return (
@@ -86,21 +85,15 @@ export default function OdsustvaListScreen() {
       <View className="flex-row px-4 py-3">
         <View className="flex-1 items-center">
           <Text className="text-warning-500 font-bold text-lg">
-            {odsustvaData?.pending || 0}
+            {odsustvaData?.najavljeno || 0}
           </Text>
-          <Text className="text-text-secondary text-xs">Na cekanju</Text>
+          <Text className="text-text-secondary text-xs">Najavljeno</Text>
         </View>
         <View className="flex-1 items-center">
           <Text className="text-success-500 font-bold text-lg">
-            {odsustvaData?.approved || 0}
+            {odsustvaData?.evidentirano || 0}
           </Text>
-          <Text className="text-text-secondary text-xs">Odobreno</Text>
-        </View>
-        <View className="flex-1 items-center">
-          <Text className="text-error-500 font-bold text-lg">
-            {odsustvaData?.rejected || 0}
-          </Text>
-          <Text className="text-text-secondary text-xs">Odbijeno</Text>
+          <Text className="text-text-secondary text-xs">Evidentirano</Text>
         </View>
       </View>
 

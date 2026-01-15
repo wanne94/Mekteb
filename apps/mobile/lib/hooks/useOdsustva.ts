@@ -3,7 +3,6 @@ import { api } from "@/lib/api/client";
 import {
   Odsustvo,
   OdsustvoStatus,
-  OdsustvaResponse,
   CreateOdsustvoInput,
   CreateOdsustvoResponse,
 } from "@/lib/types";
@@ -27,6 +26,33 @@ interface OdsustvaApiResponse {
 }
 
 /**
+ * Mapped odsustvo for UI (matches Odsustvo type)
+ */
+interface MappedOdsustvo {
+  id: number;
+  childId: number;
+  childName: string;
+  startDate: string;
+  endDate: string;
+  reason: string;
+  status: OdsustvoStatus;
+  createdAt: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+}
+
+/**
+ * Extended response with stats for UI
+ */
+interface OdsustvaWithStats {
+  data: MappedOdsustvo[];
+  najavljeno: number;
+  evidentirano: number;
+  total: number;
+}
+
+/**
  * Hook to fetch odsustva (absences)
  * @param childId - Optional child ID to filter by
  * @param status - Optional status filter
@@ -34,7 +60,7 @@ interface OdsustvaApiResponse {
 export const useOdsustva = (childId?: number, status?: OdsustvoStatus) => {
   return useQuery({
     queryKey: ["odsustva", { childId, status }],
-    queryFn: async () => {
+    queryFn: async (): Promise<OdsustvaWithStats> => {
       const params: Record<string, string | number> = {};
       if (childId) params.childId = childId;
       if (status) params.status = status;
@@ -44,7 +70,33 @@ export const useOdsustva = (childId?: number, status?: OdsustvoStatus) => {
         "/mobile/odsustva",
         params
       );
-      return response.odsustva;
+
+      // Map API response to UI format
+      const mappedData: MappedOdsustvo[] = response.odsustva.map((o) => ({
+        id: parseInt(o.id),
+        childId: parseInt(o.childId),
+        childName: o.childName,
+        startDate: o.datum,
+        endDate: o.datum, // API vraća samo jedan datum
+        reason: o.razlog || "",
+        status: o.status as OdsustvoStatus,
+        createdAt: o.createdAt,
+      }));
+
+      // Računaj statistiku
+      const najavljeno = response.odsustva.filter(
+        (o) => o.status === "NAJAVLJENO"
+      ).length;
+      const evidentirano = response.odsustva.filter(
+        (o) => o.status === "EVIDENTIRANO"
+      ).length;
+
+      return {
+        data: mappedData,
+        najavljeno,
+        evidentirano,
+        total: response.meta.total,
+      };
     },
   });
 };
@@ -71,7 +123,7 @@ export const useCreateOdsustvo = () => {
 };
 
 /**
- * Hook to delete odsustvo (only pending ones can be deleted)
+ * Hook to delete odsustvo (only najavljeno ones can be deleted)
  */
 export const useDeleteOdsustvo = () => {
   const queryClient = useQueryClient();
@@ -83,20 +135,7 @@ export const useDeleteOdsustvo = () => {
       );
       return response;
     },
-    onSuccess: (_, odsustvoId) => {
-      // Update cache optimistically
-      queryClient.setQueryData<OdsustvaResponse>(
-        ["odsustva", {}],
-        (old) => {
-          if (!old) return old;
-          return {
-            ...old,
-            data: old.data.filter((o) => o.id !== odsustvoId),
-            pending: old.pending - 1,
-          };
-        }
-      );
-
+    onSuccess: () => {
       // Invalidate to ensure fresh data
       queryClient.invalidateQueries({ queryKey: ["odsustva"] });
     },
@@ -122,6 +161,7 @@ export const useOdsustvo = (odsustvoId: number) => {
 
 /**
  * Hook to get odsustva stats
+ * Usklađeno sa Prisma schema - koristi NAJAVLJENO/EVIDENTIRANO
  */
 export const useOdsustvaStats = () => {
   return useQuery({
@@ -131,17 +171,16 @@ export const useOdsustvaStats = () => {
       const response = await api.get<OdsustvaApiResponse>("/mobile/odsustva");
 
       // Broj odsustva po statusu
-      const pending = response.odsustva.filter(
+      const najavljeno = response.odsustva.filter(
         (o) => o.status === "NAJAVLJENO"
       ).length;
-      const approved = response.odsustva.filter(
+      const evidentirano = response.odsustva.filter(
         (o) => o.status === "EVIDENTIRANO"
       ).length;
 
       return {
-        pending,
-        approved,
-        rejected: 0, // API trenutno nema REJECTED status
+        najavljeno,
+        evidentirano,
         total: response.meta.total,
       };
     },

@@ -84,18 +84,33 @@ export interface ApiErrorResponse {
  * Dijete (Child) profile data
  */
 export interface DijeteProfil {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
-  dateOfBirth: string;
+  dateOfBirth?: string;
   city?: string;
   profileImage?: string;
-  stepen: 1 | 2 | 3 | 4 | 5;
-  progress: Record<string, boolean>;
-  badges: string[];
-  completedLessons: number;
-  totalLessons: number;
+  currentStepen: number;
+  stepen?: 1 | 2 | 3 | 4 | 5;
+  progress: {
+    totalLessons: number;
+    completedLessons: number;
+    percentage: number;
+  };
+  badges: unknown[];
+  completedLessons?: number;
+  totalLessons?: number;
   lastActivity?: string;
+  mualim?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+  parent?: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
 }
 
 /**
@@ -186,6 +201,7 @@ export interface AttendanceRecord {
 
 /**
  * Absence report
+ * Usklađeno sa Prisma schema - koristi NAJAVLJENO/EVIDENTIRANO
  */
 export interface AbsenceReport {
   id: string;
@@ -193,7 +209,7 @@ export interface AbsenceReport {
   startDate: string;
   endDate: string;
   reason: string;
-  status: "pending" | "approved" | "rejected";
+  status: OdsustvoStatus;
   createdAt: string;
 }
 
@@ -280,8 +296,9 @@ export interface PaginatedResponse<T> {
 
 /**
  * Odsustvo (Absence) status
+ * Usklađeno sa Prisma schema i web aplikacijom
  */
-export type OdsustvoStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type OdsustvoStatus = "NAJAVLJENO" | "EVIDENTIRANO";
 
 /**
  * Odsustvo record for parent view
@@ -381,13 +398,13 @@ export interface ChildDetailsResponse {
 
 /**
  * Odsustva response
+ * Usklađeno sa Prisma schema - koristi NAJAVLJENO/EVIDENTIRANO
  */
 export interface OdsustvaResponse {
   success: boolean;
   data: Odsustvo[];
-  pending: number;
-  approved: number;
-  rejected: number;
+  najavljeno: number;
+  evidentirano: number;
 }
 
 /**

@@ -15,6 +15,14 @@ import { Badge } from "@/components/ui/Badge";
 import { useStudent } from "@/lib/hooks/useStudent";
 import { useLessons } from "@/lib/hooks/useLessons";
 import { useQuizzes } from "@/lib/hooks/useQuizzes";
+import { useRazred } from "@/lib/hooks/useRazred";
+import {
+  useStudentNotes,
+  useMarkNoteAsRead,
+  getNoteIcon,
+  getNoteIconColor,
+  getNoteCategoryLabel,
+} from "@/lib/hooks/useStudentNotes";
 import { useAuthStore, useUser } from "@/lib/store/authStore";
 import { STEPEN_CONFIG } from "@/lib/constants";
 
@@ -35,15 +43,43 @@ export default function DashboardScreen() {
   const { data: studentData, isLoading: studentLoading, refetch: refetchStudent } = useStudent();
   const { data: lessonsData, isLoading: lessonsLoading, refetch: refetchLessons } = useLessons();
   const { data: quizzesData, isLoading: quizzesLoading, refetch: refetchQuizzes } = useQuizzes();
+  const { data: razredData, isLoading: razredLoading, refetch: refetchRazred } = useRazred();
+  const { data: notesData, isLoading: notesLoading, refetch: refetchNotes } = useStudentNotes(true); // only unread
+  const markNoteAsRead = useMarkNoteAsRead();
 
   const isLoading = studentLoading || lessonsLoading;
   const [refreshing, setRefreshing] = React.useState(false);
 
   const onRefresh = React.useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([refetchStudent(), refetchLessons(), refetchQuizzes()]);
+    await Promise.all([refetchStudent(), refetchLessons(), refetchQuizzes(), refetchRazred(), refetchNotes()]);
     setRefreshing(false);
-  }, [refetchStudent, refetchLessons, refetchQuizzes]);
+  }, [refetchStudent, refetchLessons, refetchQuizzes, refetchRazred, refetchNotes]);
+
+  // Handle marking note as read
+  const handleMarkNoteRead = async (noteId: string) => {
+    try {
+      await markNoteAsRead.mutateAsync(noteId);
+    } catch (error) {
+      console.error("Error marking note as read:", error);
+    }
+  };
+
+  // Format time ago
+  const formatTimeAgo = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffMins < 1) return "Upravo sada";
+    if (diffMins < 60) return `Prije ${diffMins} min`;
+    if (diffHours < 24) return `Prije ${diffHours}h`;
+    if (diffDays < 7) return `Prije ${diffDays} dana`;
+    return date.toLocaleDateString("bs-BA", { day: "numeric", month: "short" });
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -84,7 +120,7 @@ export default function DashboardScreen() {
   if (isLoading && !refreshing) {
     return (
       <SafeAreaView className="flex-1 bg-background-light items-center justify-center">
-        <ActivityIndicator size="large" color="#3b82f6" />
+        <ActivityIndicator size="large" color="#E5A800" />
         <Text className="text-text-secondary mt-4">Učitavanje...</Text>
       </SafeAreaView>
     );
@@ -159,7 +195,7 @@ export default function DashboardScreen() {
             >
               <Card className="items-center py-4 bg-blue-50 border-blue-100">
                 <View className="bg-blue-100 rounded-full p-3 mb-2">
-                  <Feather name="book-open" size={24} color="#3b82f6" />
+                  <Feather name="book-open" size={24} color="#E5A800" />
                 </View>
                 <Text className="text-text-primary font-medium">Lekcije</Text>
                 <Text className="text-text-muted text-xs mt-1">
@@ -258,7 +294,7 @@ export default function DashboardScreen() {
                         <Feather name="lock" size={16} color="#94a3b8" />
                       )}
                       {isActive && (
-                        <Feather name="play-circle" size={16} color="#3b82f6" />
+                        <Feather name="play-circle" size={16} color="#E5A800" />
                       )}
                     </View>
                     <Text className="text-text-muted text-xs">
@@ -274,6 +310,153 @@ export default function DashboardScreen() {
           </View>
         </View>
 
+        {/* Moj razred */}
+        {razredData && (
+          <View className="px-4 mt-6">
+            <Text className="text-text-primary font-semibold text-lg mb-3">
+              Moj razred
+            </Text>
+            <Card className="bg-blue-50 border-blue-100">
+              {/* Razred info */}
+              <View className="flex-row items-center mb-4">
+                <View className="bg-blue-100 rounded-full p-3 mr-3">
+                  <Feather name="users" size={20} color="#3b82f6" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-text-primary font-semibold text-lg">
+                    {razredData.razred.name}
+                  </Text>
+                  <Text className="text-text-secondary text-sm">
+                    Stepen {razredData.razred.stepen} • {razredData.drugovi.length + 1} učenika
+                  </Text>
+                </View>
+              </View>
+
+              {/* Mualim info */}
+              <View className="flex-row items-center mb-4 bg-white/50 rounded-lg p-3">
+                <View className="bg-primary-100 rounded-full p-2 mr-3">
+                  <Feather name="user" size={16} color="#E5A800" />
+                </View>
+                <View>
+                  <Text className="text-text-muted text-xs">Mualim</Text>
+                  <Text className="text-text-primary font-medium">
+                    {razredData.mualim.firstName} {razredData.mualim.lastName}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Drugovi iz razreda */}
+              {razredData.drugovi.length > 0 && (
+                <View>
+                  <Text className="text-text-secondary text-sm mb-2">
+                    Drugovi iz razreda ({razredData.drugovi.length})
+                  </Text>
+                  <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{ gap: 12 }}
+                  >
+                    {razredData.drugovi.slice(0, 6).map((drug) => (
+                      <View key={drug.id} className="items-center">
+                        <View className="w-12 h-12 rounded-full bg-gray-200 items-center justify-center mb-1">
+                          {drug.profileImage ? (
+                            <Text className="text-lg">👤</Text>
+                          ) : (
+                            <Text className="text-text-primary font-semibold">
+                              {drug.firstName[0]}{drug.lastName[0]}
+                            </Text>
+                          )}
+                        </View>
+                        <Text className="text-text-secondary text-xs text-center" numberOfLines={1}>
+                          {drug.firstName}
+                        </Text>
+                      </View>
+                    ))}
+                    {razredData.drugovi.length > 6 && (
+                      <View className="items-center justify-center">
+                        <View className="w-12 h-12 rounded-full bg-gray-300 items-center justify-center mb-1">
+                          <Text className="text-text-secondary text-xs">
+                            +{razredData.drugovi.length - 6}
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+                  </ScrollView>
+                </View>
+              )}
+            </Card>
+          </View>
+        )}
+
+        {/* Napomene od mualima */}
+        {notesData && notesData.notes.length > 0 && (
+          <View className="px-4 mt-6">
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-row items-center">
+                <Text className="text-text-primary font-semibold text-lg">
+                  Napomene od mualima
+                </Text>
+                {notesData.unreadCount > 0 && (
+                  <Badge variant="error" className="ml-2">
+                    {notesData.unreadCount}
+                  </Badge>
+                )}
+              </View>
+            </View>
+            {notesData.notes.slice(0, 3).map((note) => (
+              <Card key={note.id} className="mb-2">
+                <View className="flex-row">
+                  {/* Icon */}
+                  <View
+                    className="rounded-full p-2 mr-3"
+                    style={{ backgroundColor: `${getNoteIconColor(note.category)}20` }}
+                  >
+                    <Feather
+                      name={getNoteIcon(note.category) as any}
+                      size={18}
+                      color={getNoteIconColor(note.category)}
+                    />
+                  </View>
+
+                  {/* Content */}
+                  <View className="flex-1">
+                    <View className="flex-row items-center justify-between mb-1">
+                      <Badge variant="secondary">
+                        {getNoteCategoryLabel(note.category)}
+                      </Badge>
+                      <Text className="text-text-muted text-xs">
+                        {formatTimeAgo(note.createdAt)}
+                      </Text>
+                    </View>
+                    <Text
+                      className="text-text-primary text-sm mb-1"
+                      numberOfLines={2}
+                    >
+                      {note.content}
+                    </Text>
+                    <View className="flex-row items-center justify-between">
+                      <Text className="text-text-muted text-xs">
+                        {note.mualimName}
+                      </Text>
+                      {!note.read && (
+                        <TouchableOpacity
+                          onPress={() => handleMarkNoteRead(note.id)}
+                          className="flex-row items-center"
+                        >
+                          <Feather name="check" size={14} color="#10b981" />
+                          <Text className="text-success-500 text-xs ml-1">
+                            Označi pročitano
+                          </Text>
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  </View>
+                </View>
+              </Card>
+            ))}
+          </View>
+        )}
+
         {/* Messages/Notes Preview */}
         <View className="px-4 mt-6 mb-6">
           <View className="flex-row items-center justify-between mb-3">
@@ -287,7 +470,7 @@ export default function DashboardScreen() {
           <Card className="bg-gray-50">
             <View className="flex-row items-center">
               <View className="bg-primary-100 rounded-full p-3 mr-3">
-                <Feather name="mail" size={20} color="#3b82f6" />
+                <Feather name="mail" size={20} color="#E5A800" />
               </View>
               <View className="flex-1">
                 <Text className="text-text-primary font-medium">
