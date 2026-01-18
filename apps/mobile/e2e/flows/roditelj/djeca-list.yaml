@@ -1,0 +1,42 @@
+# Test: RODITELJ Djeca (Children) List Screen
+# Verifies the children list screen for parent users
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "RODITELJ - Djeca Lista"
+tags:
+  - roditelj
+  - djeca
+  - list
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Navigate to Djeca tab
+- tapOn:
+    text: "Djeca"
+
+- takeScreenshot: roditelj-djeca-navigated
+
+# STEP 2: Verify children list is displayed
+- assertVisible:
+    text: ".*stepen.*"
+    regex: true
+    optional: true
+
+# STEP 3: Verify child card elements
+- assertVisible:
+    text: ".*%.*"
+    regex: true
+    optional: true
+
+- takeScreenshot: roditelj-djeca-list
+
+# STEP 4: Scroll through list if needed
+- scroll:
+    direction: DOWN
+    optional: true
+
+- takeScreenshot: roditelj-djeca-scrolled

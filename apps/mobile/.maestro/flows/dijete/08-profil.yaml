@@ -36,10 +36,10 @@ appId: com.mekteb.app
 
 # Verify student name and email
 - assertVisible:
-    text: "Amir"
+    text: "Test"
 
 - assertVisible:
-    text: "amir.student@mekteb.app"
+    text: "test.dijete@mekteb.ba"
 
 # Verify stepen badge is shown
 - assertVisible:

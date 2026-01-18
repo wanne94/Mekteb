@@ -40,10 +40,10 @@ appId: com.mekteb.app
 
 # Verify parent name and email
 - assertVisible:
-    text: "Mustafa"
+    text: "Test"
 
 - assertVisible:
-    text: "mustafa.parent@mekteb.app"
+    text: "test.roditelj@mekteb.ba"
 
 # Verify children count stat
 - assertVisible:

@@ -60,13 +60,35 @@ export function AddLearningMaterialForm({
 
   const { createMaterial } = useMaterials({ organizationId: orgSlug, autoFetch: false });
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       setSelectedFile(file);
-      // Simuliraj upload - kreiraj mock URL
-      const mockUrl = `/uploads/${type}s/${file.name}`;
-      setFileUrl(mockUrl);
+      setFileUrl(""); // Reset while uploading
+
+      // Upload file to server
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("type", type);
+
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || "Upload failed");
+        }
+
+        const result = await response.json();
+        setFileUrl(result.url);
+      } catch (error) {
+        console.error("Upload error:", error);
+        alert("Greška pri uploadu fajla. Molimo pokušajte ponovo.");
+        setSelectedFile(null);
+      }
     }
   };
 
@@ -273,12 +295,12 @@ export function AddLearningMaterialForm({
                 <Upload className="w-5 h-5 text-muted-foreground" />
               </div>
               {selectedFile && (
-                <div className="p-3 bg-green-50 border border-green-200 rounded-md">
-                  <p className="text-sm text-green-700">
-                    ✓ Odabran fajl: <strong>{selectedFile.name}</strong>
+                <div className={`p-3 border rounded-md ${fileUrl ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200'}`}>
+                  <p className={`text-sm ${fileUrl ? 'text-green-700' : 'text-yellow-700'}`}>
+                    {fileUrl ? '✓' : '⏳'} Odabran fajl: <strong>{selectedFile.name}</strong>
                   </p>
-                  <p className="text-xs text-green-600 mt-1">
-                    Simuliran URL: {fileUrl}
+                  <p className={`text-xs mt-1 ${fileUrl ? 'text-green-600' : 'text-yellow-600'}`}>
+                    {fileUrl ? `Uploadovan: ${fileUrl}` : 'Upload u toku...'}
                   </p>
                 </div>
               )}

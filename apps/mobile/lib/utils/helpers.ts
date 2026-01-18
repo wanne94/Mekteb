@@ -170,7 +170,7 @@ export function isValidEmail(email: string): boolean {
  */
 export function getAvatarColor(seed: string): string {
   const colors = [
-    "#3b82f6", // blue
+    "#E5A800", // gold (primary)
     "#10b981", // green
     "#f59e0b", // amber
     "#ef4444", // red

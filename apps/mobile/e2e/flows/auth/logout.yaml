@@ -36,8 +36,7 @@ tags:
 - takeScreenshot: logout-profile-screen
 
 # STEP 3: Scroll to logout button if needed
-- scroll:
-    direction: DOWN
+- scroll
 
 # STEP 4: Tap logout button
 - tapOn:

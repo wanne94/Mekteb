@@ -3,8 +3,8 @@
 # Reusable flow for logging in as a student user
 #
 # Test User:
-#   Email: amir.student@mekteb.app
-#   Password: student123
+#   Email: test.dijete@mekteb.ba
+#   Password: password123
 #   Organization ID: org_1
 # ---
 
@@ -22,12 +22,12 @@ appId: com.mekteb.app
 # Enter email
 - tapOn:
     text: "vas.email@primjer.com"
-- inputText: "amir.student@mekteb.app"
+- inputText: "test.dijete@mekteb.ba"
 
 # Enter password
 - tapOn:
     text: "Unesite lozinku"
-- inputText: "student123"
+- inputText: "password123"
 
 # Enter organization ID
 - tapOn:
@@ -46,4 +46,4 @@ appId: com.mekteb.app
 
 # Verify student name is displayed
 - assertVisible:
-    text: "Amir"
+    text: "Test"

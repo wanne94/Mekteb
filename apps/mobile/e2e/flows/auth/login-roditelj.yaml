@@ -2,7 +2,7 @@
 # Verifies successful login flow for parent users
 #
 # Prerequisites: App installed, API running
-# Test User: mustafa.parent@mekteb.app / roditelj123
+# Test User: test.roditelj@mekteb.ba / password123
 
 appId: com.mekteb.app
 name: "Auth - Login RODITELJ"
@@ -28,12 +28,12 @@ tags:
 - tapOn:
     text: "Unesite korisnicko ime"
     optional: true
-- inputText: "mustafa.parent@mekteb.app"
+- inputText: "test.roditelj@mekteb.ba"
 
 - tapOn:
     text: "Unesite lozinku"
     optional: true
-- inputText: "roditelj123"
+- inputText: "password123"
 
 - hideKeyboard
 
@@ -58,5 +58,5 @@ tags:
 
 # STEP 7: Verify parent-specific elements (optional)
 - assertVisible:
-    text: "Mustafa"
+    text: "Test"
     optional: true

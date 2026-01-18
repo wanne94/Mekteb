@@ -30,7 +30,8 @@ async function middleware(request: NextRequest) {
   }
 
   // Pozovi NextAuth middleware za ostale requests
-  return (auth as (req: NextRequest) => Promise<NextResponse | Response>)(request);
+  // @ts-expect-error - NextAuth v5 auth function type mismatch
+  return auth(request);
 }
 
 export default middleware;

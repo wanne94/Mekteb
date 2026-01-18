@@ -10,32 +10,33 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Primary colors - Islamic blue theme
+        // Primary colors - Zlatna/Amber (iz loga #E5A800)
         primary: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          200: "#bfdbfe",
-          300: "#93c5fd",
-          400: "#60a5fa",
-          500: "#3b82f6", // Main primary
-          600: "#2563eb", // Primary hover
-          700: "#1d4ed8", // Primary active
-          800: "#1e40af",
-          900: "#1e3a8a",
-          950: "#172554",
+          50: "#FFFBEB",
+          100: "#FEF3C7",
+          200: "#FDE68A",
+          300: "#FCD34D",
+          400: "#FBBF24",
+          500: "#E5A800", // Main primary (iz loga)
+          600: "#CA8A04", // Primary hover
+          700: "#A16207", // Primary active
+          800: "#854D0E",
+          900: "#713F12",
+          950: "#422006",
         },
-        // Accent colors - Teal/Cyan
-        accent: {
-          50: "#ecfeff",
-          100: "#cffafe",
-          200: "#a5f3fc",
-          300: "#67e8f9",
-          400: "#22d3ee",
-          500: "#06b6d4", // Main accent (cyan)
-          600: "#0891b2",
-          700: "#0e7490",
-          800: "#155e75",
-          900: "#164e63",
+        // Neutral colors - Siva (iz loga #5C5C5C)
+        neutral: {
+          50: "#FAFAFA",
+          100: "#F4F4F5",
+          200: "#E4E4E7",
+          300: "#D4D4D8",
+          400: "#A1A1AA",
+          500: "#5C5C5C", // Main neutral (iz loga)
+          600: "#52525B",
+          700: "#3F3F46",
+          800: "#27272A",
+          900: "#18181B",
+          950: "#09090B",
         },
         // Semantic colors
         success: {
@@ -44,9 +45,9 @@ module.exports = {
           200: "#bbf7d0",
           300: "#86efac",
           400: "#4ade80",
-          500: "#22c55e", // Main success
-          600: "#16a34a",
-          700: "#15803d",
+          500: "#10B981", // Main success
+          600: "#059669",
+          700: "#047857",
         },
         warning: {
           50: "#fffbeb",
@@ -54,7 +55,7 @@ module.exports = {
           200: "#fde68a",
           300: "#fcd34d",
           400: "#fbbf24",
-          500: "#f59e0b", // Main warning
+          500: "#F59E0B", // Main warning
           600: "#d97706",
           700: "#b45309",
         },
@@ -64,34 +65,40 @@ module.exports = {
           200: "#fecaca",
           300: "#fca5a5",
           400: "#f87171",
-          500: "#ef4444", // Main error
+          500: "#EF4444", // Main error
           600: "#dc2626",
           700: "#b91c1c",
         },
+        info: {
+          50: "#eff6ff",
+          100: "#dbeafe",
+          500: "#3B82F6", // Info blue
+          600: "#2563eb",
+        },
         // Background colors
         background: {
-          light: "#f8fafc", // slate-50
+          light: "#FAFAFA", // neutral-50
           DEFAULT: "#ffffff",
-          dark: "#0f172a", // slate-900
+          dark: "#18181B", // neutral-900
         },
         // Surface colors (cards, modals)
         surface: {
           light: "#ffffff",
-          DEFAULT: "#f1f5f9", // slate-100
-          dark: "#1e293b", // slate-800
+          DEFAULT: "#F4F4F5", // neutral-100
+          dark: "#27272A", // neutral-800
         },
         // Text colors
         text: {
-          primary: "#0f172a", // slate-900
-          secondary: "#475569", // slate-600
-          muted: "#94a3b8", // slate-400
+          primary: "#18181B", // neutral-900
+          secondary: "#5C5C5C", // neutral-500
+          muted: "#A1A1AA", // neutral-400
           inverse: "#ffffff",
         },
         // Border colors
         border: {
-          light: "#e2e8f0", // slate-200
-          DEFAULT: "#cbd5e1", // slate-300
-          dark: "#334155", // slate-700
+          light: "#E4E4E7", // neutral-200
+          DEFAULT: "#D4D4D8", // neutral-300
+          dark: "#3F3F46", // neutral-700
         },
       },
       fontFamily: {

@@ -1,0 +1,53 @@
+# Test: RODITELJ Delete Odsustvo (Absence)
+# Verifies deleting a pending absence
+#
+# Prerequisites: None (uses login helper)
+# Note: Only PENDING absences can be deleted
+
+appId: com.mekteb.app
+name: "RODITELJ - Obrisi Odsustvo"
+tags:
+  - roditelj
+  - odsustva
+  - delete
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Navigate to Odsustva tab
+- tapOn:
+    text: "Odsustva"
+
+# STEP 2: Filter to show only pending
+- tapOn:
+    text: "Na cekanju"
+
+- takeScreenshot: roditelj-odsustva-pending-filter
+
+# STEP 3: Check if there are any pending absences
+# Note: This test may fail if there are no pending absences
+- assertVisible:
+    id: "odsustvo-card-.*"
+    regex: true
+    optional: true
+
+# STEP 4: Tap delete button on first card (if exists)
+- tapOn:
+    id: "delete-odsustvo-button"
+    optional: true
+
+- takeScreenshot: roditelj-odsustva-delete-confirm
+
+# STEP 5: Confirm deletion (if dialog appears)
+- tapOn:
+    text: "Da"
+    optional: true
+- tapOn:
+    text: "Potvrdi"
+    optional: true
+- tapOn:
+    text: "Obrisi"
+    optional: true
+
+- takeScreenshot: roditelj-odsustva-delete-complete

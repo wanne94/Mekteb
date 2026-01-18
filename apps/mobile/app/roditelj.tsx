@@ -91,7 +91,7 @@ export default function RoditeljDashboard() {
             <View className="flex-1 mr-2">
               <Card className="items-center py-4">
                 <View className="bg-primary-100 rounded-full p-3 mb-2">
-                  <Feather name="users" size={24} color="#3b82f6" />
+                  <Feather name="users" size={24} color="#E5A800" />
                 </View>
                 <Text className="text-text-primary font-bold text-xl">
                   {MOCK_CHILDREN.length}
@@ -132,7 +132,7 @@ export default function RoditeljDashboard() {
             <TouchableOpacity className="flex-1 ml-2" onPress={() => {}}>
               <Card className="items-center py-4">
                 <View className="bg-primary-100 rounded-full p-3 mb-2">
-                  <Feather name="send" size={20} color="#3b82f6" />
+                  <Feather name="send" size={20} color="#E5A800" />
                 </View>
                 <Text className="text-text-primary font-medium text-sm text-center">
                   Poruka mualim-u

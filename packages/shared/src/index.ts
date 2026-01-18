@@ -8,3 +8,6 @@ export * from './data';
 
 // Export utilities
 export * from './utils';
+
+// Export constants (colors, theme)
+export * from './constants';

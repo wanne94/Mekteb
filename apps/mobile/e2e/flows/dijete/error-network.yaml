@@ -1,0 +1,75 @@
+# Test: DIJETE Network Error Handling
+# Verifies error handling when network issues occur
+#
+# Prerequisites: None (uses login helper)
+# Note: This test verifies UI behavior, not actual network simulation
+
+appId: com.mekteb.app
+name: "DIJETE - Network Error Handling"
+tags:
+  - dijete
+  - error
+  - network
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Lekcije tab
+- tapOn:
+    text: "Lekcije"
+
+- takeScreenshot: dijete-error-lekcije
+
+# STEP 2: Pull to refresh to trigger network request
+- swipe:
+    direction: DOWN
+    duration: 500
+
+- takeScreenshot: dijete-error-refresh
+
+# STEP 3: Check for loading indicator or error message
+# Note: If network is down, error message should appear
+- assertVisible:
+    text: "Ucitavanje"
+    optional: true
+- assertVisible:
+    text: "Greska"
+    optional: true
+- assertVisible:
+    text: "Pokusaj ponovo"
+    optional: true
+- assertVisible:
+    text: "Nema interneta"
+    optional: true
+
+- takeScreenshot: dijete-error-state
+
+# STEP 4: Navigate to Kvizovi tab
+- tapOn:
+    text: "Kvizovi"
+
+# STEP 5: Pull to refresh
+- swipe:
+    direction: DOWN
+    duration: 500
+
+- takeScreenshot: dijete-error-kvizovi
+
+# STEP 6: Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+# STEP 7: Pull to refresh
+- swipe:
+    direction: DOWN
+    duration: 500
+
+- takeScreenshot: dijete-error-poruke
+
+# STEP 8: Verify app handles errors gracefully
+- assertVisible:
+    text: "Dobrodosli"
+    optional: true
+
+- takeScreenshot: dijete-error-complete

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,34 +13,66 @@ import {
   BookOpen,
   Settings
 } from 'lucide-react';
-import { useOrganizations } from '@/hooks/useOrganizations';
+
+interface OrgStats {
+  id: string;
+  name: string;
+  slug: string;
+  city: string | null;
+  country: string | null;
+  logo: string | null;
+  stats: {
+    students: number;
+    mualimi: number;
+    parents: number;
+    total_members: number;
+  };
+}
+
+interface SuperAdminStats {
+  totalUsers: number;
+  totalStudents: number;
+  totalMualims: number;
+  totalParents: number;
+  totalModerators: number;
+  activeOrganizations: number;
+  organizationStats: OrgStats[];
+}
 
 export default function SuperAdminDashboard() {
-  // Hooks za podatke
-  const { organizations, loading: orgsLoading } = useOrganizations();
+  const [stats, setStats] = useState<SuperAdminStats | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Calculate global statistics
-  const totalOrganizations = (organizations || []).filter(org => org.status === 'active').length;
+  // Fetch stats from API
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch('/api/super-admin/stats');
+        if (!response.ok) {
+          throw new Error('Failed to fetch stats');
+        }
+        const data = await response.json();
+        setStats(data);
+      } catch (err) {
+        console.error('Error fetching super admin stats:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  // Placeholder counts - trebat će implementirati kroz API
-  const totalUsers = 0;
-  const moderatorCount = 0;
-  const mualimiCount = 0;
-  const parentsCount = 0;
-  const studentsCount = 0;
+    fetchStats();
+  }, []);
 
-  // Get organization stats - za sada placeholder
-  const orgStats = (organizations || []).map(org => ({
-    ...org,
-    stats: {
-      students: 0,
-      mualimi: 0,
-      parents: 0,
-      total_members: 0
-    }
-  }));
+  // Extract values from stats
+  const totalOrganizations = stats?.activeOrganizations || 0;
+  const totalUsers = stats?.totalUsers || 0;
+  const moderatorCount = stats?.totalModerators || 0;
+  const mualimiCount = stats?.totalMualims || 0;
+  const parentsCount = stats?.totalParents || 0;
+  const studentsCount = stats?.totalStudents || 0;
+  const orgStats = stats?.organizationStats || [];
 
-  if (orgsLoading || !organizations) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-6 flex items-center justify-center">
         <div className="text-center">

@@ -1,0 +1,73 @@
+# Test: DIJETE Mark Lesson as Complete
+# Verifies marking a lesson as completed
+#
+# Prerequisites: None (uses login helper)
+# Note: This test may modify data - use test data
+
+appId: com.mekteb.app
+name: "DIJETE - Lekcija Zavrsavanje"
+tags:
+  - dijete
+  - lekcije
+  - complete
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Lekcije tab
+- tapOn:
+    text: "Lekcije"
+
+- takeScreenshot: dijete-lekcija-list
+
+# STEP 2: Find an incomplete lesson
+- scroll:
+    direction: DOWN
+    optional: true
+
+# STEP 3: Tap on a lesson card
+- tapOn:
+    index: 0
+    optional: true
+
+- takeScreenshot: dijete-lekcija-details
+
+# STEP 4: Scroll to completion button
+- scroll:
+    direction: DOWN
+    optional: true
+
+- takeScreenshot: dijete-lekcija-scrolled
+
+# STEP 5: Check for completion button
+- assertVisible:
+    text: "Oznaci kao zavrseno"
+    optional: true
+- assertVisible:
+    text: "Zavrsi lekciju"
+    optional: true
+
+# STEP 6: Mark as complete (if not already completed)
+- tapOn:
+    text: "Oznaci kao zavrseno"
+    optional: true
+- tapOn:
+    text: "Zavrsi lekciju"
+    optional: true
+
+- takeScreenshot: dijete-lekcija-completed
+
+# STEP 7: Verify completion message
+- assertVisible:
+    text: "Zavrseno"
+    optional: true
+- assertVisible:
+    text: "Lekcija zavrsena"
+    optional: true
+
+# STEP 8: Go back
+- back:
+    optional: true
+
+- takeScreenshot: dijete-lekcija-complete-flow

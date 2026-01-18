@@ -191,7 +191,7 @@ export function QuizCardCompact({ quiz, onPress }: QuizCardProps) {
           ) : quiz.status === "IN_PROGRESS" ? (
             <Feather name="play-circle" size={24} color="#f59e0b" />
           ) : (
-            <Feather name="square" size={24} color="#3b82f6" />
+            <Feather name="square" size={24} color="#E5A800" />
           )}
         </View>
 

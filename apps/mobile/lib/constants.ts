@@ -161,26 +161,30 @@ export const CACHE_TTL = {
 
 /**
  * Colors matching Tailwind config
+ * Bazirano na logu: zlatna (#E5A800) + siva (#5C5C5C)
  */
 export const COLORS = {
   primary: {
-    DEFAULT: "#3b82f6",
-    dark: "#2563eb",
+    DEFAULT: "#E5A800", // Zlatna iz loga
+    dark: "#CA8A04",
+    light: "#FBBF24",
   },
   secondary: {
-    DEFAULT: "#4f46e5",
-    dark: "#4338ca",
+    DEFAULT: "#5C5C5C", // Siva iz loga
+    dark: "#3F3F46",
+    light: "#A1A1AA",
   },
   success: "#10b981",
   warning: "#f59e0b",
   error: "#ef4444",
+  info: "#3b82f6",
   background: {
-    light: "#f8fafc",
-    dark: "#0f172a",
+    light: "#FAFAFA",
+    dark: "#18181B",
   },
   text: {
-    primary: "#1e293b",
-    secondary: "#64748b",
+    primary: "#18181B",
+    secondary: "#5C5C5C",
   },
 } as const;
 
@@ -188,7 +192,7 @@ export const COLORS = {
  * Test credentials za development i testing
  * Ovi kredencijali odgovaraju korisnicima iz seed podataka (prisma/seed.ts)
  *
- * Kreirani u seedMobileTestUsers():
+ * Isti credentials kao web seed.ts:
  * - test.dijete@mekteb.ba / password123
  * - test.roditelj@mekteb.ba / password123
  */

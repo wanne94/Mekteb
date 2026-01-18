@@ -70,10 +70,22 @@ function HomeContent() {
         }
       };
 
-      // TODO: Implementirati API endpoint za javni upis učenika
-      // Za sada samo logujemo podatke - upis se vrši ručno od strane moderatora
-      console.log("Podaci za upis učenika:", enrollmentData);
-      console.log("Organizacija:", data.organizationId);
+      // Pošalji zahtjev za upis na API
+      const response = await fetch("/api/public/enroll", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(enrollmentData),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Greška prilikom upisa");
+      }
+
+      const result = await response.json();
+      console.log("Enrollment success:", result);
 
       setIsEnrollDialogOpen(false);
 

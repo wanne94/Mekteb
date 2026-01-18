@@ -191,7 +191,7 @@ export default function ProfilScreen() {
           <Card className="mb-4">
             <View className="flex-row items-center mb-3">
               <View className="bg-primary-100 rounded-full p-2 mr-3">
-                <Feather name="book-open" size={20} color="#3b82f6" />
+                <Feather name="book-open" size={20} color="#E5A800" />
               </View>
               <View className="flex-1">
                 <Text className="text-text-secondary text-sm">
@@ -234,6 +234,50 @@ export default function ProfilScreen() {
               </Text>
             </Card>
           </View>
+        </View>
+
+        {/* Profile Info Section */}
+        <View className="px-4 py-4">
+          <Text className="text-text-primary font-semibold text-lg mb-3">
+            Informacije o profilu
+          </Text>
+
+          <Card className="mb-4">
+            {/* Moj Mualim Link */}
+            <TouchableOpacity
+              className="flex-row items-center py-3 border-b border-border"
+              onPress={() => router.push("/(app)/(tabs)/mualim")}
+              testID="mualim-link"
+            >
+              <View className="bg-primary-100 rounded-full p-2 mr-3">
+                <Feather name="user-check" size={20} color="#E5A800" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-text-primary text-base">Moj Mualim</Text>
+                {studentData?.mualim && (
+                  <Text className="text-text-secondary text-sm">
+                    {studentData.mualim.firstName} {studentData.mualim.lastName}
+                  </Text>
+                )}
+              </View>
+              <Feather name="chevron-right" size={20} color="#94a3b8" />
+            </TouchableOpacity>
+
+            {/* Uredi Profil Link */}
+            <TouchableOpacity
+              className="flex-row items-center py-3"
+              onPress={() => router.push("/(app)/(tabs)/profil/uredi")}
+              testID="edit-profile-link"
+            >
+              <View className="bg-blue-100 rounded-full p-2 mr-3">
+                <Feather name="edit-2" size={20} color="#3b82f6" />
+              </View>
+              <Text className="flex-1 text-text-primary text-base">
+                Uredi profil
+              </Text>
+              <Feather name="chevron-right" size={20} color="#94a3b8" />
+            </TouchableOpacity>
+          </Card>
         </View>
 
         {/* Actions Section */}

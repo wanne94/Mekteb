@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { signIn, signOut, getSession, useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -24,8 +24,8 @@ const roleToPath: Record<string, string> = {
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl');
-  const { data: session, status } = useSession();
+  const callbackUrl = searchParams?.get('callbackUrl') ?? null;
+  const { data: session } = useSession();
   const { t } = useLanguage();
 
   const [email, setEmail] = useState('');
@@ -47,6 +47,13 @@ export function LoginForm() {
     if (callbackUrl) return callbackUrl;
 
     const session = await getSession();
+
+    // Super Admin ima globalRole SUPER_ADMIN i preusmjerava se na /super-admin
+    if (session?.user?.globalRole === 'SUPER_ADMIN') {
+      return '/super-admin';
+    }
+
+    // Ostali korisnici se preusmjeravaju na osnovu organization memberships
     if (session?.user?.memberships && session.user.memberships.length > 0) {
       const membership = session.user.memberships[0];
       const orgSlug = membership.organization?.slug || 'default';
@@ -79,7 +86,7 @@ export function LoginForm() {
         router.push(redirectUrl);
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       setError(t('login.error') as string);
       setIsLoading(false);
     }
@@ -109,7 +116,7 @@ export function LoginForm() {
         router.push(redirectUrl);
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       setError(t('login.error') as string);
       setIsLoading(false);
     }
@@ -215,55 +222,84 @@ export function LoginForm() {
           </Button>
         </form>
 
-        <div className="relative my-4">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">
-              {t('login.quickLogin')}
-            </span>
-          </div>
-        </div>
+        {/* Quick login section - only shown in demo mode */}
+        {process.env.NEXT_PUBLIC_DEMO_MODE === 'true' && (
+          <>
+            <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  {t('login.quickLogin')}
+                </span>
+              </div>
+            </div>
 
-        <div className="grid grid-cols-2 gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => handleQuickLogin('moderator.dzemat@mekteb.app', 'moderator123')}
-            disabled={isLoading}
-            className="w-full"
-          >
-            {t('login.moderator')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => handleQuickLogin('haris.softic@mekteb.ba', 'password123')}
-            disabled={isLoading}
-            className="w-full"
-          >
-            {t('login.mualim')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => handleQuickLogin('mustafa.parent@mekteb.app', 'roditelj123')}
-            disabled={isLoading}
-            className="w-full"
-          >
-            {t('login.parent')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => handleQuickLogin('amir.student@mekteb.app', 'student123')}
-            disabled={isLoading}
-            className="w-full"
-          >
-            {t('login.child')}
-          </Button>
-        </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleQuickLogin(
+                process.env.NEXT_PUBLIC_DEMO_MODERATOR_EMAIL || 'moderator.dzemat@mekteb.app',
+                process.env.NEXT_PUBLIC_DEMO_MODERATOR_PASSWORD || 'moderator123'
+              )}
+              disabled={isLoading}
+              className="w-full"
+            >
+              {t('login.moderator')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleQuickLogin(
+                process.env.NEXT_PUBLIC_DEMO_MUALIM_EMAIL || 'ahmed.mualim@mekteb.app',
+                process.env.NEXT_PUBLIC_DEMO_MUALIM_PASSWORD || 'mualim123'
+              )}
+              disabled={isLoading}
+              className="w-full"
+            >
+              {t('login.mualim')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleQuickLogin(
+                process.env.NEXT_PUBLIC_DEMO_PARENT_EMAIL || 'mustafa.parent@mekteb.app',
+                process.env.NEXT_PUBLIC_DEMO_PARENT_PASSWORD || 'roditelj123'
+              )}
+              disabled={isLoading}
+              className="w-full"
+            >
+              {t('login.parent')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleQuickLogin(
+                process.env.NEXT_PUBLIC_DEMO_STUDENT_EMAIL || 'amir.student@mekteb.app',
+                process.env.NEXT_PUBLIC_DEMO_STUDENT_PASSWORD || 'student123'
+              )}
+              disabled={isLoading}
+              className="w-full"
+            >
+              {t('login.child')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleQuickLogin(
+                process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || 'admin@mekteb.app',
+                process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || 'admin123'
+              )}
+              disabled={isLoading}
+              className="w-full col-span-2 border-red-200 text-red-700 hover:bg-red-50"
+            >
+              {t('login.admin')}
+            </Button>
+          </div>
+          </>
+        )}
       </CardContent>
     </Card>
   );

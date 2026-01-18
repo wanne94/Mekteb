@@ -76,7 +76,7 @@ export function Button({
     >
       {isLoading ? (
         <ActivityIndicator
-          color={variant === 'primary' || variant === 'destructive' ? '#fff' : '#3b82f6'}
+          color={variant === 'primary' || variant === 'destructive' ? '#fff' : '#E5A800'}
         />
       ) : (
         <Text className={textVariants({ variant, size })}>{children}</Text>

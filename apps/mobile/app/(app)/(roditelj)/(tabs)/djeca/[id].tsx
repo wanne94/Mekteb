@@ -21,10 +21,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Progress } from "@/components/ui/Progress";
 import { Button } from "@/components/ui/Button";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
-import {
-  ProgressByStepen,
-  createProgressData,
-} from "@/components/screens/ProgressByStepen";
+import { CurrentStepenCard } from "@/components/screens/ProgressByStepen";
 import { getStepenLabel, STEPEN_NAMES_DETAILED } from "@/lib/constants";
 
 type TabType = "lekcije" | "kvizovi" | "biljeske";
@@ -57,9 +54,8 @@ function formatDate(dateString: string): string {
  * - Tabs: Lekcije, Kvizovi, Biljeske
  */
 export default function ChildDetailsScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id: childId } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const childId = parseInt(id, 10);
 
   const { data: child, isLoading, refetch } = useChildDetails(childId);
   const { data: lessons, isLoading: lessonsLoading } = useChildLessons(childId);
@@ -89,14 +85,6 @@ export default function ChildDetailsScreen() {
       </SafeAreaView>
     );
   }
-
-  // Create progress data for ProgressByStepen component
-  const progressData = child.progress
-    ? createProgressData(
-        { [child.stepen]: child.progress },
-        child.stepen as 1 | 2 | 3 | 4 | 5
-      )
-    : [];
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -204,7 +192,7 @@ export default function ChildDetailsScreen() {
                 <Card key={note.id} className="mb-2">
                   <View className="flex-row items-start">
                     <View className="bg-primary-100 rounded-full p-2 mr-3">
-                      <Feather name="edit-3" size={16} color="#3b82f6" />
+                      <Feather name="edit-3" size={16} color="#E5A800" />
                     </View>
                     <View className="flex-1">
                       <Text className="text-text-primary">{note.content}</Text>
@@ -285,29 +273,31 @@ export default function ChildDetailsScreen() {
               </View>
 
               {/* Mualim */}
-              <View className="flex-row items-center mt-3">
-                <Feather name="user" size={14} color="#64748b" />
-                <Text className="text-text-secondary text-sm ml-1">
-                  Mualim: {child.mualimName}
-                </Text>
-              </View>
+              {child.mualim && (
+                <View className="flex-row items-center mt-3">
+                  <Feather name="user" size={14} color="#64748b" />
+                  <Text className="text-text-secondary text-sm ml-1">
+                    Mualim: {child.mualim.firstName} {child.mualim.lastName}
+                  </Text>
+                </View>
+              )}
 
               {/* Progress */}
               <View className="w-full mt-4">
                 <View className="flex-row items-center justify-between mb-2">
                   <Text className="text-text-secondary">Ukupni napredak</Text>
                   <Text className="text-text-primary font-semibold">
-                    {child.progressPercentage}%
+                    {child.progress?.percentage ?? 0}%
                   </Text>
                 </View>
-                <Progress value={child.progressPercentage} />
+                <Progress value={child.progress?.percentage ?? 0} />
               </View>
 
               {/* Stats */}
               <View className="flex-row mt-4 w-full">
                 <View className="flex-1 items-center">
                   <Text className="text-text-primary font-bold text-lg">
-                    {child.completedLessons}
+                    {child.progress?.completedLessons ?? 0}
                   </Text>
                   <Text className="text-text-secondary text-xs">
                     Zavrseno lekcija
@@ -315,7 +305,7 @@ export default function ChildDetailsScreen() {
                 </View>
                 <View className="flex-1 items-center">
                   <Text className="text-text-primary font-bold text-lg">
-                    {child.totalLessons}
+                    {child.progress?.totalLessons ?? 0}
                   </Text>
                   <Text className="text-text-secondary text-xs">
                     Ukupno lekcija
@@ -326,15 +316,14 @@ export default function ChildDetailsScreen() {
           </Card>
         </View>
 
-        {/* Progress by Stepen */}
-        {progressData.length > 0 && (
-          <View className="mb-4">
-            <Text className="text-text-primary font-semibold text-lg px-4 mb-3">
-              Napredak po stepenu
-            </Text>
-            <ProgressByStepen progressData={progressData} />
-          </View>
-        )}
+        {/* Trenutni stepen */}
+        <View className="px-4 mb-4">
+          <CurrentStepenCard
+            stepen={child.stepen as 1 | 2 | 3 | 4 | 5}
+            completed={child.progress?.completedLessons ?? 0}
+            total={child.progress?.totalLessons ?? 0}
+          />
+        </View>
 
         {/* Tabs */}
         <View className="px-4">

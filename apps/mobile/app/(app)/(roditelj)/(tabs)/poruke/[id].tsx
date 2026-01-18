@@ -156,7 +156,7 @@ export default function PorukaDetailsScreen() {
             {message.childName && (
               <View className="flex-row items-center mb-4">
                 <View className="bg-primary-50 rounded-full px-3 py-1 flex-row items-center">
-                  <Feather name="user" size={14} color="#3b82f6" />
+                  <Feather name="user" size={14} color="#E5A800" />
                   <Text className="text-primary-600 text-sm ml-1">
                     {message.childName}
                   </Text>
@@ -180,7 +180,7 @@ export default function PorukaDetailsScreen() {
               testID="reply-button"
             >
               <View className="flex-row items-center">
-                <Feather name="corner-up-left" size={18} color="#3b82f6" />
+                <Feather name="corner-up-left" size={18} color="#E5A800" />
                 <Text className="text-primary-500 font-medium ml-2">
                   Odgovori
                 </Text>

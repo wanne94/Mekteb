@@ -3,8 +3,8 @@
 # Reusable flow for logging in as a parent user
 #
 # Test User:
-#   Email: mustafa.parent@mekteb.app
-#   Password: roditelj123
+#   Email: test.roditelj@mekteb.ba
+#   Password: password123
 #   Organization ID: org_1
 # ---
 
@@ -22,12 +22,12 @@ appId: com.mekteb.app
 # Enter email
 - tapOn:
     text: "vas.email@primjer.com"
-- inputText: "mustafa.parent@mekteb.app"
+- inputText: "test.roditelj@mekteb.ba"
 
 # Enter password
 - tapOn:
     text: "Unesite lozinku"
-- inputText: "roditelj123"
+- inputText: "password123"
 
 # Enter organization ID
 - tapOn:
@@ -46,4 +46,4 @@ appId: com.mekteb.app
 
 # Verify parent name is displayed
 - assertVisible:
-    text: "Mustafa"
+    text: "Test"

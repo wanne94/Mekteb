@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList, RefreshControl } from "react-native";
+import { View, Text, FlatList, RefreshControl, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
@@ -29,6 +29,11 @@ export default function PorukeScreen() {
   // Handle message press
   const handleMessagePress = (messageId: number) => {
     router.push(`/(app)/(tabs)/poruke/${messageId}`);
+  };
+
+  // Handle new message
+  const handleNewMessage = () => {
+    router.push("/(app)/(tabs)/poruke/nova");
   };
 
   // Handle mark all as read
@@ -93,13 +98,29 @@ export default function PorukeScreen() {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={refetch}
-              tintColor="#3b82f6"
+              tintColor="#E5A800"
             />
           }
           contentContainerStyle={{ paddingBottom: 100 }}
           showsVerticalScrollIndicator={false}
         />
       )}
+
+      {/* Floating Action Button - New Message */}
+      <TouchableOpacity
+        onPress={handleNewMessage}
+        className="absolute bottom-6 right-6 w-14 h-14 bg-primary rounded-full items-center justify-center shadow-lg"
+        style={{
+          shadowColor: "#000",
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.25,
+          shadowRadius: 3.84,
+          elevation: 5,
+        }}
+        testID="fab-new-message"
+      >
+        <Feather name="edit" size={24} color="#fff" />
+      </TouchableOpacity>
     </SafeAreaView>
   );
 }

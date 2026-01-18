@@ -103,17 +103,17 @@ maestro studio
 ## Test Korisnici
 
 ### DIJETE (Student)
-- **Email:** amir.student@mekteb.app
-- **Password:** student123
+- **Email:** test.dijete@mekteb.ba
+- **Password:** password123
 - **Organization ID:** org_1
-- **Ime:** Amir Mahmutovic
+- **Ime:** Test Dijete
 
 ### RODITELJ (Parent)
-- **Email:** mustafa.parent@mekteb.app
-- **Password:** roditelj123
+- **Email:** test.roditelj@mekteb.ba
+- **Password:** password123
 - **Organization ID:** org_1
-- **Ime:** Mustafa Mahmutovic
-- **Djeca:** Amir
+- **Ime:** Test Roditelj
+- **Djeca:** Test Dijete
 
 ## TestID Atributi
 

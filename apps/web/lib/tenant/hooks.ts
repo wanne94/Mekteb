@@ -119,7 +119,7 @@ export function useOrganizationSlugFromPath(): string | null {
   const pathname = usePathname();
 
   // Match pattern: /org/{slug}/...
-  const match = pathname.match(/^\/org\/([^/]+)/);
+  const match = pathname?.match(/^\/org\/([^/]+)/);
   return match ? match[1] : null;
 }
 
@@ -147,7 +147,7 @@ export function useSyncTenantWithUrl(userId: string | undefined) {
     }
 
     // Extract role from pathname
-    const pathMatch = pathname.match(/^\/org\/[^/]+\/([^/]+)/);
+    const pathMatch = pathname?.match(/^\/org\/[^/]+\/([^/]+)/);
     const urlRole = pathMatch ? pathMatch[1] : null;
 
     if (!urlRole) return;

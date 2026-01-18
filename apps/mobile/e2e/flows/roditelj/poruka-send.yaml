@@ -1,0 +1,81 @@
+# Test: RODITELJ Send New Message
+# Verifies sending a new message to mualim
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "RODITELJ - Slanje Poruke"
+tags:
+  - roditelj
+  - poruke
+  - send
+  - form
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+# STEP 2: Tap FAB to create new message
+- tapOn:
+    id: "fab-nova-poruka"
+
+- takeScreenshot: roditelj-poruka-nova-form
+
+# STEP 3: Verify form elements
+- assertVisible:
+    text: "Nova poruka"
+    optional: true
+- assertVisible:
+    text: "Primatelj"
+    optional: true
+- assertVisible:
+    text: "Dijete"
+    optional: true
+
+# STEP 4: Select recipient (mualim)
+- tapOn:
+    id: "select-mualim"
+    optional: true
+- tapOn:
+    index: 0
+    optional: true
+
+- takeScreenshot: roditelj-poruka-mualim-selected
+
+# STEP 5: Select child (if applicable)
+- tapOn:
+    id: "select-dijete"
+    optional: true
+- tapOn:
+    index: 0
+    optional: true
+
+- takeScreenshot: roditelj-poruka-dijete-selected
+
+# STEP 6: Enter message subject
+- tapOn:
+    id: "subject-input"
+    optional: true
+- inputText: "Test poruka - E2E test"
+  optional: true
+
+# STEP 7: Enter message content
+- tapOn:
+    id: "content-input"
+    optional: true
+- inputText: "Ovo je test poruka iz E2E testa."
+  optional: true
+
+- hideKeyboard:
+    optional: true
+
+- takeScreenshot: roditelj-poruka-filled
+
+# STEP 8: Go back without sending (don't actually send)
+- back
+
+- takeScreenshot: roditelj-poruka-send-complete

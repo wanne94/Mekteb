@@ -283,7 +283,8 @@
     "moderator": "Moderator",
     "mualim": "Mualim",
     "parent": "Roditelj",
-    "child": "Dijete"
+    "child": "Dijete",
+    "admin": "Super Admin"
   },
   "header": {
     "dashboard": "Dashboard",

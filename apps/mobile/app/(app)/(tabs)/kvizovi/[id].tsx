@@ -15,6 +15,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Progress } from "@/components/ui/Progress";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
+import { QuizLeaderboard } from "@/components/screens/QuizLeaderboard";
 
 /**
  * Quiz Solving Screen
@@ -190,29 +191,36 @@ export default function QuizScreen() {
 
     return (
       <SafeAreaView className="flex-1 bg-background-light" edges={["top"]}>
-        <View className="flex-1 items-center justify-center p-6">
-          {/* Result Icon */}
-          <View
-            className={`rounded-full p-6 mb-6 ${
-              isPassed ? "bg-success-100" : "bg-warning-100"
-            }`}
-          >
-            <Feather
-              name={isPassed ? "award" : "refresh-cw"}
-              size={64}
-              color={isPassed ? "#10b981" : "#f59e0b"}
-            />
-          </View>
+        <ScrollView
+          className="flex-1"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ padding: 24 }}
+        >
+          {/* Result Header */}
+          <View className="items-center mb-6">
+            {/* Result Icon */}
+            <View
+              className={`rounded-full p-6 mb-4 ${
+                isPassed ? "bg-success-100" : "bg-warning-100"
+              }`}
+            >
+              <Feather
+                name={isPassed ? "award" : "refresh-cw"}
+                size={48}
+                color={isPassed ? "#10b981" : "#f59e0b"}
+              />
+            </View>
 
-          {/* Result Text */}
-          <Text className="text-text-primary text-2xl font-bold text-center mb-2">
-            {isPassed ? "Cestitamo!" : "Pokusaj ponovo"}
-          </Text>
-          <Text className="text-text-secondary text-center mb-6">
-            {isPassed
-              ? "Uspjesno si zavrsio kviz!"
-              : "Ne brini, mozes uvijek pokusati ponovo."}
-          </Text>
+            {/* Result Text */}
+            <Text className="text-text-primary text-2xl font-bold text-center mb-2">
+              {isPassed ? "Cestitamo!" : "Pokusaj ponovo"}
+            </Text>
+            <Text className="text-text-secondary text-center">
+              {isPassed
+                ? "Uspjesno si zavrsio kviz!"
+                : "Ne brini, mozes uvijek pokusati ponovo."}
+            </Text>
+          </View>
 
           {/* Score Card */}
           <Card elevated className="w-full mb-6">
@@ -231,8 +239,13 @@ export default function QuizScreen() {
             </View>
           </Card>
 
+          {/* Leaderboard */}
+          <View className="mb-6">
+            <QuizLeaderboard quizId={id} maxEntries={5} />
+          </View>
+
           {/* Actions */}
-          <View className="w-full gap-3">
+          <View className="gap-3">
             <Button onPress={() => router.back()}>Zavrsi</Button>
             {!isPassed && (
               <Button
@@ -248,7 +261,7 @@ export default function QuizScreen() {
               </Button>
             )}
           </View>
-        </View>
+        </ScrollView>
       </SafeAreaView>
     );
   }
@@ -352,7 +365,7 @@ export default function QuizScreen() {
 
                     {/* Checkmark */}
                     {isSelected && (
-                      <Feather name="check-circle" size={20} color="#3b82f6" />
+                      <Feather name="check-circle" size={20} color="#E5A800" />
                     )}
                   </Card>
                 </TouchableOpacity>

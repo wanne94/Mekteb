@@ -181,7 +181,7 @@ export default function LekcijeScreen() {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={refetch}
-              tintColor="#3b82f6"
+              tintColor="#E5A800"
             />
           }
           contentContainerStyle={{ paddingBottom: 100 }}

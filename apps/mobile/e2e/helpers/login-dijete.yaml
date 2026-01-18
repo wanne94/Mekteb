@@ -2,8 +2,8 @@
 # Reusable flow for logging in as a student user
 #
 # Test User:
-#   Email: amir.student@mekteb.app
-#   Password: student123
+#   Email: test.dijete@mekteb.ba
+#   Password: password123
 
 appId: com.mekteb.app
 ---
@@ -26,7 +26,7 @@ appId: com.mekteb.app
 - tapOn:
     id: "email-input"
     optional: true
-- inputText: "amir.student@mekteb.app"
+- inputText: "test.dijete@mekteb.ba"
 
 # Enter password
 - tapOn:
@@ -35,7 +35,7 @@ appId: com.mekteb.app
 - tapOn:
     id: "password-input"
     optional: true
-- inputText: "student123"
+- inputText: "password123"
 
 # Hide keyboard
 - hideKeyboard

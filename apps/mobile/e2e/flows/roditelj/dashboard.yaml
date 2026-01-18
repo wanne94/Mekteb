@@ -1,0 +1,77 @@
+# Test: RODITELJ Dashboard Screen
+# Verifies the home/dashboard screen for parent users
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "RODITELJ - Dashboard"
+tags:
+  - roditelj
+  - dashboard
+  - smoke
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Verify greeting header
+- assertVisible:
+    text: "Dobro.*"
+    regex: true
+- assertVisible:
+    text: "Test Roditelj"
+
+- takeScreenshot: roditelj-dashboard-header
+
+# STEP 2: Verify Quick Stats section
+- assertVisible:
+    text: "Djece"
+- assertVisible:
+    text: "Na čekanju"
+
+- takeScreenshot: roditelj-dashboard-stats
+
+# STEP 3: Verify Quick Actions section
+- assertVisible:
+    text: "Brze akcije"
+- assertVisible:
+    text: "Najavi odsustvo"
+- assertVisible:
+    text: "Poruka mualim-u"
+
+- takeScreenshot: roditelj-dashboard-quick-actions
+
+# STEP 4: Verify Children List section
+- scroll:
+    direction: DOWN
+
+- assertVisible:
+    text: "Vaša djeca"
+    optional: true
+
+# Verify at least one child card
+- assertVisible:
+    text: ".*stepen.*"
+    regex: true
+    optional: true
+
+- assertVisible:
+    text: ".*%.*"
+    regex: true
+    optional: true
+
+- takeScreenshot: roditelj-dashboard-children
+
+# STEP 5: Verify navigation tabs
+- assertVisible:
+    text: "Dom"
+- assertVisible:
+    text: "Djeca"
+- assertVisible:
+    text: "Odsustva"
+- assertVisible:
+    text: "Poruke"
+- assertVisible:
+    text: "Profil"
+
+- takeScreenshot: roditelj-dashboard-complete

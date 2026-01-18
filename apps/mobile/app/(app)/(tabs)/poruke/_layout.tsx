@@ -6,6 +6,7 @@ import { Stack } from "expo-router";
  * Handles navigation between:
  * - Messages list (index)
  * - Message details ([id])
+ * - New message (nova)
  */
 export default function PorukeLayout() {
   return (
@@ -29,6 +30,13 @@ export default function PorukeLayout() {
         options={{
           headerShown: false,
           presentation: "card",
+        }}
+      />
+      <Stack.Screen
+        name="nova"
+        options={{
+          headerShown: false,
+          presentation: "modal",
         }}
       />
     </Stack>

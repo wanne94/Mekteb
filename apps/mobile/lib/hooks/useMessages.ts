@@ -143,3 +143,49 @@ export const useDeleteMessage = () => {
     },
   });
 };
+
+/**
+ * Send message request body
+ */
+interface SendStudentMessageRequest {
+  title: string;
+  content: string;
+}
+
+/**
+ * Sent message response
+ */
+interface SentMessageResponse {
+  id: string;
+  toUserId: string;
+  title: string;
+  content: string;
+  createdAt: string;
+  recipient: {
+    id: string;
+    firstName: string;
+    lastName: string;
+  };
+}
+
+/**
+ * Hook to send a message from student to their mualim
+ * The mualim is automatically determined based on student's assignment
+ */
+export const useSendStudentMessage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: SendStudentMessageRequest) => {
+      const response = await api.post<SentMessageResponse>(
+        "/mobile/messages/student-send",
+        data
+      );
+      return response;
+    },
+    onSuccess: () => {
+      // Invalidate messages to refresh the list
+      queryClient.invalidateQueries({ queryKey: ["messages"] });
+    },
+  });
+};

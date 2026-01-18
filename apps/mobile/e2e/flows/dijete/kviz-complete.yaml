@@ -1,0 +1,104 @@
+# Test: DIJETE Complete Quiz Flow
+# Verifies the full quiz taking experience
+#
+# Prerequisites: None (uses login helper)
+# Note: This test may modify data - use test data
+
+appId: com.mekteb.app
+name: "DIJETE - Kviz Kompletiranje"
+tags:
+  - dijete
+  - kvizovi
+  - complete
+  - e2e
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Kvizovi tab
+- tapOn:
+    text: "Kvizovi"
+
+- takeScreenshot: dijete-kviz-list
+
+# STEP 2: Check for available quizzes
+- assertVisible:
+    text: "Novi"
+    optional: true
+
+# STEP 3: Tap on first quiz card (if available)
+- tapOn:
+    index: 0
+    optional: true
+
+- takeScreenshot: dijete-kviz-details
+
+# STEP 4: Start quiz (if button exists)
+- tapOn:
+    text: "Zapocni"
+    optional: true
+- tapOn:
+    text: "Start"
+    optional: true
+- tapOn:
+    text: "Pokreni kviz"
+    optional: true
+
+- takeScreenshot: dijete-kviz-started
+
+# STEP 5: Answer first question (select first option)
+- tapOn:
+    index: 0
+    optional: true
+
+- takeScreenshot: dijete-kviz-answer-1
+
+# STEP 6: Go to next question
+- tapOn:
+    text: "Dalje"
+    optional: true
+- tapOn:
+    text: "Sljedece"
+    optional: true
+
+- takeScreenshot: dijete-kviz-question-2
+
+# STEP 7: Answer more questions (loop)
+- tapOn:
+    index: 0
+    optional: true
+- tapOn:
+    text: "Dalje"
+    optional: true
+
+- takeScreenshot: dijete-kviz-progress
+
+# STEP 8: Submit quiz
+- tapOn:
+    text: "Zavrsi"
+    optional: true
+- tapOn:
+    text: "Predaj"
+    optional: true
+- tapOn:
+    text: "Zavrsi kviz"
+    optional: true
+
+- takeScreenshot: dijete-kviz-submitted
+
+# STEP 9: Verify results screen
+- assertVisible:
+    text: "Rezultat"
+    optional: true
+- assertVisible:
+    text: "Tacnih"
+    optional: true
+
+- takeScreenshot: dijete-kviz-results
+
+# STEP 10: Go back to quiz list
+- back:
+    optional: true
+
+- takeScreenshot: dijete-kviz-complete

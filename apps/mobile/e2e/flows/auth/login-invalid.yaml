@@ -30,7 +30,7 @@ tags:
 - tapOn:
     text: "Unesite korisnicko ime"
     optional: true
-- inputText: "amir.student@mekteb.app"
+- inputText: "test.dijete@mekteb.ba"
 
 - tapOn:
     text: "Unesite lozinku"

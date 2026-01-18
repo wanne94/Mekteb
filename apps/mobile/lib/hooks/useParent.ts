@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import {
   RoditeljProfil,
@@ -47,16 +47,19 @@ export const useParentChildren = () => {
 
 /**
  * Hook to fetch child details by ID
- * @param childId - Child ID
+ * @param childId - Child ID (string)
+ *
+ * API vraća direktno ChildDetails objekt (nije wrappan u { data: ... })
  */
-export const useChildDetails = (childId: number) => {
+export const useChildDetails = (childId: string) => {
   return useQuery({
     queryKey: ["parent", "children", childId],
     queryFn: async () => {
-      const response = await api.get<ChildDetailsResponse>(
+      // api.get() već vraća response.data, tako da dobijamo direktno ChildDetails
+      const child = await api.get<ChildDetails>(
         `/mobile/parent/children/${childId}`
       );
-      return response.data;
+      return child;
     },
     enabled: !!childId,
   });
@@ -79,9 +82,9 @@ export const useMualimi = () => {
 
 /**
  * Hook to fetch child's completed lessons
- * @param childId - Child ID
+ * @param childId - Child ID (string)
  */
-export const useChildLessons = (childId: number) => {
+export const useChildLessons = (childId: string) => {
   return useQuery({
     queryKey: ["parent", "children", childId, "lessons"],
     queryFn: async () => {
@@ -102,9 +105,9 @@ export const useChildLessons = (childId: number) => {
 
 /**
  * Hook to fetch child's quiz results
- * @param childId - Child ID
+ * @param childId - Child ID (string)
  */
-export const useChildQuizzes = (childId: number) => {
+export const useChildQuizzes = (childId: string) => {
   return useQuery({
     queryKey: ["parent", "children", childId, "quizzes"],
     queryFn: async () => {
@@ -126,9 +129,9 @@ export const useChildQuizzes = (childId: number) => {
 
 /**
  * Hook to fetch child's notes from mualim
- * @param childId - Child ID
+ * @param childId - Child ID (string)
  */
-export const useChildNotes = (childId: number) => {
+export const useChildNotes = (childId: string) => {
   return useQuery({
     queryKey: ["parent", "children", childId, "notes"],
     queryFn: async () => {
@@ -144,5 +147,49 @@ export const useChildNotes = (childId: number) => {
       return response.data;
     },
     enabled: !!childId,
+  });
+};
+
+/**
+ * Update parent profile request
+ */
+interface UpdateParentProfileRequest {
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+  profileImage?: string;
+}
+
+/**
+ * Update parent profile response
+ */
+interface UpdateParentProfileResponse {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  profileImage?: string;
+  message: string;
+}
+
+/**
+ * Hook to update parent profile
+ */
+export const useUpdateParentProfile = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: UpdateParentProfileRequest) => {
+      const response = await api.patch<UpdateParentProfileResponse>(
+        "/mobile/parent/profile",
+        data
+      );
+      return response;
+    },
+    onSuccess: () => {
+      // Invalidate parent profile to refetch updated data
+      queryClient.invalidateQueries({ queryKey: ["parent", "profile"] });
+    },
   });
 };

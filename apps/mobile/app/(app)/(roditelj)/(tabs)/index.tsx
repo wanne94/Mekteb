@@ -4,48 +4,48 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Feather } from "@expo/vector-icons";
 import { Card } from "@/components/ui/Card";
+import { useParent, useParentChildren } from "@/lib/hooks/useParent";
+import { useAuthStore } from "@/lib/store/authStore";
 
 /**
- * Mock data za development
- */
-const MOCK_PARENT = {
-  firstName: "Test",
-  lastName: "Roditelj",
-};
-
-const MOCK_CHILDREN = [
-  {
-    id: "1",
-    firstName: "Ahmed",
-    lastName: "Kovačević",
-    stepen: 2,
-    progress: { percentage: 65 },
-    mualim: { firstName: "Hfz. Muhamed", lastName: "Efendić" },
-  },
-  {
-    id: "2",
-    firstName: "Amina",
-    lastName: "Kovačević",
-    stepen: 1,
-    progress: { percentage: 40 },
-    mualim: { firstName: "Hfz. Muhamed", lastName: "Efendić" },
-  },
-];
-
-/**
- * RODITELJ Dashboard Screen - Development Mode
+ * RODITELJ Dashboard Screen
  *
- * Prikazuje mock podatke bez API poziva.
+ * Prikazuje podatke o roditelju i njegovoj djeci iz API-ja.
  */
 export default function RoditeljDashboard() {
   const router = useRouter();
+  const { logout } = useAuthStore();
 
-  const handleBackToLogin = () => {
+  // Fetch data from API
+  const {
+    data: parentData,
+    isLoading: parentLoading,
+    refetch: refetchParent,
+  } = useParent();
+  const {
+    data: childrenData,
+    isLoading: childrenLoading,
+    refetch: refetchChildren,
+  } = useParentChildren();
+
+  const isLoading = parentLoading || childrenLoading;
+  const [refreshing, setRefreshing] = React.useState(false);
+
+  const onRefresh = React.useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([refetchParent(), refetchChildren()]);
+    setRefreshing(false);
+  }, [refetchParent, refetchChildren]);
+
+  const handleLogout = async () => {
+    await logout();
     router.replace("/(auth)/login");
   };
 
@@ -56,12 +56,28 @@ export default function RoditeljDashboard() {
     return "Dobro veče";
   };
 
+  // Loading state
+  if (isLoading && !refreshing) {
+    return (
+      <SafeAreaView className="flex-1 bg-background items-center justify-center">
+        <ActivityIndicator size="large" color="#E5A800" />
+        <Text className="text-text-secondary mt-4">Učitavanje...</Text>
+      </SafeAreaView>
+    );
+  }
+
+  // Get children array (ensure it's always an array)
+  const children = childrenData || [];
+
   return (
     <SafeAreaView className="flex-1 bg-background" edges={["top"]}>
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
         testID="roditelj-dashboard-scroll"
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
         {/* Header */}
         <View className="px-4 pt-4 pb-6">
@@ -69,26 +85,16 @@ export default function RoditeljDashboard() {
             <View>
               <Text className="text-text-secondary text-base">{greeting()}</Text>
               <Text className="text-text-primary text-2xl font-bold">
-                {MOCK_PARENT.firstName} {MOCK_PARENT.lastName}
+                {parentData?.firstName || "Roditelj"} {parentData?.lastName || ""}
               </Text>
             </View>
             <TouchableOpacity
-              onPress={handleBackToLogin}
+              onPress={handleLogout}
               className="bg-error-100 p-3 rounded-full"
-              testID="back-to-login-button"
+              testID="logout-button"
             >
               <Feather name="log-out" size={20} color="#ef4444" />
             </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* DEV MODE Banner */}
-        <View className="px-4 mb-4">
-          <View className="bg-green-100 border border-green-400 rounded-lg p-3 flex-row items-center">
-            <Feather name="check-circle" size={16} color="#16a34a" />
-            <Text className="text-green-800 text-sm ml-2 font-medium">
-              RODITELJ Dashboard - Dev Mode (Mock Data)
-            </Text>
           </View>
         </View>
 
@@ -99,10 +105,10 @@ export default function RoditeljDashboard() {
             <View className="flex-1 mr-2">
               <Card className="items-center py-4">
                 <View className="bg-primary-100 rounded-full p-3 mb-2">
-                  <Feather name="users" size={24} color="#3b82f6" />
+                  <Feather name="users" size={24} color="#E5A800" />
                 </View>
                 <Text className="text-text-primary font-bold text-xl">
-                  {MOCK_CHILDREN.length}
+                  {children.length}
                 </Text>
                 <Text className="text-text-secondary text-sm">Djece</Text>
               </Card>
@@ -151,7 +157,7 @@ export default function RoditeljDashboard() {
             >
               <Card className="items-center py-4">
                 <View className="bg-primary-100 rounded-full p-3 mb-2">
-                  <Feather name="send" size={20} color="#3b82f6" />
+                  <Feather name="send" size={20} color="#E5A800" />
                 </View>
                 <Text className="text-text-primary font-medium text-sm text-center">
                   Poruka mualim-u
@@ -169,44 +175,59 @@ export default function RoditeljDashboard() {
             </Text>
           </View>
 
-          {MOCK_CHILDREN.map((child) => (
-            <Card key={child.id} className="mb-3">
-              <View className="flex-row items-center">
-                {/* Avatar */}
-                <View className="bg-primary-100 rounded-full w-12 h-12 items-center justify-center mr-3">
-                  <Text className="text-primary-600 font-bold text-lg">
-                    {child.firstName[0]}
-                  </Text>
-                </View>
-
-                {/* Info */}
-                <View className="flex-1">
-                  <Text className="text-text-primary font-semibold text-base">
-                    {child.firstName} {child.lastName}
-                  </Text>
-                  <Text className="text-text-secondary text-sm">
-                    {child.stepen}. stepen • {child.mualim.firstName}
-                  </Text>
-                </View>
-
-                {/* Progress */}
-                <View className="items-end">
-                  <Text className="text-primary-500 font-bold text-lg">
-                    {child.progress.percentage}%
-                  </Text>
-                  <Text className="text-text-muted text-xs">napredak</Text>
-                </View>
-              </View>
-
-              {/* Progress Bar */}
-              <View className="mt-3 bg-gray-200 rounded-full h-2">
-                <View
-                  className="bg-primary-500 rounded-full h-2"
-                  style={{ width: `${child.progress.percentage}%` }}
-                />
-              </View>
+          {children.length === 0 ? (
+            <Card className="items-center py-6">
+              <Feather name="users" size={40} color="#94a3b8" />
+              <Text className="text-text-secondary mt-3 text-center">
+                Nema povezane djece
+              </Text>
             </Card>
-          ))}
+          ) : (
+            children.map((child) => (
+              <TouchableOpacity
+                key={child.id}
+                onPress={() => router.push(`/(app)/(roditelj)/(tabs)/djeca/${child.id}`)}
+                activeOpacity={0.7}
+              >
+                <Card className="mb-3">
+                  <View className="flex-row items-center">
+                    {/* Avatar */}
+                    <View className="bg-primary-100 rounded-full w-12 h-12 items-center justify-center mr-3">
+                      <Text className="text-primary-600 font-bold text-lg">
+                        {child.firstName[0]}
+                      </Text>
+                    </View>
+
+                    {/* Info */}
+                    <View className="flex-1">
+                      <Text className="text-text-primary font-semibold text-base">
+                        {child.firstName} {child.lastName}
+                      </Text>
+                      <Text className="text-text-secondary text-sm">
+                        {child.stepen}. stepen • {child.mualim?.firstName} {child.mualim?.lastName}
+                      </Text>
+                    </View>
+
+                    {/* Progress */}
+                    <View className="items-end">
+                      <Text className="text-primary-500 font-bold text-lg">
+                        {child.progress?.percentage ?? 0}%
+                      </Text>
+                      <Text className="text-text-muted text-xs">napredak</Text>
+                    </View>
+                  </View>
+
+                  {/* Progress Bar */}
+                  <View className="mt-3 bg-gray-200 rounded-full h-2">
+                    <View
+                      className="bg-primary-500 rounded-full h-2"
+                      style={{ width: `${child.progress?.percentage ?? 0}%` }}
+                    />
+                  </View>
+                </Card>
+              </TouchableOpacity>
+            ))
+          )}
         </View>
 
         {/* Bottom padding */}

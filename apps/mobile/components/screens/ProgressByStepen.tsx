@@ -229,7 +229,7 @@ export function CurrentStepenCard({
             <Text className="text-primary-500 font-medium text-sm mr-1">
               {isCompleted ? "Pregledaj" : "Nastavi"}
             </Text>
-            <Feather name="arrow-right" size={16} color="#3b82f6" />
+            <Feather name="arrow-right" size={16} color="#E5A800" />
           </View>
         </View>
       </Card>

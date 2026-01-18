@@ -23,6 +23,13 @@ export default function RoditeljLayout() {
           headerShown: false,
         }}
       />
+      <Stack.Screen
+        name="mualim/[id]"
+        options={{
+          headerShown: false,
+          presentation: "card",
+        }}
+      />
     </Stack>
   );
 }

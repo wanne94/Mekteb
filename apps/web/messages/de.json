@@ -283,7 +283,8 @@
     "moderator": "Moderator",
     "mualim": "Lehrer",
     "parent": "Elternteil",
-    "child": "Kind"
+    "child": "Kind",
+    "admin": "Super Admin"
   },
   "header": {
     "dashboard": "Dashboard",

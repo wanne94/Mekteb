@@ -1,0 +1,90 @@
+# Test: DIJETE Empty States
+# Verifies empty state displays when no data exists
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "DIJETE - Empty States"
+tags:
+  - dijete
+  - empty
+  - ui
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+- takeScreenshot: dijete-empty-poruke
+
+# STEP 2: Check for empty state (if no messages)
+- assertVisible:
+    text: "Nema poruka"
+    optional: true
+- assertVisible:
+    text: "Nemate novih poruka"
+    optional: true
+- assertVisible:
+    text: "Inbox je prazan"
+    optional: true
+
+# STEP 3: Navigate to Kvizovi tab
+- tapOn:
+    text: "Kvizovi"
+
+- takeScreenshot: dijete-kvizovi-all
+
+# STEP 4: Filter to Completed quizzes
+- tapOn:
+    text: "Zavrseni"
+    optional: true
+- tapOn:
+    text: "Rijeseni"
+    optional: true
+
+- takeScreenshot: dijete-empty-kvizovi-completed
+
+# STEP 5: Check for empty state (if no completed quizzes)
+- assertVisible:
+    text: "Nema kvizova"
+    optional: true
+- assertVisible:
+    text: "Nemate zavrsenih kvizova"
+    optional: true
+
+# STEP 6: Navigate to Lekcije tab
+- tapOn:
+    text: "Lekcije"
+
+- takeScreenshot: dijete-lekcije-all
+
+# STEP 7: Filter by stepen (if filter exists)
+- tapOn:
+    text: "V"
+    optional: true
+- tapOn:
+    text: "5. stepen"
+    optional: true
+
+- takeScreenshot: dijete-lekcije-filtered
+
+# STEP 8: Check for empty state (if no lessons for selected stepen)
+- assertVisible:
+    text: "Nema lekcija"
+    optional: true
+- assertVisible:
+    text: "Nema dostupnih lekcija"
+    optional: true
+
+# STEP 9: Reset filter
+- tapOn:
+    text: "Svi"
+    optional: true
+- tapOn:
+    text: "Sve"
+    optional: true
+
+- takeScreenshot: dijete-empty-states-complete

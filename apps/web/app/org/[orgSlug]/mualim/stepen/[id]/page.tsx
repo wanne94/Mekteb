@@ -29,7 +29,7 @@ interface PageProps {
 export default function StepenPage({ params }: PageProps) {
   const { orgSlug } = React.use(params);
   const routeParams = useParams();
-  const stepenId = parseInt(routeParams.id as string);
+  const stepenId = parseInt((routeParams?.id as string) ?? '0');
   const { user, session } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
 

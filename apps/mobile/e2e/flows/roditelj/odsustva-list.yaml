@@ -1,0 +1,63 @@
+# Test: RODITELJ Odsustva (Absences) List Screen
+# Verifies the absences list screen for parent users
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "RODITELJ - Odsustva Lista"
+tags:
+  - roditelj
+  - odsustva
+  - list
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Navigate to Odsustva tab
+- tapOn:
+    text: "Odsustva"
+
+- takeScreenshot: roditelj-odsustva-navigated
+
+# STEP 2: Verify header
+- assertVisible:
+    text: "Odsustva"
+- assertVisible:
+    text: "ukupno"
+
+# STEP 3: Verify stats row
+- assertVisible:
+    text: "Na cekanju"
+- assertVisible:
+    text: "Odobreno"
+- assertVisible:
+    text: "Odbijeno"
+
+- takeScreenshot: roditelj-odsustva-stats
+
+# STEP 4: Verify filter tabs
+- assertVisible:
+    text: "Svi"
+
+# STEP 5: Test filter functionality
+- tapOn:
+    text: "Na cekanju"
+
+- takeScreenshot: roditelj-odsustva-filter-pending
+
+- tapOn:
+    text: "Odobreno"
+
+- takeScreenshot: roditelj-odsustva-filter-approved
+
+- tapOn:
+    text: "Svi"
+
+- takeScreenshot: roditelj-odsustva-filter-all
+
+# STEP 6: Verify FAB is visible
+- assertVisible:
+    id: "fab-novo-odsustvo"
+
+- takeScreenshot: roditelj-odsustva-complete

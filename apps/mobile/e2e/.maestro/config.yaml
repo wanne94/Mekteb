@@ -27,7 +27,7 @@ tags:
 
 # Environment variables
 env:
-  DIJETE_EMAIL: amir.student@mekteb.app
-  DIJETE_PASSWORD: student123
-  RODITELJ_EMAIL: mustafa.parent@mekteb.app
-  RODITELJ_PASSWORD: roditelj123
+  DIJETE_EMAIL: test.dijete@mekteb.ba
+  DIJETE_PASSWORD: password123
+  RODITELJ_EMAIL: test.roditelj@mekteb.ba
+  RODITELJ_PASSWORD: password123

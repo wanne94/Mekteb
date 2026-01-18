@@ -30,7 +30,7 @@ import { Search, MoreHorizontal, Eye, Pencil, ArrowRightLeft, Trash2 } from "luc
 export default function StepenPage({ params: paramsPromise }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(paramsPromise);
   const params = useParams();
-  const stepenId = parseInt(params.id as string);
+  const stepenId = parseInt((params?.id as string) ?? '0');
   const { user, session } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
 

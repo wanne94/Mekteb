@@ -1,0 +1,49 @@
+# Test: RODITELJ Read Message
+# Verifies reading a message
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "RODITELJ - Citanje Poruke"
+tags:
+  - roditelj
+  - poruke
+  - read
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+- takeScreenshot: roditelj-poruka-list
+
+# STEP 2: Tap on first message (if exists)
+- tapOn:
+    index: 0
+    optional: true
+
+- takeScreenshot: roditelj-poruka-detail
+
+# STEP 3: Verify message detail elements
+- assertVisible:
+    text: "Od:"
+    optional: true
+- assertVisible:
+    text: "Datum:"
+    optional: true
+
+# STEP 4: Scroll to see full message
+- scroll:
+    direction: DOWN
+    optional: true
+
+- takeScreenshot: roditelj-poruka-scrolled
+
+# STEP 5: Go back
+- back:
+    optional: true
+
+- takeScreenshot: roditelj-poruka-read-complete

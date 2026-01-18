@@ -70,7 +70,7 @@ export default function DijeteDashboard() {
         {/* DEV MODE Banner */}
         <View className="px-4 mb-4">
           <View className="bg-blue-100 border border-blue-400 rounded-lg p-3 flex-row items-center">
-            <Feather name="check-circle" size={16} color="#2563eb" />
+            <Feather name="check-circle" size={16} color="#CA8A04" />
             <Text className="text-blue-800 text-sm ml-2 font-medium">
               DIJETE Dashboard - Dev Mode
             </Text>
@@ -164,7 +164,7 @@ export default function DijeteDashboard() {
             <TouchableOpacity className="flex-1" onPress={() => {}}>
               <Card className="items-center py-4">
                 <View className="bg-primary-100 rounded-full p-3 mb-2">
-                  <Feather name="book-open" size={24} color="#3b82f6" />
+                  <Feather name="book-open" size={24} color="#E5A800" />
                 </View>
                 <Text className="text-text-primary font-medium">Nova lekcija</Text>
               </Card>
@@ -202,7 +202,7 @@ export default function DijeteDashboard() {
                   <Feather
                     name={activity.type === "lesson" ? "book-open" : "check-square"}
                     size={16}
-                    color={activity.type === "lesson" ? "#3b82f6" : "#10b981"}
+                    color={activity.type === "lesson" ? "#E5A800" : "#10b981"}
                   />
                 </View>
                 <View className="flex-1">

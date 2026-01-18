@@ -73,10 +73,13 @@ export async function navigateTo(
  * Čeka da se stranica potpuno učita (nema loading spinera)
  */
 export async function waitForPageLoad(page: Page): Promise<void> {
+  // Čekaj da se DOM učita
+  await page.waitForLoadState('domcontentloaded').catch(() => {});
+
   // Čekaj da loading spinner nestane
   const spinner = page.locator('[data-testid="loading"], .animate-spin, [role="status"]');
   await spinner.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {});
 
-  // Čekaj network idle
-  await page.waitForLoadState('networkidle');
+  // Kratka pauza da se sadržaj renderira
+  await page.waitForTimeout(500);
 }

@@ -88,6 +88,13 @@ export default function TabLayout() {
           ),
         }}
       />
+      {/* Hidden screen - accessible via link from profil */}
+      <Tabs.Screen
+        name="mualim"
+        options={{
+          href: null, // Hide from tab bar
+        }}
+      />
     </Tabs>
   );
 }

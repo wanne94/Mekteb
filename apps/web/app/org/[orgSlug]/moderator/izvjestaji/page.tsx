@@ -51,13 +51,50 @@ export default function IzvjestajiPage({ params }: { params: Promise<{ orgSlug: 
   // Generiši listu godina (od trenutne do 5 godina unazad)
   const years = Array.from({ length: 6 }, (_, i) => currentYear - i)
 
-  // Statistike (za sada mock, kasnije će dolaziti iz API-ja)
-  const stats = React.useMemo(() => {
-    // Ukupna posjećenost - za sada placeholder
-    const totalAttendance = 85 // TODO: Izračunaj iz pravih podataka
+  // State za API statistike
+  const [apiAttendance, setApiAttendance] = React.useState<{
+    overallAttendance: number;
+    byRazred: Array<{ razredId: string; razredNaziv: string; attendancePercentage: number }>;
+  } | null>(null)
+  const [apiTrends, setApiTrends] = React.useState<{
+    totalCompletions: number;
+    monthlyTrends: Array<{ month: string; completedLessons: number; attendance: number }>;
+  } | null>(null)
 
-    // Broj položenih lekcija - sumiranje iz progress svih učenika
-    const completedLessons = students.reduce((sum, student) => {
+  // Fetch attendance and trends from API
+  React.useEffect(() => {
+    if (!organizationId) return
+
+    const fetchReportData = async () => {
+      try {
+        const [attendanceRes, trendsRes] = await Promise.all([
+          fetch(`/api/reports/attendance?organizationId=${organizationId}&year=${selectedYear}`),
+          fetch(`/api/reports/trends?organizationId=${organizationId}&year=${selectedYear}`),
+        ])
+
+        if (attendanceRes.ok) {
+          const data = await attendanceRes.json()
+          setApiAttendance(data)
+        }
+        if (trendsRes.ok) {
+          const data = await trendsRes.json()
+          setApiTrends(data)
+        }
+      } catch (error) {
+        console.error("Error fetching report data:", error)
+      }
+    }
+
+    fetchReportData()
+  }, [organizationId, selectedYear])
+
+  // Statistike iz API-ja ili izračunate lokalno
+  const stats = React.useMemo(() => {
+    // Ukupna posjećenost - iz API-ja ako dostupno
+    const totalAttendance = apiAttendance?.overallAttendance ?? 85
+
+    // Broj položenih lekcija - iz API-ja ili izračunato lokalno
+    const completedLessons = apiTrends?.totalCompletions ?? students.reduce((sum, student) => {
       if (student.progress && typeof student.progress === 'object') {
         return sum + Object.values(student.progress as Record<string, boolean>).filter(Boolean).length
       }
@@ -77,7 +114,6 @@ export default function IzvjestajiPage({ params }: { params: Promise<{ orgSlug: 
     const mualimActivity = mualims.map(m => ({
       name: `${m.firstName} ${m.lastName}`,
       students: m.students?.length || 0,
-      // TODO: Dodaj broj položenih lekcija po mualimu
     }))
 
     return {
@@ -89,9 +125,9 @@ export default function IzvjestajiPage({ params }: { params: Promise<{ orgSlug: 
       totalMualims: mualims.length,
       mualimActivity,
     }
-  }, [students, razredi, mualims, selectedYear])
+  }, [students, razredi, mualims, selectedYear, apiAttendance, apiTrends])
 
-  // Mjesečni trendovi (placeholder podaci)
+  // Mjesečni trendovi - iz API-ja ako dostupno
   const monthlyTrends = React.useMemo(() => {
     const months = [
       String(t("izvjestajiPage.months.january")),
@@ -108,13 +144,22 @@ export default function IzvjestajiPage({ params }: { params: Promise<{ orgSlug: 
       String(t("izvjestajiPage.months.december")),
     ]
 
-    // Za sada placeholder podaci
-    return months.map((month, index) => ({
+    // Koristi API podatke ako su dostupni
+    if (apiTrends?.monthlyTrends) {
+      return apiTrends.monthlyTrends.map((trend, index) => ({
+        month: months[index] || trend.month,
+        attendance: trend.attendance,
+        completedLessons: trend.completedLessons,
+      }))
+    }
+
+    // Fallback na placeholder podatke dok API nije dostupan
+    return months.map((month) => ({
       month,
-      attendance: Math.floor(Math.random() * 20) + 75, // 75-95%
-      completedLessons: Math.floor(Math.random() * 30) + 10,
+      attendance: 85,
+      completedLessons: 0,
     }))
-  }, [selectedYear, t])
+  }, [selectedYear, t, apiTrends])
 
   // Date locale for formatting
   const dateLocale = locale === "de" ? "de-DE" : "bs-BA"
@@ -320,20 +365,25 @@ export default function IzvjestajiPage({ params }: { params: Promise<{ orgSlug: 
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {razredi.map((razred) => (
-                    <div key={razred.id} className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium">{razred.naziv}</p>
-                        <p className="text-sm text-slate-500">
-                          {String(t("izvjestajiPage.studentsCount")).replace("{count}", String(razred.razredStudents?.length || 0))}
-                        </p>
+                  {razredi.map((razred) => {
+                    // Pronađi posjećenost iz API podataka
+                    const razredAttendance = apiAttendance?.byRazred?.find(r => r.razredId === razred.id);
+                    const attendancePercentage = razredAttendance?.attendancePercentage ?? stats.totalAttendance;
+
+                    return (
+                      <div key={razred.id} className="flex items-center justify-between">
+                        <div>
+                          <p className="font-medium">{razred.naziv}</p>
+                          <p className="text-sm text-slate-500">
+                            {String(t("izvjestajiPage.studentsCount")).replace("{count}", String(razred.razredStudents?.length || 0))}
+                          </p>
+                        </div>
+                        <Badge variant={attendancePercentage >= 85 ? "default" : "secondary"} className="text-lg">
+                          {attendancePercentage}%
+                        </Badge>
                       </div>
-                      <Badge variant="secondary" className="text-lg">
-                        {/* TODO: Prava posjećenost */}
-                        {Math.floor(Math.random() * 15) + 80}%
-                      </Badge>
-                    </div>
-                  ))}
+                    );
+                  })}
                   {razredi.length === 0 && (
                     <p className="text-slate-500 text-center py-4">{t("izvjestajiPage.noClasses")}</p>
                   )}

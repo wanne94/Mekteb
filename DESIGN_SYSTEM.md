@@ -2,57 +2,78 @@
 
 Ovaj dokument definiše sve stilske odluke za Mekteb aplikaciju kako bi dizajn bio konzistentan kroz cijelu aplikaciju.
 
-## Paleta Boja
+## Paleta Boja (Bazirano na Logu)
 
-### Primarne Boje
-- **Plava (Primary):** `blue-500`, `blue-600`, `blue-700`
-- **Cyan (Accent):** `cyan-500`, `cyan-600`
-- **Teal (Accent):** `teal-400`, `teal-500`, `teal-600`
+Logo koristi **zlatnu** i **tamno sivu** kao primarne boje.
 
-### Neutralne Boje
-- **Siva (Background & Text):** `gray-50`, `gray-100`, `gray-600`, `gray-900`
-- **Slate (Background & Text):** `slate-50`, `slate-100`, `slate-600`, `slate-900`
+### Primarne Boje - Zlatna/Amber (iz loga #E5A800)
+| Nivo | HEX | Upotreba |
+|------|-----|----------|
+| 50 | `#FFFBEB` | Svijetla pozadina |
+| 100 | `#FEF3C7` | Hover pozadina |
+| 200 | `#FDE68A` | Blagi akcent |
+| 300 | `#FCD34D` | Svjetliji akcent |
+| 400 | `#FBBF24` | Hover stanje |
+| **500** | `#E5A800` | **Glavna primarna** |
+| 600 | `#CA8A04` | Hover na primarnoj |
+| 700 | `#A16207` | Active stanje |
+| 800 | `#854D0E` | Tamni akcent |
+| 900 | `#713F12` | Najtamnija |
 
-### Dodatne Boje
-- **Zelena (Success):** `green-400`, `green-600`
-- **Crvena (Error/Alert):** `red-50`, `red-200`, `red-600`
+### Neutralne Boje - Siva (iz loga #5C5C5C)
+| Nivo | HEX | Upotreba |
+|------|-----|----------|
+| 50 | `#FAFAFA` | Pozadina |
+| 100 | `#F4F4F5` | Sekundarna pozadina |
+| 200 | `#E4E4E7` | Borderi |
+| 300 | `#D4D4D8` | Disabled elementi |
+| 400 | `#A1A1AA` | Placeholder tekst |
+| **500** | `#5C5C5C` | **Sekundarni tekst** |
+| 600 | `#52525B` | Body tekst |
+| 700 | `#3F3F46` | Naslovi |
+| 800 | `#27272A` | Dark mode pozadina |
+| 900 | `#18181B` | Dark mode elementi |
+
+### Semantičke Boje (ostaju standardne)
+- **Zelena (Success):** `#10B981` (success-500)
+- **Narandžasta (Warning):** `#F59E0B` (warning-500)
+- **Crvena (Error/Alert):** `#EF4444` (error-500)
+- **Plava (Info):** `#3B82F6` (info-500) - samo za info elemente
 
 ### Pravila
 - ❌ **NIKADA ne koristiti:** ljubičastu (`purple`), ružičastu (`pink`), indigo
-- ✅ **Koristiti za gradijenate:** plava + cyan, plava + plava, teal + teal
-- ✅ **Koristiti za pozadine:** `gray-50`, `slate-50`, `blue-50`, `slate-100`
+- ❌ **NE koristiti plavu kao primarnu** - plava je rezervisana samo za info
+- ✅ **Koristiti za gradijenate:** zlatna + zlatna, zlatna + neutral
+- ✅ **Koristiti za pozadine:** `neutral-50`, `neutral-100`, `primary-50`
 
 ## Gradijenti
 
 ### Background Gradijenti
 ```css
 /* Glavni background za sekcije */
-bg-gradient-to-br from-blue-50 to-slate-100
+bg-gradient-to-br from-primary-50 to-neutral-100
 
 /* Alternativni background */
-bg-gray-50
+bg-neutral-50
 
 /* Kartice i CTA elementi - glow efekat */
-bg-gradient-to-r from-blue-400 to-blue-600 rounded-3xl blur-2xl opacity-20
+bg-gradient-to-r from-primary-400 to-primary-600 rounded-3xl blur-2xl opacity-20
 ```
 
 ### Element Gradijenti
 ```css
-/* Dugmad i headeri - primarna akcija */
-bg-gradient-to-r from-blue-500 to-blue-600
-hover:from-blue-600 hover:to-blue-700
+/* Dugmad i headeri - primarna akcija (zlatna) */
+bg-gradient-to-r from-primary-500 to-primary-600
+hover:from-primary-600 hover:to-primary-700
 
-/* Ikonice - zelena */
+/* Ikonice - zelena (success) */
 bg-gradient-to-br from-green-400 to-green-600
 
-/* Ikonice - plava */
-bg-gradient-to-br from-blue-400 to-blue-600
+/* Ikonice - zlatna (primary) */
+bg-gradient-to-br from-primary-400 to-primary-600
 
-/* Ikonice - plavo-cyan */
-bg-gradient-to-br from-blue-400 to-cyan-500
-
-/* Ikonice - teal */
-bg-gradient-to-br from-teal-400 to-teal-600
+/* Ikonice - zlatna svjetlija */
+bg-gradient-to-br from-primary-300 to-primary-500
 ```
 
 ## Tipografija
@@ -107,14 +128,14 @@ bg-gradient-to-br from-teal-400 to-teal-600
 
 #### Primarno Dugme
 ```jsx
-<Button className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+<Button className="bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
   Text
 </Button>
 ```
 
 #### Veliko CTA Dugme
 ```jsx
-<Button className="w-full text-xl py-8 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 font-semibold">
+<Button className="w-full text-xl py-8 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 font-semibold">
   Text ✨
 </Button>
 ```
@@ -124,9 +145,9 @@ bg-gradient-to-br from-teal-400 to-teal-600
 #### Osnovna Kartica
 ```jsx
 <Card className="shadow-2xl border-2 border-white/50 backdrop-blur-sm bg-white/90">
-  <CardHeader className="bg-gradient-to-r from-blue-500 to-blue-600 text-white">
+  <CardHeader className="bg-gradient-to-r from-primary-500 to-primary-600 text-white">
     <CardTitle>Naslov</CardTitle>
-    <CardDescription className="text-blue-50">Opis</CardDescription>
+    <CardDescription className="text-primary-50">Opis</CardDescription>
   </CardHeader>
   <CardContent>
     Content
@@ -138,7 +159,7 @@ bg-gradient-to-br from-teal-400 to-teal-600
 
 #### Benefit Ikonica sa Gradijentom
 ```jsx
-<div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-3xl shadow-lg shadow-blue-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+<div className="flex-shrink-0 w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-3xl shadow-lg shadow-primary-500/30 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
   🎯
 </div>
 ```
@@ -189,7 +210,7 @@ animation-delay-4000
 
 ### Sekcija sa Sadržajem
 ```jsx
-<div className="relative bg-gradient-to-br from-blue-50 to-slate-100 py-24 px-4">
+<div className="relative bg-gradient-to-br from-primary-50 to-slate-100 py-24 px-4">
   <div className="max-w-7xl mx-auto relative z-10">
     {/* Naslov */}
     <div className="text-center mb-16">
@@ -235,7 +256,7 @@ shadow-xl
 shadow-2xl
 
 /* Colored shadow (ikonice) */
-shadow-lg shadow-blue-500/30
+shadow-lg shadow-primary-500/30
 shadow-lg shadow-teal-500/30
 shadow-lg shadow-green-500/30
 ```
@@ -314,4 +335,18 @@ hidden md:block
 
 **Napomena:** Ovaj dokument treba ažurirati kada se donesu nove stilske odluke. Konzistentnost je ključ za profesionalan izgled aplikacije.
 
-**Zadnje ažurirano:** 6. Novembar 2025
+**Zadnje ažurirano:** 15. Januar 2026
+
+## Centralizirana Paleta Boja
+
+Boje su sada centralizirane u `packages/shared/src/constants/colors.ts`. Import:
+
+```typescript
+import { colors, primaryColors, neutralColors } from '@mekteb/shared';
+```
+
+### Lokacije definicija boja:
+- **Shared:** `packages/shared/src/constants/colors.ts` - centralna paleta
+- **Web:** `apps/web/app/globals.css` - CSS varijable u OKLCH formatu
+- **Mobile:** `apps/mobile/src/constants/colors.ts` - Colors objekt
+- **Mobile Tailwind:** `apps/mobile/tailwind.config.js` - Tailwind konfiguracija

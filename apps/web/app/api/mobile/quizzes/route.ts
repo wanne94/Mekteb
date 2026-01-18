@@ -173,7 +173,7 @@ export async function GET(request: NextRequest) {
 
       // Determine status based on attempts
       let status: QuizStatus;
-      let latestAttempt = attempts[0];
+      const latestAttempt = attempts[0];
 
       if (!latestAttempt) {
         status = "PENDING";

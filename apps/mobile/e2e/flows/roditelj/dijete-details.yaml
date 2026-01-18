@@ -1,0 +1,62 @@
+# Test: RODITELJ Dijete (Child) Details Screen
+# Verifies the child detail view for parent users
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "RODITELJ - Detalji Djeteta"
+tags:
+  - roditelj
+  - djeca
+  - details
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Navigate to Djeca tab
+- tapOn:
+    text: "Djeca"
+
+# STEP 2: Tap on first child card
+- tapOn:
+    index: 0
+    optional: true
+
+- takeScreenshot: roditelj-dijete-details
+
+# STEP 3: Verify child details sections (if screen exists)
+- assertVisible:
+    text: "Lekcije"
+    optional: true
+- assertVisible:
+    text: "Kvizovi"
+    optional: true
+- assertVisible:
+    text: "Bilješke"
+    optional: true
+
+# STEP 4: Check tabs functionality
+- tapOn:
+    text: "Lekcije"
+    optional: true
+
+- takeScreenshot: roditelj-dijete-lekcije-tab
+
+- tapOn:
+    text: "Kvizovi"
+    optional: true
+
+- takeScreenshot: roditelj-dijete-kvizovi-tab
+
+- tapOn:
+    text: "Bilješke"
+    optional: true
+
+- takeScreenshot: roditelj-dijete-biljeske-tab
+
+# STEP 5: Go back
+- back:
+    optional: true
+
+- takeScreenshot: roditelj-dijete-complete

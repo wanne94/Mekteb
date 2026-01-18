@@ -1,0 +1,74 @@
+# Test: DIJETE View Lesson Materials
+# Verifies viewing lesson materials (PDF, video, images, etc.)
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "DIJETE - Lekcija Materijali"
+tags:
+  - dijete
+  - lekcije
+  - materials
+---
+
+# Login as DIJETE
+- runFlow: ../../helpers/login-dijete.yaml
+
+# STEP 1: Navigate to Lekcije tab
+- tapOn:
+    text: "Lekcije"
+
+# STEP 2: Tap on first lesson
+- tapOn:
+    index: 0
+    optional: true
+
+- takeScreenshot: dijete-lekcija-detail
+
+# STEP 3: Scroll to materials section
+- scroll:
+    direction: DOWN
+    optional: true
+
+- takeScreenshot: dijete-lekcija-scroll-1
+
+- scroll:
+    direction: DOWN
+    optional: true
+
+- takeScreenshot: dijete-lekcija-scroll-2
+
+# STEP 4: Check for materials section
+- assertVisible:
+    text: "Materijali"
+    optional: true
+- assertVisible:
+    text: "Dodaci"
+    optional: true
+- assertVisible:
+    text: "Fajlovi"
+    optional: true
+
+# STEP 5: Tap on a material (if exists)
+- tapOn:
+    text: ".*\\.pdf.*"
+    regex: true
+    optional: true
+- tapOn:
+    text: ".*video.*"
+    regex: true
+    optional: true
+- tapOn:
+    text: ".*slika.*"
+    regex: true
+    optional: true
+
+- takeScreenshot: dijete-material-opened
+
+# STEP 6: Go back
+- back:
+    optional: true
+- back:
+    optional: true
+
+- takeScreenshot: dijete-materials-complete

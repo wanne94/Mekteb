@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/client";
 import { DijeteProfil } from "@/lib/types";
 
@@ -70,5 +70,45 @@ export const useRecentActivity = () => {
     },
     // Activity is less critical, so we can use longer stale time
     staleTime: 1000 * 60 * 10, // 10 minutes
+  });
+};
+
+/**
+ * Update student profile request
+ */
+interface UpdateStudentProfileRequest {
+  profileImage?: string;
+}
+
+/**
+ * Update student profile response
+ */
+interface UpdateStudentProfileResponse {
+  id: string;
+  firstName: string;
+  lastName: string;
+  profileImage?: string;
+  message: string;
+}
+
+/**
+ * Hook to update student profile
+ * Students can only update their profile image
+ */
+export const useUpdateStudentProfile = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (data: UpdateStudentProfileRequest) => {
+      const response = await api.patch<UpdateStudentProfileResponse>(
+        "/mobile/student/profile",
+        data
+      );
+      return response;
+    },
+    onSuccess: () => {
+      // Invalidate student profile to refetch updated data
+      queryClient.invalidateQueries({ queryKey: ["student", "me"] });
+    },
   });
 };

@@ -150,7 +150,7 @@ export function MessageCardCompact({ message, onPress }: MessageCardProps) {
         {/* Icon */}
         <View className="mr-3">
           {!message.read ? (
-            <Feather name="mail" size={24} color="#3b82f6" />
+            <Feather name="mail" size={24} color="#E5A800" />
           ) : (
             <Feather name="mail" size={24} color="#94a3b8" />
           )}

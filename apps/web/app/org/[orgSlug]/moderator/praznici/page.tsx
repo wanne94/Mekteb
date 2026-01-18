@@ -541,7 +541,7 @@ interface HolidayCardProps {
   formatDate: (date: Date | string) => string;
   onEdit: () => void;
   onDelete: () => void;
-  t: (key: string) => string | Record<string, unknown>;
+  t: (key: string) => string | string[];
 }
 
 function HolidayCard({ holiday, status, formatDate, onEdit, onDelete, t }: HolidayCardProps) {

@@ -138,7 +138,7 @@ export default function MessageDetailScreen() {
         {/* Child Name (if applicable) */}
         {message.childName && (
           <View className="flex-row items-center mb-4 p-3 bg-primary-50 rounded-lg">
-            <Feather name="user" size={16} color="#3b82f6" />
+            <Feather name="user" size={16} color="#E5A800" />
             <Text className="text-primary-700 ml-2">
               U vezi sa: {message.childName}
             </Text>

@@ -1,21 +1,46 @@
 "use client"
 
+import { useEffect, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/lib/contexts/LanguageContext";
 
-interface AboutSectionProps {
-  statsData?: {
-    studentsCount?: number;
-    mualimCount?: number;
-    razrediCount?: number;
-    stepeniCount?: number;
-  };
+interface StatsData {
+  studentsCount?: number;
+  mualimCount?: number;
+  razrediCount?: number;
+  stepeniCount?: number;
 }
 
-export function AboutSection({ statsData }: AboutSectionProps) {
-  const { t } = useLanguage();
+interface AboutSectionProps {
+  statsData?: StatsData;
+}
 
-  // Koristi proslijeđene statistike ili default vrijednosti za javnu landing stranicu
+export function AboutSection({ statsData: propStatsData }: AboutSectionProps) {
+  const { t } = useLanguage();
+  const [fetchedStats, setFetchedStats] = useState<StatsData | null>(null);
+
+  // Fetch stats from API if not provided via props
+  useEffect(() => {
+    if (propStatsData) return;
+
+    const fetchStats = async () => {
+      try {
+        const response = await fetch("/api/public/stats");
+        if (response.ok) {
+          const data = await response.json();
+          setFetchedStats(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch public stats:", error);
+      }
+    };
+
+    fetchStats();
+  }, [propStatsData]);
+
+  const statsData = propStatsData || fetchedStats;
+
+  // Koristi proslijeđene statistike, fetched statistike ili default vrijednosti
   const stats = [
     {
       icon: "👨‍🎓",

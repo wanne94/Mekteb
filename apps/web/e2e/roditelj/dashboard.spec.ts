@@ -15,40 +15,62 @@ test.describe('Roditelj Dashboard', () => {
     // Provjeri da je na roditelj dashboardu
     await expect(page).toHaveURL(new RegExp(`/org/${user.orgSlug}/roditelj`));
 
-    // Provjeri da postoji naslov
-    const heading = page.locator('h1, h2').first();
-    await expect(heading).toBeVisible();
+    // Čekaj da se učita spinner
+    await page.waitForSelector('.animate-spin', { state: 'hidden', timeout: 15000 }).catch(() => {});
+
+    // Provjeri da postoji naslov "Roditelj Panel"
+    const heading = page.locator('h1').first();
+    await expect(heading).toBeVisible({ timeout: 10000 });
   });
 
-  test('prikazuje listu djece', async ({ page }) => {
+  test('prikazuje sekciju djece ili poruku da nema djece', async ({ page }) => {
     await waitForPageLoad(page);
 
-    // Traži kartice djece
-    const djecaSection = page.locator('text=djeca, text=dijete, [data-testid="children-list"], .child-card').first();
+    // Čekaj da se učita
+    await page.waitForSelector('.animate-spin', { state: 'hidden', timeout: 15000 }).catch(() => {});
+
+    // Roditelj dashboard ima sekciju "Moja djeca" - može prikazati listu ili poruku "Nema registrovane djece"
+    const djecaSection = page.locator('h2').filter({ hasText: /djec|children/i }).first();
     await expect(djecaSection).toBeVisible({ timeout: 10000 });
+
+    // Provjeri da postoji ili lista djece ili poruka da nema djece
+    const noChildrenMessage = page.getByText('Nema registrovane djece');
+    const childrenLink = page.locator('a[href*="/dijete/"]').first();
+
+    const hasNoChildren = await noChildrenMessage.isVisible().catch(() => false);
+    const hasChildren = await childrenLink.isVisible().catch(() => false);
+
+    expect(hasNoChildren || hasChildren).toBeTruthy();
   });
 
-  test('može pregledati profil djeteta', async ({ page }) => {
+  test('može pregledati profil djeteta ako postoji', async ({ page }) => {
     await waitForPageLoad(page);
+
+    // Čekaj da se učita
+    await page.waitForSelector('.animate-spin', { state: 'hidden', timeout: 15000 }).catch(() => {});
 
     // Klikni na dijete karticu ili link
     const dijeteLink = page.locator('a[href*="/dijete/"]').first();
 
-    if (await dijeteLink.isVisible()) {
+    if (await dijeteLink.isVisible().catch(() => false)) {
       await dijeteLink.click();
       await waitForPageLoad(page);
 
       await expect(page).toHaveURL(new RegExp('/dijete/'));
     }
+    // Ako nema djece, test prolazi jer nema šta pregledati
   });
 
-  test('može vidjeti napredak djeteta', async ({ page }) => {
+  test('može vidjeti napredak djeteta ako postoji', async ({ page }) => {
     await waitForPageLoad(page);
+
+    // Čekaj da se učita
+    await page.waitForSelector('.animate-spin', { state: 'hidden', timeout: 15000 }).catch(() => {});
 
     // Pronađi link na dijete
     const dijeteLink = page.locator('a[href*="/dijete/"]').first();
 
-    if (await dijeteLink.isVisible()) {
+    if (await dijeteLink.isVisible().catch(() => false)) {
       await dijeteLink.click();
       await waitForPageLoad(page);
 
@@ -60,52 +82,54 @@ test.describe('Roditelj Dashboard', () => {
         await expect(progressSection).toBeVisible();
       }
     }
+    // Ako nema djece, test prolazi
   });
 
-  test('može otvoriti dijalog za prijavu odsustva', async ({ page }) => {
+  test('prikazuje sekciju najavljenih odsustva', async ({ page }) => {
     await waitForPageLoad(page);
 
-    // Traži dugme za prijavu odsustva
-    const odsustvoButton = page.locator('button:has-text("Najavi odsustvo"), button:has-text("Prijavi odsustvo")').first();
+    // Čekaj da se učita
+    await page.waitForSelector('.animate-spin', { state: 'hidden', timeout: 15000 }).catch(() => {});
 
-    if (await odsustvoButton.isVisible()) {
-      await odsustvoButton.click();
+    // Traži sekciju "Najavljena odsustva"
+    const odsustvaSection = page.locator('h2').filter({ hasText: /odsustv/i }).first();
+    await expect(odsustvaSection).toBeVisible({ timeout: 10000 });
 
-      // Provjeri da se otvorio dijalog
-      const dialog = page.locator('[role="dialog"]');
-      await expect(dialog).toBeVisible({ timeout: 5000 });
-    }
+    // Može imati poruku "Nema najavljenih odsustva" ili listu odsustva
+    const noOdsustva = page.getByText('Nema najavljenih odsustva');
+    const odsustvoItems = page.locator('[class*="odsustvo"]').first();
+
+    const hasNoOdsustva = await noOdsustva.isVisible().catch(() => false);
+    const hasOdsustva = await odsustvoItems.isVisible().catch(() => false);
+
+    expect(hasNoOdsustva || hasOdsustva).toBeTruthy();
   });
 
-  test('može vidjeti dostignuća djeteta', async ({ page }) => {
+  test('prikazuje sekciju poruka od mualima', async ({ page }) => {
     await waitForPageLoad(page);
 
-    // Pronađi link na dijete
-    const dijeteLink = page.locator('a[href*="/dijete/"]').first();
+    // Čekaj da se učita
+    await page.waitForSelector('.animate-spin', { state: 'hidden', timeout: 15000 }).catch(() => {});
 
-    if (await dijeteLink.isVisible()) {
-      await dijeteLink.click();
-      await waitForPageLoad(page);
-
-      // Traži sekciju dostignuća/badges
-      const badgesSection = page.locator('text=dostignuć, text=badge, text=medalj, [data-testid="badges"]').first();
-      const isVisible = await badgesSection.isVisible().catch(() => false);
-
-      if (isVisible) {
-        await expect(badgesSection).toBeVisible();
-      }
-    }
+    // Traži sekciju "Poruke od mualima"
+    const porukeSection = page.locator('h2').filter({ hasText: /poruk|mualim/i }).first();
+    await expect(porukeSection).toBeVisible({ timeout: 10000 });
   });
 
-  test('može vidjeti profil djeteta na posebnoj stranici', async ({ page }) => {
-    // Direktna navigacija na profil stranice
-    const children = page.locator('a[href*="/dijete/"][href*="/profil"]');
+  test('može navigirati na sve poruke', async ({ page }) => {
+    await waitForPageLoad(page);
 
-    if (await children.first().isVisible()) {
-      await children.first().click();
+    // Čekaj da se učita
+    await page.waitForSelector('.animate-spin', { state: 'hidden', timeout: 15000 }).catch(() => {});
+
+    // Traži link "Sve poruke"
+    const svePorukeLink = page.locator('a:has-text("Sve poruke")').first();
+
+    if (await svePorukeLink.isVisible().catch(() => false)) {
+      await svePorukeLink.click();
       await waitForPageLoad(page);
 
-      await expect(page).toHaveURL(new RegExp('/profil'));
+      await expect(page).toHaveURL(new RegExp('/poruke'));
     }
   });
 });

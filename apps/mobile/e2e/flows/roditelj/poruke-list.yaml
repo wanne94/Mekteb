@@ -1,0 +1,56 @@
+# Test: RODITELJ Poruke (Messages) List Screen
+# Verifies the messages list screen for parent users
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "RODITELJ - Poruke Lista"
+tags:
+  - roditelj
+  - poruke
+  - list
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Navigate to Poruke tab
+- tapOn:
+    text: "Poruke"
+
+- takeScreenshot: roditelj-poruke-navigated
+
+# STEP 2: Verify header
+- assertVisible:
+    text: "Poruke"
+- assertVisible:
+    text: "neprocitanih"
+
+- takeScreenshot: roditelj-poruke-header
+
+# STEP 3: Verify child filter (if multiple children)
+- assertVisible:
+    id: "child-filter"
+    optional: true
+
+# STEP 4: Test child filter (if visible)
+- tapOn:
+    id: "child-filter"
+    optional: true
+
+- assertVisible:
+    text: "Sve poruke"
+    optional: true
+
+# Dismiss filter
+- tapOn:
+    id: "child-filter"
+    optional: true
+
+- takeScreenshot: roditelj-poruke-filter
+
+# STEP 5: Verify FAB is visible
+- assertVisible:
+    id: "fab-nova-poruka"
+
+- takeScreenshot: roditelj-poruke-complete

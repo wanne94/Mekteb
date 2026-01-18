@@ -106,7 +106,7 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
   }
 
   const isActiveLink = (href: string) => {
-    return pathname === href || pathname.startsWith(href + "/")
+    return pathname === href || pathname?.startsWith(href + "/")
   }
 
   // Inicijali korisnika za avatar - samo nakon mount-a da izbjegnemo hydration error

@@ -39,7 +39,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 export default function MualimStudentDetailPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = React.use(params);
   const routeParams = useParams();
-  const studentId = routeParams.id as string;
+  const studentId = (routeParams?.id as string) ?? '';
   const { session, getOrganizationIdBySlug } = useAuth();
   const organizationId = getOrganizationIdBySlug(orgSlug);
 

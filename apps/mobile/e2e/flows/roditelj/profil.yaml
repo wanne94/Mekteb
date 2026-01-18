@@ -1,0 +1,83 @@
+# Test: RODITELJ Profil (Profile) Screen
+# Verifies the profile screen for parent users
+#
+# Prerequisites: None (uses login helper)
+
+appId: com.mekteb.app
+name: "RODITELJ - Profil"
+tags:
+  - roditelj
+  - profil
+  - settings
+---
+
+# Login as RODITELJ
+- runFlow: ../../helpers/login-roditelj.yaml
+
+# STEP 1: Navigate to Profil tab
+- tapOn:
+    text: "Profil"
+
+- takeScreenshot: roditelj-profil-navigated
+
+# STEP 2: Verify header
+- assertVisible:
+    text: "Profil"
+
+# STEP 3: Verify profile card elements
+- assertVisible:
+    text: "Djece"
+    optional: true
+
+- takeScreenshot: roditelj-profil-card
+
+# STEP 4: Scroll to see children list
+- scroll:
+    direction: DOWN
+
+- assertVisible:
+    text: "Vasa djeca"
+    optional: true
+
+- takeScreenshot: roditelj-profil-children
+
+# STEP 5: Verify settings section
+- assertVisible:
+    text: "Postavke"
+    optional: true
+
+- assertVisible:
+    text: "Notifikacije"
+    optional: true
+- assertVisible:
+    text: "Privatnost"
+    optional: true
+- assertVisible:
+    text: "Pomoc i podrska"
+    optional: true
+- assertVisible:
+    text: "O aplikaciji"
+    optional: true
+
+- takeScreenshot: roditelj-profil-settings
+
+# STEP 6: Scroll to logout
+- scroll:
+    direction: DOWN
+
+- assertVisible:
+    text: "Odjavi se"
+
+- takeScreenshot: roditelj-profil-logout
+
+# STEP 7: Verify app version
+- assertVisible:
+    text: "Mekteb Mobile"
+    optional: true
+- assertVisible:
+    text: "Verzija"
+    optional: true
+
+- takeScreenshot: roditelj-profil-complete
+
+# NOTE: Don't tap logout - it would end the session

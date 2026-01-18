@@ -177,3 +177,46 @@ export const useSaveQuizProgress = () => {
     },
   });
 };
+
+/**
+ * Leaderboard entry type
+ */
+export interface LeaderboardEntry {
+  rank: number;
+  studentId: string;
+  studentName: string;
+  totalScore: number;
+  maxScore: number;
+  percentage: number;
+  completedAt: string;
+  isCurrentUser: boolean;
+}
+
+/**
+ * Leaderboard response type
+ */
+export interface QuizLeaderboardResponse {
+  quizId: string;
+  quizTitle: string;
+  maxPossibleScore: number;
+  totalParticipants: number;
+  currentUserRank: number | null;
+  leaderboard: LeaderboardEntry[];
+}
+
+/**
+ * Hook to fetch quiz leaderboard
+ * @param quizId - Quiz ID
+ */
+export const useQuizLeaderboard = (quizId: string | undefined) => {
+  return useQuery({
+    queryKey: ["quiz", quizId, "leaderboard"],
+    queryFn: async () => {
+      const response = await api.get<QuizLeaderboardResponse>(
+        `/mobile/quizzes/${quizId}/leaderboard`
+      );
+      return response;
+    },
+    enabled: !!quizId,
+  });
+};

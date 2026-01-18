@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Text, ScrollView, TextInput, Alert, KeyboardAvoidingView, Platform } from "react-native";
+import { View, Text, ScrollView, TextInput, Alert, KeyboardAvoidingView, Platform, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -7,6 +7,7 @@ import { Feather } from "@expo/vector-icons";
 import { api } from "@/lib/api/client";
 import { setAuthToken, setUserData, setOrganizationId } from "@/lib/storage/auth";
 import { useAuthStore } from "@/lib/store/authStore";
+import { LinearGradient } from "expo-linear-gradient";
 
 interface LoginResponse {
   success: boolean;
@@ -37,6 +38,75 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
+
+  // Quick login za test korisnike (isti credentials kao web seed.ts)
+  const handleQuickLogin = async (role: "dijete" | "roditelj") => {
+    const credentials = {
+      dijete: { email: "test.dijete@mekteb.ba", password: "password123" },
+      roditelj: { email: "test.roditelj@mekteb.ba", password: "password123" },
+    };
+
+    const cred = credentials[role];
+    setEmail(cred.email);
+    setPassword(cred.password);
+
+    // Direktno pozovi login sa kredencijalima
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await api.post<LoginResponse>("/mobile/auth/login", {
+        email: cred.email,
+        password: cred.password,
+        organizationId: "org_1",
+      });
+
+      if (response.success && response.token) {
+        await setAuthToken(response.token);
+        await setUserData({
+          id: response.user.id,
+          email: response.user.email,
+          firstName: response.user.firstName,
+          lastName: response.user.lastName,
+          role: response.user.role,
+          organizationId: response.organizationId,
+          profileImage: response.user.profileImage,
+        });
+        await setOrganizationId(response.organizationId);
+
+        login(
+          {
+            id: response.user.id,
+            email: response.user.email,
+            firstName: response.user.firstName,
+            lastName: response.user.lastName,
+            role: response.user.role,
+            organizationId: response.organizationId,
+            profileImage: response.user.profileImage,
+          },
+          response.token,
+          response.organizationId
+        );
+
+        if (response.user.role === "DIJETE") {
+          router.replace("/(app)/(tabs)");
+        } else {
+          router.replace("/(app)/(roditelj)/(tabs)");
+        }
+      }
+    } catch (err: any) {
+      console.error("Quick login error:", err);
+      if (err.response?.data?.error) {
+        setError(err.response.data.error);
+      } else if (err.message === "Network Error") {
+        setError("Greška u mreži. Provjerite internet konekciju.");
+      } else {
+        setError("Greška prilikom prijave. Pokušajte ponovo.");
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleLogin = async () => {
     // Validacija
@@ -116,138 +186,161 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1"
     >
-      <ScrollView
-        className="flex-1 bg-gradient-to-b from-primary-50 to-white"
-        contentContainerClassName="flex-grow justify-center px-6 py-8"
-        keyboardShouldPersistTaps="handled"
+      <LinearGradient
+        colors={["#EFF6FF", "#E0E7FF"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        className="flex-1"
       >
-        {/* Logo/Title */}
-        <View className="items-center mb-8">
-          <View className="w-20 h-20 bg-primary-500 rounded-full items-center justify-center mb-4 shadow-lg">
-            <Feather name="book-open" size={40} color="white" />
-          </View>
-          <Text className="text-4xl font-bold text-primary-600 mb-2">
-            Mekteb
-          </Text>
-          <Text className="text-text-secondary text-base">
-            Prijavite se u svoj račun
-          </Text>
-        </View>
-
-        {/* Login Form */}
-        <Card className="mb-6">
-          {/* Error Message */}
-          {error && (
-            <View className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4 flex-row items-center">
-              <Feather name="alert-circle" size={20} color="#dc2626" />
-              <Text className="text-red-600 text-sm ml-2 flex-1">{error}</Text>
-            </View>
-          )}
-
-          {/* Email Input */}
-          <View className="mb-4">
-            <Text className="text-text-primary font-medium mb-2">Email</Text>
-            <View className="flex-row items-center border border-gray-300 rounded-lg bg-white">
-              <View className="pl-3">
-                <Feather name="mail" size={20} color="#6b7280" />
-              </View>
-              <TextInput
-                className="flex-1 px-3 py-3 text-base text-text-primary"
-                placeholder="vas@email.com"
-                placeholderTextColor="#9ca3af"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                editable={!isLoading}
-              />
-            </View>
+        <ScrollView
+          className="flex-1"
+          contentContainerClassName="flex-grow justify-center px-6 py-8"
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Logo/Title - kao web verzija */}
+          <View className="items-center mb-8">
+            <Image
+              source={require("@/assets/images/mekteb-logo.png")}
+              style={{ width: 80, height: 80, marginBottom: 16 }}
+              resizeMode="contain"
+            />
+            <Text className="text-3xl font-bold text-gray-900 tracking-tight">
+              Mekteb
+            </Text>
+            <Text className="text-gray-500 text-base mt-2">
+              Sistem za upravljanje mektebom
+            </Text>
           </View>
 
-          {/* Password Input */}
-          <View className="mb-6">
-            <Text className="text-text-primary font-medium mb-2">Lozinka</Text>
-            <View className="flex-row items-center border border-gray-300 rounded-lg bg-white">
-              <View className="pl-3">
-                <Feather name="lock" size={20} color="#6b7280" />
+          {/* Login Form */}
+          <Card className="mb-6">
+            {/* Error Message */}
+            {error && (
+              <View className="bg-red-50 border border-red-200 rounded-lg p-3 mb-4 flex-row items-center">
+                <Feather name="alert-circle" size={20} color="#dc2626" />
+                <Text className="text-red-600 text-sm ml-2 flex-1">{error}</Text>
               </View>
-              <TextInput
-                className="flex-1 px-3 py-3 text-base text-text-primary"
-                placeholder="••••••••"
-                placeholderTextColor="#9ca3af"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                editable={!isLoading}
-              />
-              <Button
-                variant="ghost"
-                size="sm"
-                onPress={() => setShowPassword(!showPassword)}
-                className="pr-3"
-              >
-                <Feather
-                  name={showPassword ? "eye-off" : "eye"}
-                  size={20}
-                  color="#6b7280"
+            )}
+
+            {/* Email Input */}
+            <View className="mb-4">
+              <Text className="text-gray-700 font-medium mb-2">Email</Text>
+              <View className="flex-row items-center border border-gray-300 rounded-lg bg-white">
+                <View className="pl-3">
+                  <Feather name="mail" size={20} color="#9ca3af" />
+                </View>
+                <TextInput
+                  className="flex-1 px-3 py-3 text-base text-gray-900"
+                  placeholder="vas@email.com"
+                  placeholderTextColor="#9ca3af"
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  editable={!isLoading}
                 />
+              </View>
+            </View>
+
+            {/* Password Input */}
+            <View className="mb-6">
+              <Text className="text-gray-700 font-medium mb-2">Lozinka</Text>
+              <View className="flex-row items-center border border-gray-300 rounded-lg bg-white">
+                <View className="pl-3">
+                  <Feather name="lock" size={20} color="#9ca3af" />
+                </View>
+                <TextInput
+                  className="flex-1 px-3 py-3 text-base text-gray-900"
+                  placeholder="••••••••"
+                  placeholderTextColor="#9ca3af"
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  editable={!isLoading}
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onPress={() => setShowPassword(!showPassword)}
+                  className="pr-3"
+                >
+                  <Feather
+                    name={showPassword ? "eye-off" : "eye"}
+                    size={20}
+                    color="#6b7280"
+                  />
+                </Button>
+              </View>
+            </View>
+
+            {/* Login Button */}
+            <Button
+              variant="primary"
+              size="lg"
+              onPress={handleLogin}
+              disabled={isLoading}
+              className="w-full"
+            >
+              {isLoading ? (
+                <View className="flex-row items-center justify-center">
+                  <Text className="text-white font-semibold text-base">
+                    Prijavljivanje...
+                  </Text>
+                </View>
+              ) : (
+                <View className="flex-row items-center justify-center">
+                  <Feather name="log-in" size={20} color="white" />
+                  <Text className="text-white font-semibold text-base ml-2">
+                    Prijavi se
+                  </Text>
+                </View>
+              )}
+            </Button>
+          </Card>
+
+          {/* Quick Login - kao web verzija */}
+          <View className="mb-6">
+            <View className="flex-row items-center mb-4">
+              <View className="flex-1 h-px bg-gray-300" />
+              <Text className="px-3 text-xs text-gray-500 uppercase">
+                Brza prijava (Test)
+              </Text>
+              <View className="flex-1 h-px bg-gray-300" />
+            </View>
+
+            <View className="flex-row gap-3">
+              <Button
+                variant="outline"
+                size="md"
+                onPress={() => handleQuickLogin("dijete")}
+                disabled={isLoading}
+                className="flex-1 border-gray-300 bg-white"
+              >
+                <Text className="text-gray-700 font-medium">Dijete</Text>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="md"
+                onPress={() => handleQuickLogin("roditelj")}
+                disabled={isLoading}
+                className="flex-1 border-gray-300 bg-white"
+              >
+                <Text className="text-gray-700 font-medium">Roditelj</Text>
               </Button>
             </View>
           </View>
 
-          {/* Login Button */}
-          <Button
-            variant="primary"
-            size="lg"
-            onPress={handleLogin}
-            disabled={isLoading}
-            className="w-full"
-          >
-            {isLoading ? (
-              <View className="flex-row items-center justify-center">
-                <Text className="text-white font-semibold text-base">
-                  Prijavljivanje...
-                </Text>
-              </View>
-            ) : (
-              <View className="flex-row items-center justify-center">
-                <Feather name="log-in" size={20} color="white" />
-                <Text className="text-white font-semibold text-base ml-2">
-                  Prijavi se
-                </Text>
-              </View>
-            )}
-          </Button>
-        </Card>
-
-        {/* Test Credentials Info */}
-        <Card className="bg-blue-50 border border-blue-200">
-          <View className="flex-row items-center mb-2">
-            <Feather name="info" size={18} color="#3b82f6" />
-            <Text className="text-blue-800 font-semibold text-sm ml-2">
-              Test pristup
+          {/* Footer */}
+          <View className="items-center mt-6">
+            <Text className="text-gray-500 text-xs text-center">
+              © 2025 Mekteb. Sva prava zadržana.
             </Text>
           </View>
-          <Text className="text-blue-700 text-xs mb-1">
-            <Text className="font-medium">Dijete:</Text> test.dijete@mekteb.ba
-          </Text>
-          <Text className="text-blue-700 text-xs mb-1">
-            <Text className="font-medium">Roditelj:</Text> test.roditelj@mekteb.ba
-          </Text>
-          <Text className="text-blue-700 text-xs">
-            <Text className="font-medium">Lozinka:</Text> password123
-          </Text>
-        </Card>
-
-        {/* Footer */}
-        <View className="items-center mt-6">
-          <Text className="text-text-muted text-xs text-center">
-            © 2024 Mekteb. Sva prava zadržana.
-          </Text>
-        </View>
-      </ScrollView>
+        </ScrollView>
+      </LinearGradient>
     </KeyboardAvoidingView>
   );
 }

@@ -197,6 +197,21 @@ export default function ProfilScreen() {
           </View>
         )}
 
+        {/* Profile Actions */}
+        <View className="px-4 mb-4">
+          <Text className="text-text-primary font-semibold text-lg mb-3">
+            Profil
+          </Text>
+          <Card className="p-0 px-4">
+            <SettingsItem
+              icon="edit-2"
+              label="Uredi profil"
+              onPress={() => router.push("/(app)/(roditelj)/(tabs)/profil/uredi")}
+              testID="edit-profile"
+            />
+          </Card>
+        </View>
+
         {/* Settings */}
         <View className="px-4 mb-4">
           <Text className="text-text-primary font-semibold text-lg mb-3">
