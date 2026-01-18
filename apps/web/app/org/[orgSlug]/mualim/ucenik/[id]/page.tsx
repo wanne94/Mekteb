@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen";
 import { useAuth } from "@/hooks/useAuth";
+import { Header } from "@/components/layout/Header";
 import { useStudents, Student } from "@/hooks/useStudents";
 import { useParents, Parent } from "@/hooks/useParents";
 import { useMualims, Mualim } from "@/hooks/useMualims";
@@ -40,7 +41,7 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
   const { orgSlug } = React.use(params);
   const routeParams = useParams();
   const studentId = (routeParams?.id as string) ?? '';
-  const { session, getOrganizationIdBySlug } = useAuth();
+  const { session, user, getOrganizationIdBySlug } = useAuth();
   const organizationId = getOrganizationIdBySlug(orgSlug);
 
   const [student, setStudent] = useState<Student | null>(null);
@@ -132,25 +133,41 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-slate-600">Učitavanje...</p>
+      <>
+        <Header
+          role="mualim"
+          userName={user?.name || undefined}
+          userEmail={user?.email || undefined}
+          orgSlug={orgSlug}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje...</p>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (!student) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-        <div className="max-w-7xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-slate-900">Učenik nije pronađen</h1>
-          <Button asChild className="mt-4">
-            <Link href={`/org/${orgSlug}/mualim`}>← Nazad</Link>
-          </Button>
+      <>
+        <Header
+          role="mualim"
+          userName={user?.name || undefined}
+          userEmail={user?.email || undefined}
+          orgSlug={orgSlug}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+          <div className="max-w-7xl mx-auto text-center">
+            <h1 className="text-2xl font-bold text-slate-900">Učenik nije pronađen</h1>
+            <Button asChild className="mt-4">
+              <Link href={`/org/${orgSlug}/mualim`}>← Nazad</Link>
+            </Button>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -265,10 +282,17 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+    <>
+      <Header
+        role="mualim"
+        userName={user?.name || undefined}
+        userEmail={user?.email || undefined}
+        orgSlug={orgSlug}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          {/* Page Title */}
+          <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               {student.firstName} {student.lastName}
@@ -543,7 +567,8 @@ export default function MualimStudentDetailPage({ params }: { params: Promise<{ 
             <Button onClick={handleSaveNotes}>Sačuvaj napomene</Button>
           </CardContent>
         </Card>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

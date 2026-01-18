@@ -11,6 +11,7 @@ import { formatDistanceToNow } from "date-fns";
 import { bs } from "date-fns/locale";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { Header } from "@/components/layout/Header";
 import { useStudents, Student } from "@/hooks/useStudents";
 import { useMualims } from "@/hooks/useMualims";
 import { useNotes } from "@/hooks/useNotes";
@@ -24,7 +25,7 @@ interface Mualim {
 
 export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug: string; id: string }> }) {
   const { orgSlug, id } = use(params);
-  const { session, getOrganizationIdBySlug } = useAuth();
+  const { session, user, getOrganizationIdBySlug } = useAuth();
   const organizationId = getOrganizationIdBySlug(orgSlug);
   const [child, setChild] = useState<Student | null>(null);
   const [mualim, setMualim] = useState<Mualim | null>(null);
@@ -108,27 +109,43 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-slate-600">Učitavanje...</p>
+      <>
+        <Header
+          role="parent"
+          userName={user?.name || undefined}
+          userEmail={user?.email || undefined}
+          orgSlug={orgSlug}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4 flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600">Učitavanje...</p>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (!child) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center">
-            <h1 className="text-3xl font-bold text-slate-900 mb-4">Dijete nije pronađeno</h1>
-            <Button asChild>
-              <Link href={`/org/${orgSlug}/roditelj`}>← Nazad na početnu</Link>
-            </Button>
+      <>
+        <Header
+          role="parent"
+          userName={user?.name || undefined}
+          userEmail={user?.email || undefined}
+          orgSlug={orgSlug}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center">
+              <h1 className="text-3xl font-bold text-slate-900 mb-4">Dijete nije pronađeno</h1>
+              <Button asChild>
+                <Link href={`/org/${orgSlug}/roditelj`}>← Nazad na početnu</Link>
+              </Button>
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -141,10 +158,17 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+    <>
+      <Header
+        role="parent"
+        userName={user?.name || undefined}
+        userEmail={user?.email || undefined}
+        orgSlug={orgSlug}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-4xl mx-auto">
+          {/* Page Title */}
+          <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               {child.firstName} {child.lastName}
@@ -275,7 +299,8 @@ export default function DijeteDetaljPage({ params }: { params: Promise<{ orgSlug
           </div>
         )}
 
+        </div>
       </div>
-    </div>
+    </>
   );
 }

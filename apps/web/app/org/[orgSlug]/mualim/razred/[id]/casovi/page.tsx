@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
+import { Header } from '@/components/layout/Header';
 import { useRazredi } from '@/hooks/useRazredi';
 import { useStudents } from '@/hooks/useStudents';
 import type { ClassSession } from '@/types/session';
+import { formatDateStandard } from '@/lib/utils/dateUtils';
 import { Calendar, Clock, Users, BookOpen, Award, FileText, ArrowLeft, Edit, Loader2 } from 'lucide-react';
 
 interface PageProps {
@@ -23,7 +25,7 @@ export default function CasoviHistoryPage({ params }: PageProps) {
   const [razredId, setRazredId] = useState<string | null>(null);
   const [sessions] = useState<ClassSession[]>([]); // TODO: Replace with useSessions hook when implemented
 
-  const { getOrganizationIdBySlug } = useAuth();
+  const { user, getOrganizationIdBySlug } = useAuth();
 
   const [razred, setRazred] = useState<Awaited<ReturnType<typeof getRazredById>> | null>(null);
   const [organizationId, setOrganizationId] = useState<string | null>(null);
@@ -57,13 +59,7 @@ export default function CasoviHistoryPage({ params }: PageProps) {
     loadRazred();
   }, [organizationId, razredId, getRazredById]);
 
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('bs-BA', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
+  const formatDate = formatDateStandard;
 
   const formatTime = (date: Date) => {
     return new Date(date).toLocaleTimeString('bs-BA', {
@@ -95,19 +91,36 @@ export default function CasoviHistoryPage({ params }: PageProps) {
 
   if (isLoading || razredId === null || !razred) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-center">
-          <Loader2 className="w-8 h-8 animate-spin" />
+      <>
+        {orgSlug && (
+          <Header
+            role="mualim"
+            userName={user?.name || undefined}
+            userEmail={user?.email || undefined}
+            orgSlug={orgSlug}
+          />
+        )}
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+          <div className="max-w-7xl mx-auto flex items-center justify-center">
+            <Loader2 className="w-8 h-8 animate-spin" />
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+    <>
+      <Header
+        role="mualim"
+        userName={user?.name || undefined}
+        userEmail={user?.email || undefined}
+        orgSlug={orgSlug}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          {/* Page Title */}
+          <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               Historija časova
@@ -274,7 +287,8 @@ export default function CasoviHistoryPage({ params }: PageProps) {
             })}
           </div>
         )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

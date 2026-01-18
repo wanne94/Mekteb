@@ -11,6 +11,7 @@ import { QuizzesTab } from "@/components/dashboard/mualim/QuizzesTab";
 import { LessonMaterialViewer } from "@/components/shared/LessonMaterialViewer";
 import { AddMaterialDialog } from "@/components/dialogs/AddMaterialDialog";
 import { useAuth } from "@/hooks/useAuth";
+import { Header } from "@/components/layout/Header";
 import { useRazredi, type Razred } from "@/hooks/useRazredi";
 import { useStudents, type Student } from "@/hooks/useStudents";
 import { useLessons } from "@/hooks/useLessons";
@@ -126,34 +127,50 @@ function RazredContent({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <Card>
-            <CardContent className="pt-6">
-              <p className="text-center text-slate-600">Učitavanje...</p>
-            </CardContent>
-          </Card>
+      <>
+        <Header
+          role="mualim"
+          userName={user?.name || undefined}
+          userEmail={user?.email || undefined}
+          orgSlug={orgSlug}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+          <div className="max-w-7xl mx-auto">
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-center text-slate-600">Učitavanje...</p>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (!razred) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <Card>
-            <CardContent className="pt-6">
-              <p className="text-center text-slate-600">Razred nije pronađen</p>
-              <div className="mt-4 text-center">
-                <Button asChild>
-                  <Link href={"/org/" + orgSlug + "/mualim"}>← Nazad na Mualim Panel</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+      <>
+        <Header
+          role="mualim"
+          userName={user?.name || undefined}
+          userEmail={user?.email || undefined}
+          orgSlug={orgSlug}
+        />
+        <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+          <div className="max-w-7xl mx-auto">
+            <Card>
+              <CardContent className="pt-6">
+                <p className="text-center text-slate-600">Razred nije pronađen</p>
+                <div className="mt-4 text-center">
+                  <Button asChild>
+                    <Link href={"/org/" + orgSlug + "/mualim"}>← Nazad na Mualim Panel</Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-      </div>
+      </>
     );
   }
 
@@ -169,10 +186,17 @@ function RazredContent({
       : 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+    <>
+      <Header
+        role="mualim"
+        userName={user?.name || undefined}
+        userEmail={user?.email || undefined}
+        orgSlug={orgSlug}
+      />
+      <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          {/* Page Title */}
+          <div className="flex justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
               {razred.naziv}
@@ -297,8 +321,9 @@ function RazredContent({
             />
           </TabsContent>
         </Tabs>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
