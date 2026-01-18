@@ -49,11 +49,9 @@ export default function RoditeljDashboard() {
     router.replace("/(auth)/login");
   };
 
+  // Greeting - always "Esselamu alejkum"
   const greeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Dobro jutro";
-    if (hour < 18) return "Dobar dan";
-    return "Dobro veče";
+    return "Esselamu alejkum";
   };
 
   // Loading state
@@ -135,7 +133,7 @@ export default function RoditeljDashboard() {
           <View className="flex-row">
             <TouchableOpacity
               className="flex-1 mr-2"
-              onPress={() => {}}
+              onPress={() => router.push("/(app)/(roditelj)/(tabs)/odsustva/novo")}
               activeOpacity={0.7}
               testID="quick-action-odsustvo"
             >
@@ -151,7 +149,7 @@ export default function RoditeljDashboard() {
 
             <TouchableOpacity
               className="flex-1 ml-2"
-              onPress={() => {}}
+              onPress={() => router.push("/(app)/(roditelj)/(tabs)/poruke")}
               activeOpacity={0.7}
               testID="quick-action-poruka"
             >

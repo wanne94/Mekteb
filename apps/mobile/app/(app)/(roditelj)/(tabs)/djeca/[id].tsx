@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/Button";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
 import { CurrentStepenCard } from "@/components/screens/ProgressByStepen";
 import { getStepenLabel, STEPEN_NAMES_DETAILED } from "@/lib/constants";
+import { formatDateShort } from "@/lib/utils/helpers";
 
 type TabType = "lekcije" | "kvizovi" | "biljeske";
 
@@ -34,15 +35,10 @@ function getInitials(firstName: string, lastName: string): string {
 }
 
 /**
- * Format date for display
+ * Format date for display (using standard dd.mm.yyyy format)
  */
 function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("bs-BA", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatDateShort(dateString);
 }
 
 /**

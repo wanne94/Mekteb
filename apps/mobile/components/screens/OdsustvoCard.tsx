@@ -5,6 +5,7 @@ import { Odsustvo, OdsustvoStatus } from "@/lib/types";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { formatDateShort } from "@/lib/utils/helpers";
 
 interface OdsustvoCardProps {
   odsustvo: Odsustvo;
@@ -47,15 +48,10 @@ function getStatusLabel(status: OdsustvoStatus): string {
 }
 
 /**
- * Format date for display
+ * Format date for display (using standard dd.mm.yyyy format)
  */
 function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleDateString("bs-BA", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return formatDateShort(dateString);
 }
 
 /**

@@ -3,11 +3,23 @@ import { api } from "@/lib/api/client";
 import { MobileLesson } from "@/lib/types";
 
 /**
- * API Response types
+ * API Response types - matches /mobile/lessons endpoint
  */
-interface LessonsResponse {
-  success: boolean;
-  data: MobileLesson[];
+interface LessonsApiResponse {
+  lessons: Array<{
+    id: string;
+    title: string;
+    stepen: number;
+    orderIndex: number;
+    completed: boolean;
+    completedAt?: string;
+  }>;
+  meta: {
+    total: number;
+    completed: number;
+    stepen: number;
+    percentage: number;
+  };
 }
 
 interface LessonDetailResponse {
@@ -37,11 +49,11 @@ export const useLessons = (stepen?: number) => {
     queryKey: ["lessons", stepen],
     queryFn: async () => {
       const params = stepen ? { stepen } : undefined;
-      const response = await api.get<LessonsResponse>(
-        "/mobile/dijete/lessons",
+      const response = await api.get<LessonsApiResponse>(
+        "/mobile/lessons",
         params
       );
-      return response.data;
+      return response; // returns { lessons, meta }
     },
   });
 };
@@ -55,7 +67,7 @@ export const useLesson = (id: string) => {
     queryKey: ["lesson", id],
     queryFn: async () => {
       const response = await api.get<LessonDetailResponse>(
-        `/mobile/dijete/lessons/${id}`
+        `/mobile/lessons/${id}`
       );
       return response.data;
     },
@@ -72,7 +84,7 @@ export const useMarkLessonComplete = () => {
   return useMutation({
     mutationFn: async (lessonId: string) => {
       const response = await api.patch<MarkCompleteResponse>(
-        `/mobile/dijete/lessons/${lessonId}/complete`
+        `/mobile/lessons/${lessonId}/complete`
       );
       return response;
     },
@@ -94,8 +106,8 @@ export const useLessonsGroupedByStepen = () => {
   return useQuery({
     queryKey: ["lessons", "grouped"],
     queryFn: async () => {
-      const response = await api.get<LessonsResponse>("/mobile/dijete/lessons");
-      const lessons = response.data;
+      const response = await api.get<LessonsApiResponse>("/mobile/lessons");
+      const lessons = response.lessons;
 
       // Group lessons by stepen
       const grouped: Record<number, MobileLesson[]> = {

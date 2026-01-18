@@ -2,8 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 
-import Link from "next/link"
-import Image from "next/image"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
@@ -82,49 +80,12 @@ export default function ParentProfilePage({ params }: { params: Promise<{ orgSlu
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <div className="max-w-2xl mx-auto">
           {/* Page Header */}
-          <div className="mb-8 flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                Moj profil
-              </h1>
-              <p className="text-slate-600">Pregled tvojih ličnih podataka</p>
-            </div>
-            <Link href={`/org/${orgSlug}/roditelj/profil/uredi`}>
-              <Button>Uredi profil</Button>
-            </Link>
+          <div className="mb-8">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+              Moj profil
+            </h1>
+            <p className="text-slate-600">Pregled tvojih ličnih podataka</p>
           </div>
-
-          {/* Profile Image Card */}
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Profilna slika</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4">
-                {parent.profileImage ? (
-                  <Image
-                    src={parent.profileImage}
-                    alt="Profilna slika"
-                    width={80}
-                    height={80}
-                    className="rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
-                    <span className="text-2xl font-bold text-slate-600">
-                      {parent.firstName.charAt(0)}
-                      {parent.lastName.charAt(0)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex-1">
-                  <p className="text-sm text-slate-600">
-                    {parent.profileImage ? "Profilna slika postavljena" : "Nema profilne slike"}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
 
           {/* Profile Data Card */}
           <Card>

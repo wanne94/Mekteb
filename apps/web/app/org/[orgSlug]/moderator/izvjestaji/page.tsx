@@ -25,6 +25,7 @@ import { useMualims } from "@/hooks/useMualims"
 import { Loader2, Download, FileSpreadsheet, ChevronDown } from "lucide-react"
 import { toast } from "sonner"
 import { useLanguage } from "@/lib/contexts/LanguageContext"
+import { formatDateStandard } from "@/lib/utils/dateUtils"
 import * as XLSX from "xlsx"
 
 export default function IzvjestajiPage({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -193,7 +194,7 @@ export default function IzvjestajiPage({ params }: { params: Promise<{ orgSlug: 
           s.lastName,
           s.stepen,
           razredi.find(r => r.razredStudents?.some(rs => rs.studentId === s.id))?.naziv || "-",
-          s.createdAt ? new Date(s.createdAt).toLocaleDateString(dateLocale) : "-",
+          s.createdAt ? formatDateStandard(s.createdAt) : "-",
         ])
       ]
       const wsStudents = XLSX.utils.aoa_to_sheet(studentData)

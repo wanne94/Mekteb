@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { View, Text, ScrollView, TextInput, Alert, KeyboardAvoidingView, Platform, Image } from "react-native";
+import { View, Text, ScrollView, TextInput, KeyboardAvoidingView, Platform, Image } from "react-native";
 import { useRouter } from "expo-router";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Feather } from "@expo/vector-icons";
 import { api } from "@/lib/api/client";
-import { setAuthToken, setUserData, setOrganizationId } from "@/lib/storage/auth";
+import { setAuthToken, setUserData, setOrganizationId, setRefreshToken } from "@/lib/storage/auth";
 import { useAuthStore } from "@/lib/store/authStore";
 import { LinearGradient } from "expo-linear-gradient";
 
 interface LoginResponse {
   success: boolean;
   token: string;
+  refreshToken?: string;
   user: {
     id: string;
     email: string;
@@ -39,11 +40,18 @@ export default function LoginScreen() {
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Quick login za test korisnike (isti credentials kao web seed.ts)
+  // Quick login za test korisnike - SAMO U DEVELOPMENT MODE
+  // Koristi iste kredencijale kao web aplikacija
   const handleQuickLogin = async (role: "dijete" | "roditelj") => {
     const credentials = {
-      dijete: { email: "test.dijete@mekteb.ba", password: "password123" },
-      roditelj: { email: "test.roditelj@mekteb.ba", password: "password123" },
+      dijete: {
+        email: "ahmed.dijete@demo.ba",
+        password: "Demo123!",
+      },
+      roditelj: {
+        email: "emir@demo.ba",
+        password: "Demo123!",
+      },
     };
 
     const cred = credentials[role];
@@ -51,87 +59,33 @@ export default function LoginScreen() {
     setPassword(cred.password);
 
     // Direktno pozovi login sa kredencijalima
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await api.post<LoginResponse>("/mobile/auth/login", {
-        email: cred.email,
-        password: cred.password,
-        organizationId: "org_1",
-      });
-
-      if (response.success && response.token) {
-        await setAuthToken(response.token);
-        await setUserData({
-          id: response.user.id,
-          email: response.user.email,
-          firstName: response.user.firstName,
-          lastName: response.user.lastName,
-          role: response.user.role,
-          organizationId: response.organizationId,
-          profileImage: response.user.profileImage,
-        });
-        await setOrganizationId(response.organizationId);
-
-        login(
-          {
-            id: response.user.id,
-            email: response.user.email,
-            firstName: response.user.firstName,
-            lastName: response.user.lastName,
-            role: response.user.role,
-            organizationId: response.organizationId,
-            profileImage: response.user.profileImage,
-          },
-          response.token,
-          response.organizationId
-        );
-
-        if (response.user.role === "DIJETE") {
-          router.replace("/(app)/(tabs)");
-        } else {
-          router.replace("/(app)/(roditelj)/(tabs)");
-        }
-      }
-    } catch (err: any) {
-      console.error("Quick login error:", err);
-      if (err.response?.data?.error) {
-        setError(err.response.data.error);
-      } else if (err.message === "Network Error") {
-        setError("Greška u mreži. Provjerite internet konekciju.");
-      } else {
-        setError("Greška prilikom prijave. Pokušajte ponovo.");
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    await performLogin(cred.email, cred.password);
   };
 
-  const handleLogin = async () => {
-    // Validacija
-    if (!email.trim()) {
-      setError("Unesite email adresu");
-      return;
-    }
-    if (!password.trim()) {
-      setError("Unesite lozinku");
-      return;
-    }
-
+  const performLogin = async (loginEmail: string, loginPassword: string) => {
     setIsLoading(true);
     setError(null);
 
     try {
+      // TODO: U produkciji, organizationId bi trebao doći iz prethodnog koraka
+      // (npr. organizacijski kod, QR skeniranje, ili selekcija)
+      const orgId = process.env.EXPO_PUBLIC_DEFAULT_ORG_ID || "org_1";
+
       const response = await api.post<LoginResponse>("/mobile/auth/login", {
-        email: email.trim().toLowerCase(),
-        password,
-        organizationId: "org_1", // Hardkodirano za sada
+        email: loginEmail,
+        password: loginPassword,
+        organizationId: orgId,
       });
 
       if (response.success && response.token) {
         // Sačuvaj auth podatke
         await setAuthToken(response.token);
+
+        // Sačuvaj refresh token ako postoji
+        if (response.refreshToken) {
+          await setRefreshToken(response.refreshToken);
+        }
+
         await setUserData({
           id: response.user.id,
           email: response.user.email,
@@ -160,7 +114,7 @@ export default function LoginScreen() {
 
         // Redirect bazirano na ulogu
         if (response.user.role === "DIJETE") {
-          router.replace("/(app)/(tabs)");
+          router.replace("/(app)/(dijete)");
         } else {
           router.replace("/(app)/(roditelj)/(tabs)");
         }
@@ -179,6 +133,20 @@ export default function LoginScreen() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleLogin = async () => {
+    // Validacija
+    if (!email.trim()) {
+      setError("Unesite email adresu");
+      return;
+    }
+    if (!password.trim()) {
+      setError("Unesite lozinku");
+      return;
+    }
+
+    await performLogin(email.trim().toLowerCase(), password);
   };
 
   return (
@@ -300,37 +268,52 @@ export default function LoginScreen() {
             </Button>
           </Card>
 
-          {/* Quick Login - kao web verzija */}
-          <View className="mb-6">
-            <View className="flex-row items-center mb-4">
-              <View className="flex-1 h-px bg-gray-300" />
-              <Text className="px-3 text-xs text-gray-500 uppercase">
-                Brza prijava (Test)
+          {/* Quick Login - SAMO U DEVELOPMENT MODE */}
+          {__DEV__ && (
+            <View className="mb-6">
+              <View className="flex-row items-center mb-4">
+                <View className="flex-1 h-px bg-gray-300" />
+                <Text className="px-3 text-xs text-gray-500 uppercase">
+                  Dev Only - Brza prijava
+                </Text>
+                <View className="flex-1 h-px bg-gray-300" />
+              </View>
+
+              <View className="flex-row gap-3">
+                <Button
+                  variant="outline"
+                  size="md"
+                  onPress={() => handleQuickLogin("dijete")}
+                  disabled={isLoading}
+                  className="flex-1 border-gray-300 bg-white"
+                >
+                  <Text className="text-gray-700 font-medium">Dijete</Text>
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="md"
+                  onPress={() => handleQuickLogin("roditelj")}
+                  disabled={isLoading}
+                  className="flex-1 border-gray-300 bg-white"
+                >
+                  <Text className="text-gray-700 font-medium">Roditelj</Text>
+                </Button>
+              </View>
+            </View>
+          )}
+
+          {/* Link za registraciju */}
+          <View className="items-center mb-6">
+            <Text className="text-gray-500 text-sm">
+              Nemate nalog?{" "}
+              <Text
+                className="text-blue-600 font-medium"
+                onPress={() => router.push("/register")}
+              >
+                Registrujte se
               </Text>
-              <View className="flex-1 h-px bg-gray-300" />
-            </View>
-
-            <View className="flex-row gap-3">
-              <Button
-                variant="outline"
-                size="md"
-                onPress={() => handleQuickLogin("dijete")}
-                disabled={isLoading}
-                className="flex-1 border-gray-300 bg-white"
-              >
-                <Text className="text-gray-700 font-medium">Dijete</Text>
-              </Button>
-
-              <Button
-                variant="outline"
-                size="md"
-                onPress={() => handleQuickLogin("roditelj")}
-                disabled={isLoading}
-                className="flex-1 border-gray-300 bg-white"
-              >
-                <Text className="text-gray-700 font-medium">Roditelj</Text>
-              </Button>
-            </View>
+            </Text>
           </View>
 
           {/* Footer */}

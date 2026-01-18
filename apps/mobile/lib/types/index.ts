@@ -143,13 +143,14 @@ export interface ChildSummary {
 
 /**
  * Lesson for mobile display
+ * Note: API returns 'completed' instead of 'isCompleted'
  */
 export interface MobileLesson {
   id: string;
   title: string;
   stepen: number;
   orderIndex: number;
-  isCompleted: boolean;
+  completed: boolean;
   completedAt?: string;
 }
 
@@ -173,6 +174,32 @@ export interface QuizResult {
   totalQuestions: number;
   correctAnswers: number;
   completedAt: string;
+}
+
+/**
+ * Detailed question result from quiz submit
+ */
+export interface QuizQuestionResult {
+  questionId: string;
+  questionText: string;
+  options: string[];
+  selectedAnswer: number;
+  correctAnswer: number;
+  isCorrect: boolean;
+  pointsEarned: number;
+  maxPoints: number;
+}
+
+/**
+ * Detailed quiz submit response
+ */
+export interface QuizSubmitResult {
+  totalScore: number;
+  maxScore: number;
+  percentage: number;
+  correctCount: number;
+  totalQuestions: number;
+  questions: QuizQuestionResult[];
 }
 
 /**

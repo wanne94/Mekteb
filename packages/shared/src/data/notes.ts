@@ -1,91 +1,16 @@
 import type { StudentNote } from '../types';
 
-// ==================== STUDENT NOTES ====================
+// ==================== DEMO NAPOMENE ====================
+// Realistične napomene za učenike
+// Mekteb Gazi Husrev-beg, Sarajevo
 
 let studentNotes: StudentNote[] = [
+  // Napomene za Lejlu Kovačević (ID 1, I Stepen)
   {
     id: 1,
     studentId: 1,
     organization_id: "org_1",
-    mualimId: 1,
-    category: "progress",
-    content: "Ahmed je pokazao odličan napredak u Akidi. Potrebno je dodatno raditi na tedžvidu.",
-    isPrivate: false,
-    read: false,
-    createdAt: "2025-10-10T10:00:00",
-  },
-  {
-    id: 2,
-    studentId: 6,
-    organization_id: "org_1",
-    mualimId: 1,
-    category: "general",
-    content: "Amar je vrlo marljiv učenik. Pokazuje veliki interes za Fikh.",
-    isPrivate: false,
-    read: false,
-    createdAt: "2025-10-12T14:30:00",
-  },
-  {
-    id: 3,
-    studentId: 1,
-    organization_id: "org_1", // Ahmed Mahmutović
-    mualimId: 1, // Haris Softić
-    category: "progress",
-    content: "Odličan rad na tedžvidu! Nastavi tako, Ahmed. Tvoja recitacija je sve bolja.",
-    isPrivate: false,
-    read: false,
-    createdAt: "2025-10-27T10:30:00",
-  },
-  {
-    id: 4,
-    studentId: 1,
-    organization_id: "org_1", // Ahmed Mahmutović
-    mualimId: 1, // Haris Softić
-    category: "behavior",
-    content: "Nemoj zaboraviti da doneseš bilježnicu sljedeći put na čas.",
-    isPrivate: false,
-    read: false,
-    createdAt: "2025-10-24T14:20:00",
-  },
-  {
-    id: 5,
-    studentId: 2,
-    organization_id: "org_1", // Aisha Mahmutović
-    mualimId: 1, // Haris Softić
-    category: "progress",
-    content: "Aisha je pokazala veliki napredak u Akidi ovog mjeseca. MashAllah!",
-    isPrivate: false,
-    read: false,
-    createdAt: "2025-10-26T09:15:00",
-  },
-  {
-    id: 6,
-    studentId: 3,
-    organization_id: "org_1", // Emir Softić
-    mualimId: 1, // Haris Softić
-    category: "general",
-    content: "Pripremi lekciju 5 iz Fikha za sljedeći čas.",
-    isPrivate: false,
-    read: false,
-    createdAt: "2025-10-25T16:45:00",
-  },
-  {
-    id: 7,
-    studentId: 1,
-    organization_id: "org_1", // Ahmed Mahmutović - privatna napomena
-    mualimId: 1, // Haris Softić
-    category: "behavior",
-    content: "Ahmed ponekad kasni na čas. Razgovarati sa roditeljima.",
-    isPrivate: true, // Ovu napomenu ne vidi učenik
-    read: false,
-    createdAt: "2025-10-20T11:00:00",
-  },
-  // Napomene za Lejlu Husić (ID 29)
-  {
-    id: 8,
-    studentId: 29,
-    organization_id: "org_3", // Lejla Husić
-    mualimId: 1, // Haris Softić
+    mualimId: 2, // Amina Bašić
     category: "progress",
     content: "Lejla odlično uči kratke sure. Posebno dobra recitacija Sure Ihlas!",
     isPrivate: false,
@@ -93,60 +18,124 @@ let studentNotes: StudentNote[] = [
     createdAt: "2025-11-01T10:00:00",
   },
   {
-    id: 9,
-    studentId: 29,
-    organization_id: "org_3", // Lejla Husić
-    mualimId: 1, // Haris Softić
+    id: 2,
+    studentId: 1,
+    organization_id: "org_1",
+    mualimId: 2,
     category: "behavior",
-    content: "Pokazuje veliki interes za učenje abdesta. Marljiva učenica.",
+    content: "Pokazuje veliki interes za učenje. Marljiva učenica.",
     isPrivate: false,
     read: false,
     createdAt: "2025-11-01T14:30:00",
   },
+
+  // Napomene za Ahmeda Kovačevića (ID 5, II Stepen)
   {
-    id: 10,
-    studentId: 29,
-    organization_id: "org_3", // Lejla Husić - privatna napomena
-    mualimId: 1, // Haris Softić
-    category: "general",
-    content: "Razgovarati sa roditeljima o dodatnim časovima - ima veliko interesovanje.",
-    isPrivate: true, // Ovu napomenu ne vidi učenik
-    read: false,
-    createdAt: "2025-10-30T16:00:00",
-  },
-  // Napomene za Tarika Husića (ID 30)
-  {
-    id: 11,
-    studentId: 30,
-    organization_id: "org_3", // Tarik Husić
-    mualimId: 1, // Haris Softić
+    id: 3,
+    studentId: 5,
+    organization_id: "org_1",
+    mualimId: 1, // Muhamed Hadžić
     category: "progress",
-    content: "Odličan napredak u učenju arapskih harfova. Naučio 17 od 28!",
+    content: "Ahmed je pokazao odličan napredak u učenju harfova. Uskoro završava sufaru!",
+    isPrivate: false,
+    read: false,
+    createdAt: "2025-10-27T10:30:00",
+  },
+  {
+    id: 4,
+    studentId: 5,
+    organization_id: "org_1",
+    mualimId: 1,
+    category: "general",
+    content: "Treba ponijeti bilježnicu za vježbanje pisanja harfova.",
+    isPrivate: false,
+    read: false,
+    createdAt: "2025-10-24T14:20:00",
+  },
+  {
+    id: 5,
+    studentId: 5,
+    organization_id: "org_1",
+    mualimId: 1,
+    category: "behavior",
+    content: "Ponekad kasni na čas. Razgovarati sa roditeljima o redovnom dolasku.",
+    isPrivate: true, // Privatna napomena
+    read: false,
+    createdAt: "2025-10-20T11:00:00",
+  },
+
+  // Napomene za Selmu Hodžić (ID 9, III Stepen)
+  {
+    id: 6,
+    studentId: 9,
+    organization_id: "org_1",
+    mualimId: 1,
+    category: "progress",
+    content: "Selma je izvrsna učenica. Priprema se za završni ispit III stepena. MashAllah!",
+    isPrivate: false,
+    read: false,
+    createdAt: "2025-10-26T09:15:00",
+  },
+  {
+    id: 7,
+    studentId: 9,
+    organization_id: "org_1",
+    mualimId: 1,
+    category: "general",
+    content: "Preporučeno: Dodatno vježbati stranice 35-50 za ispit.",
+    isPrivate: false,
+    read: false,
+    createdAt: "2025-10-25T16:45:00",
+  },
+
+  // Napomene za Lamiju Mujić (ID 11, IV Stepen)
+  {
+    id: 8,
+    studentId: 11,
+    organization_id: "org_1",
+    mualimId: 1,
+    category: "progress",
+    content: "Lamija pokazuje izvanredan talent za tedžvid. Kandidat za takmičenje!",
     isPrivate: false,
     read: false,
     createdAt: "2025-11-01T11:15:00",
   },
   {
-    id: 12,
-    studentId: 30,
-    organization_id: "org_3", // Tarik Husić - privatna napomena
-    mualimId: 1, // Haris Softić
+    id: 9,
+    studentId: 11,
+    organization_id: "org_1",
+    mualimId: 1,
     category: "behavior",
-    content: "Ponekad se distraktuje tokom časa. Potrebna dodatna pažnja.",
-    isPrivate: true, // Ovu napomenu ne vidi učenik
+    content: "Razmisliti o prijavi na kantonalno takmičenje u učenju Kur'ana.",
+    isPrivate: true,
     read: false,
     createdAt: "2025-10-29T09:30:00",
   },
+
+  // Napomene za Emira Softića (ID 6, II Stepen)
   {
-    id: 13,
-    studentId: 30,
-    organization_id: "org_3", // Tarik Husić
-    mualimId: 1, // Haris Softić
-    category: "general",
-    content: "Treba donijeti bilježnicu za sljedeći čas.",
+    id: 10,
+    studentId: 6,
+    organization_id: "org_1",
+    mualimId: 2,
+    category: "progress",
+    content: "Emir solidno napreduje u učenju harfova. Treba dodatno vježbati izgovor.",
     isPrivate: false,
     read: false,
     createdAt: "2025-11-02T08:00:00",
+  },
+
+  // Napomene za Harisa Begića (ID 3, I Stepen)
+  {
+    id: 11,
+    studentId: 3,
+    organization_id: "org_1",
+    mualimId: 2,
+    category: "general",
+    content: "Haris je najmlađi u razredu, ali pokazuje veliki potencijal. Potrebna dodatna pažnja.",
+    isPrivate: false,
+    read: false,
+    createdAt: "2025-10-28T10:00:00",
   },
 ];
 
@@ -225,4 +214,3 @@ export function getNotesByMualim(mualimId: number): StudentNote[] {
 
 // Export for backwards compatibility
 export { studentNotes };
-

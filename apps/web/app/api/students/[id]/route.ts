@@ -4,6 +4,12 @@
  * GET /api/students/[id] - Get student by ID
  * PUT /api/students/[id] - Update student
  * DELETE /api/students/[id] - Delete student
+ *
+ * Authentication: Required
+ * Authorization:
+ *   - GET: Member of organization
+ *   - PUT: MODERATOR, or MUALIM for their students
+ *   - DELETE: MODERATOR only
  */
 
 import { NextRequest, NextResponse } from 'next/server';
@@ -12,8 +18,12 @@ import {
   updateStudent,
   deleteStudent,
 } from '../../../../lib/db/students';
-import { createError } from '../../../../lib/utils/errors';
 import { logger } from '../../../../lib/utils/logger';
+import {
+  withOrgAuth,
+  type AuthenticatedRequest,
+  type OrganizationAccess,
+} from '../../../../lib/middleware/api-auth';
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -24,28 +34,41 @@ interface RouteContext {
  * Query params:
  * - organizationId: string (required)
  */
-export async function GET(
+async function handleGET(
   request: NextRequest,
-  context: RouteContext
-) {
+  auth: AuthenticatedRequest,
+  orgAccess: OrganizationAccess,
+  context?: RouteContext
+): Promise<NextResponse> {
   try {
-    const { id } = await context.params;
-    const { searchParams } = request.nextUrl;
-    const organizationId = searchParams.get('organizationId');
-
-    if (!organizationId) {
-      return NextResponse.json(
-        { error: 'organizationId is required' },
-        { status: 400 }
-      );
+    if (!context?.params) {
+      return NextResponse.json({ error: 'Missing params' }, { status: 400 });
     }
 
-    const student = await getStudentById(id, organizationId);
+    const { id } = await context.params;
+
+    const student = await getStudentById(id, orgAccess.organizationId);
 
     if (!student) {
       return NextResponse.json(
         { error: 'Student not found' },
         { status: 404 }
+      );
+    }
+
+    // DIJETE can only see themselves
+    if (orgAccess.role === 'DIJETE' && student.userId !== auth.userId) {
+      return NextResponse.json(
+        { error: 'Nemate pristup ovom studentu' },
+        { status: 403 }
+      );
+    }
+
+    // PARENT can only see their children
+    if (orgAccess.role === 'PARENT' && student.parent?.userId !== auth.userId) {
+      return NextResponse.json(
+        { error: 'Nemate pristup ovom studentu' },
+        { status: 403 }
       );
     }
 
@@ -65,26 +88,46 @@ export async function GET(
  * - organizationId: string (required)
  * Body: UpdateStudentInput
  */
-export async function PUT(
+async function handlePUT(
   request: NextRequest,
-  context: RouteContext
-) {
+  auth: AuthenticatedRequest,
+  orgAccess: OrganizationAccess,
+  context?: RouteContext
+): Promise<NextResponse> {
   try {
-    const { id } = await context.params;
-    const { searchParams } = request.nextUrl;
-    const organizationId = searchParams.get('organizationId');
+    if (!context?.params) {
+      return NextResponse.json({ error: 'Missing params' }, { status: 400 });
+    }
 
-    if (!organizationId) {
+    const { id } = await context.params;
+
+    // Get student first to check permissions
+    const existingStudent = await getStudentById(id, orgAccess.organizationId);
+
+    if (!existingStudent) {
       return NextResponse.json(
-        { error: 'organizationId is required' },
-        { status: 400 }
+        { error: 'Student not found' },
+        { status: 404 }
+      );
+    }
+
+    // Only MODERATOR or the assigned MUALIM can update
+    const canUpdate =
+      auth.globalRole === 'SUPER_ADMIN' ||
+      orgAccess.role === 'MODERATOR' ||
+      (orgAccess.role === 'MUALIM' && existingStudent.mualim?.userId === auth.userId);
+
+    if (!canUpdate) {
+      return NextResponse.json(
+        { error: 'Nemate dozvolu za ažuriranje ovog studenta' },
+        { status: 403 }
       );
     }
 
     const body = await request.json();
-    const student = await updateStudent(id, organizationId, body);
+    const student = await updateStudent(id, orgAccess.organizationId, body);
 
-    logger.info(`Updated student: ${id}`);
+    logger.info(`User ${auth.userId} updated student: ${id}`);
 
     return NextResponse.json(student);
   } catch (error) {
@@ -108,26 +151,32 @@ export async function PUT(
  * DELETE /api/students/[id]
  * Query params:
  * - organizationId: string (required)
+ * Authorization: MODERATOR only
  */
-export async function DELETE(
+async function handleDELETE(
   request: NextRequest,
-  context: RouteContext
-) {
+  auth: AuthenticatedRequest,
+  orgAccess: OrganizationAccess,
+  context?: RouteContext
+): Promise<NextResponse> {
   try {
-    const { id } = await context.params;
-    const { searchParams } = request.nextUrl;
-    const organizationId = searchParams.get('organizationId');
+    if (!context?.params) {
+      return NextResponse.json({ error: 'Missing params' }, { status: 400 });
+    }
 
-    if (!organizationId) {
+    const { id } = await context.params;
+
+    // Only MODERATOR can delete
+    if (orgAccess.role !== 'MODERATOR' && auth.globalRole !== 'SUPER_ADMIN') {
       return NextResponse.json(
-        { error: 'organizationId is required' },
-        { status: 400 }
+        { error: 'Samo moderator može obrisati učenike' },
+        { status: 403 }
       );
     }
 
-    await deleteStudent(id, organizationId);
+    await deleteStudent(id, orgAccess.organizationId);
 
-    logger.info(`Deleted student: ${id}`);
+    logger.info(`User ${auth.userId} deleted student: ${id}`);
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
@@ -146,3 +195,7 @@ export async function DELETE(
     );
   }
 }
+
+export const GET = withOrgAuth(handleGET);
+export const PUT = withOrgAuth(handlePUT);
+export const DELETE = withOrgAuth(handleDELETE, { requiredRoles: ['MODERATOR'] });

@@ -506,6 +506,8 @@ export async function getAvailableQuizzesForStudent(
   studentId: string,
   organizationId: string
 ): Promise<QuizWithDetails[]> {
+  console.log('[getAvailableQuizzesForStudent] Called with:', { studentId, organizationId });
+
   // Dohvati razrede u kojima je student
   const studentRazredi = await prisma.razredStudent.findMany({
     where: { studentId },
@@ -514,7 +516,13 @@ export async function getAvailableQuizzesForStudent(
 
   const razredIds = studentRazredi.map((rs) => rs.razredId);
 
+  console.log('[getAvailableQuizzesForStudent] Student razredi:', {
+    razredCount: studentRazredi.length,
+    razredIds
+  });
+
   if (razredIds.length === 0) {
+    console.log('[getAvailableQuizzesForStudent] ❌ Student has NO razredi - returning empty array');
     return [];
   }
 
@@ -557,6 +565,13 @@ export async function getAvailableQuizzesForStudent(
       },
     },
     orderBy: { createdAt: 'desc' },
+  });
+
+  console.log('[getAvailableQuizzesForStudent] Quizzes found:', {
+    quizzesCount: quizzes.length,
+    quizTitles: quizzes.map(q => q.title),
+    quizIds: quizzes.map(q => q.id),
+    quizActive: quizzes.map(q => ({ id: q.id, isActive: q.isActive }))
   });
 
   return quizzes as unknown as QuizWithDetails[];

@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle, Mail, Lock, Loader2, LogOut, User } from 'lucide-react';
 import { useLanguage } from '@/lib/contexts/LanguageContext';
+import Link from 'next/link';
 
 // Mapiranje rola na URL putanje
 const roleToPath: Record<string, string> = {
@@ -240,10 +241,7 @@ export function LoginForm() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleQuickLogin(
-                process.env.NEXT_PUBLIC_DEMO_MODERATOR_EMAIL || 'moderator.dzemat@mekteb.app',
-                process.env.NEXT_PUBLIC_DEMO_MODERATOR_PASSWORD || 'moderator123'
-              )}
+              onClick={() => handleQuickLogin('moderator@demo.ba', 'Demo123!')}
               disabled={isLoading}
               className="w-full"
             >
@@ -252,10 +250,7 @@ export function LoginForm() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleQuickLogin(
-                process.env.NEXT_PUBLIC_DEMO_MUALIM_EMAIL || 'ahmed.mualim@mekteb.app',
-                process.env.NEXT_PUBLIC_DEMO_MUALIM_PASSWORD || 'mualim123'
-              )}
+              onClick={() => handleQuickLogin('mualim@demo.ba', 'Demo123!')}
               disabled={isLoading}
               className="w-full"
             >
@@ -264,10 +259,7 @@ export function LoginForm() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleQuickLogin(
-                process.env.NEXT_PUBLIC_DEMO_PARENT_EMAIL || 'mustafa.parent@mekteb.app',
-                process.env.NEXT_PUBLIC_DEMO_PARENT_PASSWORD || 'roditelj123'
-              )}
+              onClick={() => handleQuickLogin('emir@demo.ba', 'Demo123!')}
               disabled={isLoading}
               className="w-full"
             >
@@ -276,10 +268,7 @@ export function LoginForm() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleQuickLogin(
-                process.env.NEXT_PUBLIC_DEMO_STUDENT_EMAIL || 'amir.student@mekteb.app',
-                process.env.NEXT_PUBLIC_DEMO_STUDENT_PASSWORD || 'student123'
-              )}
+              onClick={() => handleQuickLogin('ahmed.dijete@demo.ba', 'Demo123!')}
               disabled={isLoading}
               className="w-full"
             >
@@ -288,10 +277,7 @@ export function LoginForm() {
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleQuickLogin(
-                process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL || 'admin@mekteb.app',
-                process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD || 'admin123'
-              )}
+              onClick={() => handleQuickLogin('admin@demo.ba', 'Demo123!')}
               disabled={isLoading}
               className="w-full col-span-2 border-red-200 text-red-700 hover:bg-red-50"
             >
@@ -300,6 +286,14 @@ export function LoginForm() {
           </div>
           </>
         )}
+
+        {/* Link za registraciju */}
+        <div className="text-center text-sm text-muted-foreground">
+          Nemate nalog?{' '}
+          <Link href="/register" className="text-primary hover:underline">
+            Registrujte se
+          </Link>
+        </div>
       </CardContent>
     </Card>
   );

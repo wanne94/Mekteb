@@ -11,7 +11,6 @@ interface EditChildProfileFormProps {
     lastName: string
     parentName: string
     dateOfBirth: string // format: yyyy-mm-dd from database
-    city?: string
     phone: string
   }
   onSubmit: (data: ChildProfileData) => void
@@ -23,7 +22,6 @@ export interface ChildProfileData {
   lastName: string
   parentName: string
   dateOfBirth: string // will be converted to dd.mm.yyyy
-  city?: string
   phone: string
 }
 
@@ -195,31 +193,19 @@ export function EditChildProfileForm({ initialData, onSubmit, onCancel }: EditCh
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="city">Grad</Label>
-            <Input
-              id="city"
-              value={formData.city || ""}
-              onChange={(e) => handleChange("city", e.target.value)}
-              placeholder="npr. Sarajevo"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="phone">
-              Telefon <span className="text-red-500">*</span>
-            </Label>
-            <Input
-              id="phone"
-              value={formData.phone}
-              onChange={(e) => handleChange("phone", e.target.value)}
-              placeholder="npr. +387 61 123 456"
-            />
-            {errors.phone && (
-              <p className="text-sm text-red-600">{errors.phone}</p>
-            )}
-          </div>
+        <div className="space-y-2">
+          <Label htmlFor="phone">
+            Telefon <span className="text-red-500">*</span>
+          </Label>
+          <Input
+            id="phone"
+            value={formData.phone}
+            onChange={(e) => handleChange("phone", e.target.value)}
+            placeholder="npr. +387 61 123 456"
+          />
+          {errors.phone && (
+            <p className="text-sm text-red-600">{errors.phone}</p>
+          )}
         </div>
       </div>
 

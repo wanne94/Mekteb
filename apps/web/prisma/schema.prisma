@@ -122,24 +122,25 @@ model Student {
 }
 
 model Mualim {
-  id                String                 @id @default(uuid())
-  organizationId    String                 @map("organization_id")
-  userId            String                 @map("user_id")
-  membershipId      String                 @map("membership_id")
-  firstName         String                 @map("first_name")
-  lastName          String                 @map("last_name")
-  email             String
-  phone             String?
-  profileImage      String?                @map("profile_image")
-  createdAt         DateTime               @default(now()) @map("created_at")
-  lessonCompletions LessonCompletion[]
-  membership        OrganizationMembership @relation(fields: [membershipId], references: [id])
-  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user              UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  quizzes           Quiz[]
-  razredi           Razred[]
-  studentNotes      StudentNote[]
-  students          Student[]
+  id                 String                 @id @default(uuid())
+  organizationId     String                 @map("organization_id")
+  userId             String                 @map("user_id")
+  membershipId       String                 @map("membership_id")
+  firstName          String                 @map("first_name")
+  lastName           String                 @map("last_name")
+  email              String
+  phone              String?
+  profileImage       String?                @map("profile_image")
+  createdAt          DateTime               @default(now()) @map("created_at")
+  lessonCompletions  LessonCompletion[]
+  membership         OrganizationMembership @relation(fields: [membershipId], references: [id])
+  organization       Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user               UserAccount            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizzes            Quiz[]
+  razredi            Razred[]
+  stepenCompletions  StepenCompletion[]
+  studentNotes       StudentNote[]
+  students           Student[]
 
   @@index([organizationId])
   @@map("mualims")
@@ -224,6 +225,8 @@ model LessonCompletion {
   @@unique([studentId, lessonId])
   @@index([studentId])
   @@index([lessonId])
+  @@index([mualimId])
+  @@index([completedAt])
   @@map("lesson_completions")
 }
 
@@ -242,6 +245,7 @@ model StudentNote {
   student        Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId])
+  @@index([mualimId])
   @@map("student_notes")
 }
 
@@ -259,6 +263,8 @@ model Message {
   toUser         UserAccount  @relation("ReceivedMessages", fields: [toUserId], references: [id])
 
   @@index([toUserId])
+  @@index([fromUserId])
+  @@index([organizationId])
   @@map("messages")
 }
 
@@ -275,7 +281,7 @@ model LearningMaterial {
   createdAt      DateTime     @default(now()) @map("created_at")
   updatedAt      DateTime     @updatedAt @map("updated_at")
   lessonId       String       @map("lesson_id")
-  lesson         Lesson       @relation(fields: [lessonId], references: [id])
+  lesson         Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
@@ -301,6 +307,7 @@ model Odsustvo {
   @@index([organizationId])
   @@index([studentId])
   @@index([datum])
+  @@index([status])
   @@map("odsustva")
 }
 
@@ -394,16 +401,18 @@ model Holiday {
 }
 
 model StepenCompletion {
-  id          String   @id @default(uuid())
-  studentId   String   @map("student_id")
-  stepen      Int      @db.SmallInt
-  completedAt DateTime @default(now()) @map("completed_at")
-  verifiedBy  String   @map("verified_by")
-  mualimName  String   @map("mualim_name")
-  student     Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  studentId    String   @map("student_id")
+  stepen       Int      @db.SmallInt
+  completedAt  DateTime @default(now()) @map("completed_at")
+  verifiedById String   @map("verified_by")
+  mualimName   String   @map("mualim_name")
+  student      Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  verifiedBy   Mualim   @relation(fields: [verifiedById], references: [id])
 
   @@unique([studentId, stepen])
   @@index([studentId])
+  @@index([verifiedById])
   @@map("stepen_completions")
 }
 

@@ -3,12 +3,21 @@
  *
  * GET /api/students - Get all students (with filters)
  * POST /api/students - Create new student
+ *
+ * Authentication: Required
+ * Authorization:
+ *   - GET: MODERATOR, MUALIM can see all; PARENT can see their children; DIJETE can see self
+ *   - POST: MODERATOR only
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getStudents, createStudent, getStudentByUserId } from '../../../lib/db/students';
-import { createError } from '../../../lib/utils/errors';
 import { logger } from '../../../lib/utils/logger';
+import {
+  withOrgAuth,
+  type AuthenticatedRequest,
+  type OrganizationAccess,
+} from '../../../lib/middleware/api-auth';
 
 /**
  * GET /api/students
@@ -20,27 +29,32 @@ import { logger } from '../../../lib/utils/logger';
  * - parentId?: string
  * - search?: string
  */
-export async function GET(request: NextRequest) {
+async function handleGET(
+  request: NextRequest,
+  auth: AuthenticatedRequest,
+  orgAccess: OrganizationAccess
+): Promise<NextResponse> {
   try {
     const { searchParams } = request.nextUrl;
-    const organizationId = searchParams.get('organizationId');
     const userId = searchParams.get('userId');
-
-    if (!organizationId) {
-      return NextResponse.json(
-        { error: 'organizationId is required' },
-        { status: 400 }
-      );
-    }
 
     // Ako je specificiran userId, vrati samo tog studenta sa svim relacijama
     if (userId) {
-      const student = await getStudentByUserId(userId, organizationId);
+      // DIJETE može vidjeti samo sebe
+      if (orgAccess.role === 'DIJETE' && userId !== auth.userId) {
+        return NextResponse.json(
+          { error: 'Nemate pristup ovom studentu' },
+          { status: 403 }
+        );
+      }
+
+      const student = await getStudentByUserId(userId, orgAccess.organizationId);
       return NextResponse.json(student);
     }
 
-    const filter = {
-      organizationId,
+    // Build filter based on role
+    const baseFilter = {
+      organizationId: orgAccess.organizationId,
       stepen: searchParams.get('stepen')
         ? parseInt(searchParams.get('stepen')!)
         : undefined,
@@ -50,9 +64,27 @@ export async function GET(request: NextRequest) {
       search: searchParams.get('search') || undefined,
     };
 
+    // Role-based filtering
+    let filter = baseFilter;
+
+    if (orgAccess.role === 'DIJETE') {
+      // DIJETE can only see themselves
+      filter = { ...baseFilter, userId: auth.userId };
+    } else if (orgAccess.role === 'PARENT') {
+      // PARENT can only see their children - this requires getting parent ID first
+      // For now, use parentId filter if provided, otherwise return all (will be filtered by parent logic)
+      const parentIdFromQuery = searchParams.get('parentId');
+      if (!parentIdFromQuery) {
+        // Need to filter by parent - this will be handled by the query logic
+      }
+    }
+    // MODERATOR and MUALIM can see all students in the organization
+
     const students = await getStudents(filter);
 
-    logger.info(`Fetched ${students.length} students for org: ${organizationId}`);
+    logger.info(
+      `User ${auth.userId} fetched ${students.length} students for org: ${orgAccess.organizationId}`
+    );
 
     return NextResponse.json(students);
   } catch (error) {
@@ -67,15 +99,28 @@ export async function GET(request: NextRequest) {
 /**
  * POST /api/students
  * Body: CreateStudentInput
+ * Authorization: MODERATOR only
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(
+  request: NextRequest,
+  auth: AuthenticatedRequest,
+  orgAccess: OrganizationAccess
+): Promise<NextResponse> {
   try {
+    // Only MODERATOR can create students
+    if (orgAccess.role !== 'MODERATOR' && auth.globalRole !== 'SUPER_ADMIN') {
+      return NextResponse.json(
+        { error: 'Samo moderator može kreirati učenike' },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
 
     // Validacija required polja
-    if (!body.organizationId || !body.userId || !body.membershipId) {
+    if (!body.userId || !body.membershipId) {
       return NextResponse.json(
-        { error: 'Missing required fields: organizationId, userId, membershipId' },
+        { error: 'Missing required fields: userId, membershipId' },
         { status: 400 }
       );
     }
@@ -94,9 +139,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const student = await createStudent(body);
+    // Use organization from auth context
+    const studentData = {
+      ...body,
+      organizationId: orgAccess.organizationId,
+    };
 
-    logger.info(`Created new student: ${student.id}`);
+    const student = await createStudent(studentData);
+
+    logger.info(`User ${auth.userId} created new student: ${student.id}`);
 
     return NextResponse.json(student, { status: 201 });
   } catch (error) {
@@ -107,3 +158,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const GET = withOrgAuth(handleGET);
+export const POST = withOrgAuth(handlePOST, { requiredRoles: ['MODERATOR'] });

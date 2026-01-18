@@ -1,9 +1,9 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { formatDateStandard } from "@/lib/utils/dateUtils"
 
 interface Child {
   id: string;
@@ -49,29 +49,19 @@ export function ViewParentProfile({ parent, children = [], orgSlug, showBackButt
         <p className="text-slate-600">Pregled informacija o roditelju</p>
       </div>
 
-      {/* Profile Image Card */}
+      {/* Profile Header Card */}
       <Card>
         <CardHeader>
-          <CardTitle>Profilna slika</CardTitle>
+          <CardTitle>Informacije o roditelju</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-4">
-            {parent.profileImage ? (
-              <Image
-                src={parent.profileImage}
-                alt="Profilna slika"
-                width={80}
-                height={80}
-                className="rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
-                <span className="text-2xl font-bold text-slate-600">
-                  {parent.firstName.charAt(0)}
-                  {parent.lastName.charAt(0)}
-                </span>
-              </div>
-            )}
+            <div className="w-20 h-20 rounded-full bg-primary-100 flex items-center justify-center">
+              <span className="text-3xl font-bold text-primary-700">
+                {parent.firstName.charAt(0)}
+                {parent.lastName.charAt(0)}
+              </span>
+            </div>
             <div className="flex-1">
               <p className="text-lg font-semibold text-slate-900">
                 {parent.firstName} {parent.lastName}
@@ -166,22 +156,12 @@ export function ViewParentProfile({ parent, children = [], orgSlug, showBackButt
                   className="block p-4 bg-slate-50 rounded-md border border-slate-200 hover:bg-slate-100 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    {child?.profileImage ? (
-                      <Image
-                        src={child.profileImage}
-                        alt={`${child.firstName} ${child.lastName}`}
-                        width={48}
-                        height={48}
-                        className="rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full bg-slate-300 flex items-center justify-center">
-                        <span className="text-sm font-bold text-slate-600">
-                          {child?.firstName.charAt(0)}
-                          {child?.lastName.charAt(0)}
-                        </span>
-                      </div>
-                    )}
+                    <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
+                      <span className="text-sm font-bold text-primary-700">
+                        {child?.firstName.charAt(0)}
+                        {child?.lastName.charAt(0)}
+                      </span>
+                    </div>
                     <div className="flex-1">
                       <p className="font-medium text-slate-900">
                         {child?.firstName} {child?.lastName}
@@ -192,11 +172,7 @@ export function ViewParentProfile({ parent, children = [], orgSlug, showBackButt
                         </Badge>
                         {child?.dateOfBirth && (
                           <span className="text-xs text-slate-600">
-                            {new Date(child.dateOfBirth).toLocaleDateString('bs-BA', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric'
-                            })}
+                            {formatDateStandard(child.dateOfBirth)}
                           </span>
                         )}
                       </div>

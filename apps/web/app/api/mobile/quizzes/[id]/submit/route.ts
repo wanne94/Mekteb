@@ -6,8 +6,10 @@
  * Request body:
  * {
  *   attemptId: string,
- *   answers: Array<{ questionId: string, selectedAnswer: number }>
+ *   answers: Array<{ questionId: string, selectedAnswer?: number, answer?: number }>
  * }
+ *
+ * Note: Supports both 'selectedAnswer' and 'answer' field names for backwards compatibility
  */
 
 import { NextRequest, NextResponse } from "next/server";
@@ -23,7 +25,8 @@ import {
 
 interface AnswerInput {
   questionId: string;
-  selectedAnswer: number;
+  selectedAnswer?: number;
+  answer?: number | string; // Mobile app sends 'answer' instead of 'selectedAnswer'
 }
 
 interface SubmitRequestBody {
@@ -33,6 +36,8 @@ interface SubmitRequestBody {
 
 interface QuestionResult {
   questionId: string;
+  questionText: string;
+  options: string[];
   selectedAnswer: number;
   correctAnswer: number;
   isCorrect: boolean;
@@ -183,8 +188,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
 
     // Create a map of answers for quick lookup
+    // Support both 'selectedAnswer' and 'answer' field names (mobile sends 'answer')
     const answersMap = new Map(
-      answers.map((a) => [a.questionId, a.selectedAnswer])
+      answers.map((a) => {
+        const answerValue = a.selectedAnswer ?? (typeof a.answer === 'number' ? a.answer : parseInt(a.answer as string, 10));
+        return [a.questionId, answerValue];
+      })
     );
 
     // Process each question
@@ -202,6 +211,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
 
       questionResults.push({
         questionId: question.id,
+        questionText: question.questionText,
+        options: (question.options as string[]) || [],
         selectedAnswer: selectedAnswer ?? -1,
         correctAnswer: question.correctAnswer,
         isCorrect,

@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -53,29 +52,19 @@ export function ViewMualimProfile({ mualim, orgSlug, showBackButton, backUrl }: 
         <p className="text-slate-600">Pregled informacija o mualimu</p>
       </div>
 
-      {/* Profile Image Card */}
+      {/* Profile Header Card */}
       <Card>
         <CardHeader>
-          <CardTitle>Profilna slika</CardTitle>
+          <CardTitle>Informacije o mualimu</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-4">
-            {mualim.profileImage ? (
-              <Image
-                src={mualim.profileImage}
-                alt="Profilna slika"
-                width={80}
-                height={80}
-                className="rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
-                <span className="text-2xl font-bold text-slate-600">
-                  {mualim.firstName.charAt(0)}
-                  {mualim.lastName.charAt(0)}
-                </span>
-              </div>
-            )}
+            <div className="w-20 h-20 rounded-full bg-primary-100 flex items-center justify-center">
+              <span className="text-3xl font-bold text-primary-700">
+                {mualim.firstName.charAt(0)}
+                {mualim.lastName.charAt(0)}
+              </span>
+            </div>
             <div className="flex-1">
               <p className="text-lg font-semibold text-slate-900">
                 {mualim.firstName} {mualim.lastName}
@@ -191,22 +180,12 @@ export function ViewMualimProfile({ mualim, orgSlug, showBackButton, backUrl }: 
                   className="block p-3 bg-slate-50 rounded-md border border-slate-200 hover:bg-slate-100 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    {student?.profileImage ? (
-                      <Image
-                        src={student.profileImage}
-                        alt={`${student.firstName} ${student.lastName}`}
-                        width={40}
-                        height={40}
-                        className="rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-slate-300 flex items-center justify-center">
-                        <span className="text-sm font-bold text-slate-600">
-                          {student?.firstName.charAt(0)}
-                          {student?.lastName.charAt(0)}
-                        </span>
-                      </div>
-                    )}
+                    <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
+                      <span className="text-sm font-bold text-primary-700">
+                        {student?.firstName.charAt(0)}
+                        {student?.lastName.charAt(0)}
+                      </span>
+                    </div>
                     <div className="flex-1">
                       <p className="font-medium text-slate-900">
                         {student?.firstName} {student?.lastName}

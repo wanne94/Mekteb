@@ -3,11 +3,21 @@
  *
  * GET /api/messages - Get all messages (with filters)
  * POST /api/messages - Create new message
+ *
+ * Authentication: Required
+ * Authorization:
+ *   - GET: MODERATOR sees all; others see only their messages
+ *   - POST: All authenticated members can send messages
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { getMessages, createMessage } from '../../../lib/db/messages';
 import { logger } from '../../../lib/utils/logger';
+import {
+  withOrgAuth,
+  type AuthenticatedRequest,
+  type OrganizationAccess,
+} from '../../../lib/middleware/api-auth';
 
 /**
  * GET /api/messages
@@ -18,21 +28,23 @@ import { logger } from '../../../lib/utils/logger';
  * - toUserId?: string (ko prima)
  * - read?: boolean (pročitane/nepročitane)
  */
-export async function GET(request: NextRequest) {
+async function handleGET(
+  request: NextRequest,
+  auth: AuthenticatedRequest,
+  orgAccess: OrganizationAccess
+): Promise<NextResponse> {
   try {
     const { searchParams } = request.nextUrl;
-    const organizationId = searchParams.get('organizationId');
 
-    if (!organizationId) {
-      return NextResponse.json(
-        { error: 'organizationId is required' },
-        { status: 400 }
-      );
-    }
-
-    const filter = {
-      organizationId,
-      userId: searchParams.get('userId') || undefined,
+    // Build base filter
+    let filter: {
+      organizationId: string;
+      userId?: string;
+      fromUserId?: string;
+      toUserId?: string;
+      read?: boolean;
+    } = {
+      organizationId: orgAccess.organizationId,
       fromUserId: searchParams.get('fromUserId') || undefined,
       toUserId: searchParams.get('toUserId') || undefined,
       read: searchParams.get('read') === 'true'
@@ -42,9 +54,23 @@ export async function GET(request: NextRequest) {
         : undefined,
     };
 
+    // Role-based filtering
+    if (orgAccess.role !== 'MODERATOR' && auth.globalRole !== 'SUPER_ADMIN') {
+      // Non-moderators can only see their own messages
+      filter.userId = auth.userId;
+    } else {
+      // Moderators can use the userId filter if provided
+      const userIdParam = searchParams.get('userId');
+      if (userIdParam) {
+        filter.userId = userIdParam;
+      }
+    }
+
     const messages = await getMessages(filter);
 
-    logger.info(`Fetched ${messages.length} messages for org: ${organizationId}`);
+    logger.info(
+      `User ${auth.userId} fetched ${messages.length} messages for org: ${orgAccess.organizationId}`
+    );
 
     return NextResponse.json(messages);
   } catch (error) {
@@ -60,14 +86,18 @@ export async function GET(request: NextRequest) {
  * POST /api/messages
  * Body: CreateMessageInput
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(
+  request: NextRequest,
+  auth: AuthenticatedRequest,
+  orgAccess: OrganizationAccess
+): Promise<NextResponse> {
   try {
     const body = await request.json();
 
     // Validacija required polja
-    if (!body.organizationId || !body.fromUserId || !body.toUserId) {
+    if (!body.toUserId) {
       return NextResponse.json(
-        { error: 'Missing required fields: organizationId, fromUserId, toUserId' },
+        { error: 'Missing required field: toUserId' },
         { status: 400 }
       );
     }
@@ -79,9 +109,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const message = await createMessage(body);
+    // Create message with auth context
+    const messageData = {
+      organizationId: orgAccess.organizationId,
+      fromUserId: auth.userId, // Always use the authenticated user
+      toUserId: body.toUserId,
+      title: body.title,
+      content: body.content,
+    };
 
-    logger.info(`Created new message: ${message.id}`);
+    const message = await createMessage(messageData);
+
+    logger.info(`User ${auth.userId} created new message: ${message.id}`);
 
     return NextResponse.json(message, { status: 201 });
   } catch (error) {
@@ -92,3 +131,6 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const GET = withOrgAuth(handleGET);
+export const POST = withOrgAuth(handlePOST);

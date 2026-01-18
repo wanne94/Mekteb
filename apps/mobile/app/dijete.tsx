@@ -9,6 +9,7 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Feather } from "@expo/vector-icons";
 import { Card } from "@/components/ui/Card";
+import { formatDateShort } from "@/lib/utils/helpers";
 
 /**
  * Mock data za development
@@ -210,7 +211,7 @@ export default function DijeteDashboard() {
                   <Text className="text-text-secondary text-sm">{activity.description}</Text>
                 </View>
                 <Text className="text-text-secondary text-xs">
-                  {activity.date.toLocaleDateString("bs-BA", { day: "numeric", month: "short" })}
+                  {formatDateShort(activity.date)}
                 </Text>
               </View>
             ))}

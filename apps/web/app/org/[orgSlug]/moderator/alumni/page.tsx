@@ -37,6 +37,7 @@ import {
   User,
 } from "lucide-react";
 import { useLanguage } from "@/lib/contexts/LanguageContext";
+import { formatDateStandard } from "@/lib/utils/dateUtils";
 import { toast } from "sonner";
 
 interface CompletedStep {
@@ -307,9 +308,7 @@ export default function AlumniPage({
                         </CardTitle>
                         <CardDescription>
                           {t("alumniPage.graduated")}{" "}
-                          {new Date(alumniItem.graduatedAt).toLocaleDateString(
-                            dateLocale
-                          )}
+                          {formatDateStandard(alumniItem.graduatedAt)}
                         </CardDescription>
                       </div>
                       <Badge variant="secondary">
@@ -383,9 +382,7 @@ export default function AlumniPage({
                     <div>
                       <span className="text-slate-500">{t("alumniPage.detailsDialog.dateOfBirth")}</span>
                       <br />
-                      {new Date(selectedAlumni.dateOfBirth).toLocaleDateString(
-                        dateLocale
-                      )}
+                      {formatDateStandard(selectedAlumni.dateOfBirth)}
                     </div>
                   )}
                   {selectedAlumni.city && (
@@ -398,16 +395,12 @@ export default function AlumniPage({
                   <div>
                     <span className="text-slate-500">{t("alumniPage.detailsDialog.enrolled")}</span>
                     <br />
-                    {new Date(selectedAlumni.enrolledAt).toLocaleDateString(
-                      dateLocale
-                    )}
+                    {formatDateStandard(selectedAlumni.enrolledAt)}
                   </div>
                   <div>
                     <span className="text-slate-500">{t("alumniPage.detailsDialog.graduated")}</span>
                     <br />
-                    {new Date(selectedAlumni.graduatedAt).toLocaleDateString(
-                      dateLocale
-                    )}
+                    {formatDateStandard(selectedAlumni.graduatedAt)}
                   </div>
                 </div>
 
@@ -438,7 +431,7 @@ export default function AlumniPage({
                         </div>
                         <div className="text-slate-500">
                           {t("alumniPage.detailsDialog.completed")}{" "}
-                          {new Date(step.completedAt).toLocaleDateString(dateLocale)}
+                          {formatDateStandard(step.completedAt)}
                         </div>
                       </div>
                     ))}

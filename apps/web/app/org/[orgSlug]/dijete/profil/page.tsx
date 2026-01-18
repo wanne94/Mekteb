@@ -1,8 +1,6 @@
 "use client"
 
 import { use, useState, useEffect } from "react"
-import Link from "next/link"
-import Image from "next/image"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -14,6 +12,7 @@ import { formatDistanceToNow } from "date-fns"
 import { bs } from "date-fns/locale"
 import { toast } from "sonner"
 import { apiClient } from "@/lib/api/client"
+import { formatDate } from "@/lib/utils/dateUtils"
 
 export default function StudentProfilePage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = use(params);
@@ -147,49 +146,12 @@ export default function StudentProfilePage({ params }: { params: Promise<{ orgSl
       <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
         <div className="max-w-2xl mx-auto">
           {/* Page Header */}
-          <div className="mb-8 flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
-                Moj profil
-              </h1>
-              <p className="text-slate-600">Pregled tvojih podataka</p>
-            </div>
-            <Link href={`/org/${orgSlug}/dijete/profil/uredi`}>
-              <Button>Uredi sliku</Button>
-            </Link>
+          <div className="mb-8">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+              Moj profil
+            </h1>
+            <p className="text-slate-600">Pregled tvojih podataka</p>
           </div>
-
-          {/* Profile Image Card */}
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Profilna slika</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4">
-                {student.profileImage ? (
-                  <Image
-                    src={student.profileImage}
-                    alt="Profilna slika"
-                    width={80}
-                    height={80}
-                    className="rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
-                    <span className="text-2xl font-bold text-slate-600">
-                      {student.firstName.charAt(0)}
-                      {student.lastName.charAt(0)}
-                    </span>
-                  </div>
-                )}
-                <div className="flex-1">
-                  <p className="text-sm text-slate-600">
-                    {student.profileImage ? "Profilna slika postavljena" : "Nema profilne slike"}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
 
           {/* Profile Data Card */}
           <Card className="mb-6">
@@ -237,30 +199,18 @@ export default function StudentProfilePage({ params }: { params: Promise<{ orgSl
                       Datum rođenja
                     </label>
                     <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
-                      <p className="text-slate-900">{student.dateOfBirth}</p>
+                      <p className="text-slate-900">{formatDate(student.dateOfBirth)}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Grad */}
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
-                      Grad
-                    </label>
-                    <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
-                      <p className="text-slate-900">{student.city || "Nije navedeno"}</p>
-                    </div>
-                  </div>
-
-                  {/* Telefon */}
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1">
-                      Telefon
-                    </label>
-                    <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
-                      <p className="text-slate-900">{student.phone || "Nije navedeno"}</p>
-                    </div>
+                {/* Telefon */}
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">
+                    Telefon
+                  </label>
+                  <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
+                    <p className="text-slate-900">{student.phone || "Nije navedeno"}</p>
                   </div>
                 </div>
 

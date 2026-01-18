@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { jsPDF } from 'jspdf';
 import { getStepenName } from '@/lib/utils/progress';
+import { formatDateStandard } from '@/lib/utils/dateUtils';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -113,7 +114,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     if (alumni.dateOfBirth) {
       doc.text('Datum rodjenja:', margin, y);
       doc.text(
-        new Date(alumni.dateOfBirth).toLocaleDateString('bs-BA'),
+        formatDateStandard(alumni.dateOfBirth),
         margin + 35,
         y
       );
@@ -134,8 +135,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     y += 10;
 
     doc.text('Period skolovanja:', margin, y);
-    const enrolledStr = enrolledAt.toLocaleDateString('bs-BA');
-    const graduatedStr = graduatedAt.toLocaleDateString('bs-BA');
+    const enrolledStr = formatDateStandard(enrolledAt);
+    const graduatedStr = formatDateStandard(graduatedAt);
     doc.text(`${enrolledStr} - ${graduatedStr}`, margin + 40, y);
     y += 8;
 
@@ -152,7 +153,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     for (const step of completedSteps) {
       const stepenName = getStepenName(step.stepen);
-      const completedDate = new Date(step.completedAt).toLocaleDateString('bs-BA');
+      const completedDate = formatDateStandard(step.completedAt);
 
       // Checkmark i naziv stepena
       doc.text(`[x] ${stepenName}`, margin + 5, y);
@@ -171,7 +172,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     // Datum izdavanja
     doc.text(
-      `Datum izdavanja: ${graduatedAt.toLocaleDateString('bs-BA')}`,
+      `Datum izdavanja: ${formatDateStandard(graduatedAt)}`,
       margin,
       y
     );

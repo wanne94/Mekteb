@@ -1,15 +1,22 @@
 /**
  * Register Mualim API Route
  * Kreira novog mualima sa UserAccount, Membership i Mualim recordima
+ *
+ * Authentication: Required
+ * Authorization: MODERATOR only - can register new mualims in their organization
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '../../../../lib/prisma';
 import { logger } from '../../../../lib/utils/logger';
+import {
+  withOrgAuth,
+  type AuthenticatedRequest,
+  type OrganizationAccess,
+} from '../../../../lib/middleware/api-auth';
 
 interface RegisterMualimInput {
-  organizationId: string;
   email: string;
   password: string;
   firstName: string;
@@ -17,12 +24,24 @@ interface RegisterMualimInput {
   phone?: string;
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(
+  request: NextRequest,
+  auth: AuthenticatedRequest,
+  orgAccess: OrganizationAccess
+): Promise<NextResponse> {
   try {
+    // Only MODERATOR can register new mualims
+    if (orgAccess.role !== 'MODERATOR' && auth.globalRole !== 'SUPER_ADMIN') {
+      return NextResponse.json(
+        { error: 'Samo moderator može registrovati mualime' },
+        { status: 403 }
+      );
+    }
+
     const body: RegisterMualimInput = await request.json();
 
     // Validacija
-    if (!body.organizationId || !body.email || !body.password || !body.firstName || !body.lastName) {
+    if (!body.email || !body.password || !body.firstName || !body.lastName) {
       return NextResponse.json(
         { error: 'Sva obavezna polja moraju biti popunjena' },
         { status: 400 }
@@ -38,18 +57,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Korisnik sa ovom email adresom već postoji' },
         { status: 400 }
-      );
-    }
-
-    // Provjeri da li organizacija postoji
-    const organization = await prisma.organization.findUnique({
-      where: { id: body.organizationId },
-    });
-
-    if (!organization) {
-      return NextResponse.json(
-        { error: 'Organizacija nije pronađena' },
-        { status: 404 }
       );
     }
 
@@ -71,11 +78,11 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      // 2. Kreiraj OrganizationMembership
+      // 2. Kreiraj OrganizationMembership (use org from auth context)
       const membership = await tx.organizationMembership.create({
         data: {
           userId: userAccount.id,
-          organizationId: body.organizationId,
+          organizationId: orgAccess.organizationId,
           role: 'MUALIM',
           status: 'ACTIVE',
         },
@@ -84,7 +91,7 @@ export async function POST(request: NextRequest) {
       // 3. Kreiraj Mualim record
       const mualim = await tx.mualim.create({
         data: {
-          organizationId: body.organizationId,
+          organizationId: orgAccess.organizationId,
           userId: userAccount.id,
           membershipId: membership.id,
           firstName: body.firstName,
@@ -97,7 +104,9 @@ export async function POST(request: NextRequest) {
       return { userAccount, membership, mualim };
     });
 
-    logger.info(`Created new mualim: ${result.mualim.id} for user: ${result.userAccount.id}`);
+    logger.info(
+      `User ${auth.userId} created new mualim: ${result.mualim.id} in org: ${orgAccess.organizationId}`
+    );
 
     return NextResponse.json(
       {
@@ -119,3 +128,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withOrgAuth(handlePOST, { requiredRoles: ['MODERATOR'] });

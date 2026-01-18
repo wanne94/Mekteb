@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRazredi } from '@/hooks/useRazredi';
 import { useStudents } from '@/hooks/useStudents';
 import type { ClassSession } from '@/types/session';
+import { formatDateStandard } from '@/lib/utils/dateUtils';
 import { ArrowLeft, Save } from 'lucide-react';
 import { AttendanceList } from '@/components/class-session/AttendanceList';
 import { LessonTopics } from '@/components/class-session/LessonTopics';
@@ -155,13 +156,7 @@ export default function EditSessionPage({ params }: PageProps) {
     router.push(`/org/${orgSlug}/mualim/razred/${razredId}/casovi`);
   };
 
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('bs-BA', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
+  const formatDate = formatDateStandard;
 
   const formatTime = (date: Date) => {
     return new Date(date).toLocaleTimeString('bs-BA', {

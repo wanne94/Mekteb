@@ -4,6 +4,7 @@ import { Feather } from "@expo/vector-icons";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import type { Quiz, QuizStatus } from "@/lib/hooks/useQuizzes";
+import { formatDateShort } from "@/lib/utils/helpers";
 
 interface QuizCardProps {
   quiz: Quiz;
@@ -62,10 +63,7 @@ function formatDeadline(deadline: string): string {
   } else if (days < 7) {
     return `Za ${days} dana`;
   } else {
-    return date.toLocaleDateString("bs-BA", {
-      day: "numeric",
-      month: "short",
-    });
+    return formatDateShort(date);
   }
 }
 
@@ -164,11 +162,7 @@ export function QuizCard({ quiz, onPress }: QuizCardProps) {
             <Feather name="check" size={14} color="#10b981" />
             <Text className="text-text-secondary text-xs ml-1">
               Rijeseno{" "}
-              {new Date(quiz.completedAt).toLocaleDateString("bs-BA", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
+              {formatDateShort(quiz.completedAt)}
             </Text>
           </View>
         )}

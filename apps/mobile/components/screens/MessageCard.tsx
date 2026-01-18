@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Feather } from "@expo/vector-icons";
 import { MobileMessage } from "@/lib/types";
+import { formatDateShort } from "@/lib/utils/helpers";
 
 interface MessageCardProps {
   message: MobileMessage;
@@ -28,10 +29,7 @@ function formatMessageDate(dateString: string): string {
   } else if (days < 7) {
     return date.toLocaleDateString("bs-BA", { weekday: "short" });
   } else {
-    return date.toLocaleDateString("bs-BA", {
-      day: "numeric",
-      month: "short",
-    });
+    return formatDateShort(date);
   }
 }
 

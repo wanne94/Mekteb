@@ -83,13 +83,21 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
         setDataLoading(true);
         setError(null);
 
+        console.log('[DijetePage] Fetching student:', { organizationId, userId });
+
         const data = await apiClient.get<StudentData>(
           `/students?organizationId=${organizationId}&userId=${userId}`
         );
 
+        console.log('[DijetePage] Student loaded:', {
+          id: data?.id,
+          firstName: data?.firstName,
+          razredi: data?.razredStudents?.map(rs => rs.razred?.naziv)
+        });
+
         setStudentData(data);
       } catch (err) {
-        console.error('Error fetching student data:', err);
+        console.error('[DijetePage] Error fetching student:', err);
         setError(String(t("dijeteDashboard.loadError")));
       } finally {
         setDataLoading(false);
@@ -242,7 +250,7 @@ export default function DijetePage({ params }: { params: Promise<{ orgSlug: stri
                 {String(t("dijeteDashboard.greeting")).replace("{name}", studentData.firstName)}
               </h1>
               <p className="text-slate-600">
-                {formatDateFull(new Date().toISOString())}
+                {formatDateFull(new Date().toISOString(), locale)}
               </p>
             </div>
             <Button asChild variant="outline">

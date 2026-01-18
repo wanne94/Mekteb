@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Progress } from "@/components/ui/Progress";
 import { MobileLesson } from "@/lib/types";
 import { getStepenLabel } from "@/lib/constants";
+import { formatDateShort } from "@/lib/utils/helpers";
 
 interface LessonCardProps {
   lesson: MobileLesson;
@@ -48,7 +49,7 @@ export function LessonCard({ lesson, onPress }: LessonCardProps) {
 
           {/* Completion Status */}
           <View className="items-center justify-center">
-            {lesson.isCompleted ? (
+            {lesson.completed ? (
               <View className="bg-success-100 rounded-full p-2">
                 <Feather name="check" size={20} color="#10b981" />
               </View>
@@ -61,22 +62,19 @@ export function LessonCard({ lesson, onPress }: LessonCardProps) {
         </View>
 
         {/* Progress Bar (shown if lesson is not completed) */}
-        {!lesson.isCompleted && (
+        {!lesson.completed && (
           <View className="mt-3">
             <Progress value={0} className="h-1" />
           </View>
         )}
 
         {/* Completed Date */}
-        {lesson.isCompleted && lesson.completedAt && (
+        {lesson.completed && lesson.completedAt && (
           <View className="mt-3 flex-row items-center">
             <Feather name="check-circle" size={14} color="#10b981" />
             <Text className="text-success-600 text-xs ml-1">
               Zavrseno{" "}
-              {new Date(lesson.completedAt).toLocaleDateString("bs-BA", {
-                day: "numeric",
-                month: "short",
-              })}
+              {formatDateShort(lesson.completedAt)}
             </Text>
           </View>
         )}
@@ -94,7 +92,7 @@ export function LessonCardCompact({ lesson, onPress }: LessonCardProps) {
       <View className="flex-row items-center py-3 px-4 bg-white border-b border-border">
         {/* Status Icon */}
         <View className="mr-3">
-          {lesson.isCompleted ? (
+          {lesson.completed ? (
             <Feather name="check-circle" size={24} color="#10b981" />
           ) : (
             <Feather name="circle" size={24} color="#cbd5e1" />

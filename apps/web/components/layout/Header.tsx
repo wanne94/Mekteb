@@ -62,11 +62,18 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
       { id: "mualim-dashboard", href: `/org/${orgSlug}/mualim`, label: t('header.dashboard') as string },
     ],
     parent: [
-      { id: "parent-dashboard", href: `/org/${orgSlug}/roditelj`, label: t('header.dashboard') as string },
-      { id: "parent-poruke", href: `/org/${orgSlug}/roditelj/poruka/nova`, label: t('header.messages') as string },
+      { id: "parent-dashboard", href: `/org/${orgSlug}/roditelj`, label: "Dashboard" },
+      { id: "parent-djeca", href: `/org/${orgSlug}/roditelj/djeca`, label: "Djeca" },
+      { id: "parent-odsustva", href: `/org/${orgSlug}/roditelj/odsustva`, label: "Odsustva" },
+      { id: "parent-poruke", href: `/org/${orgSlug}/roditelj/poruke`, label: "Poruke" },
+      { id: "parent-profil", href: `/org/${orgSlug}/roditelj/profil`, label: "Profil" },
     ],
     dijete: [
-      { id: "student-dashboard", href: `/org/${orgSlug}/dijete`, label: t('header.dashboard') as string },
+      { id: "student-dashboard", href: `/org/${orgSlug}/dijete`, label: "Dashboard" },
+      { id: "student-lekcije", href: `/org/${orgSlug}/dijete/lekcije`, label: "Lekcije" },
+      { id: "student-kvizovi", href: `/org/${orgSlug}/dijete/kvizovi`, label: "Kvizovi" },
+      { id: "student-poruke", href: `/org/${orgSlug}/dijete/poruke`, label: "Poruke" },
+      { id: "student-profil", href: `/org/${orgSlug}/dijete/profil`, label: "Profil" },
     ],
   }
 
@@ -85,6 +92,15 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
       default:
         return "/"
     }
+  }
+
+  const getLogoLink = () => {
+    // Ako korisnik nije prijavljen (nema userName niti email), vrati na početnu
+    if (!userName && !userEmail) {
+      return "/"
+    }
+    // Ako je prijavljen, vrati na dashboard prema roli
+    return getRoleBasePath()
   }
 
   const getMessagesPath = () => {
@@ -126,7 +142,7 @@ export function Header({ role, userName, userEmail, unreadMessagesCount = 0, org
       <div className="container flex h-16 items-center justify-between px-4">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <Link href={getRoleBasePath()} className="flex items-center gap-2">
+          <Link href={getLogoLink()} className="flex items-center gap-2">
             <div className="relative h-12 w-12 flex items-center justify-center">
               <Image
                 src="/mekteb-logo.png"

@@ -33,10 +33,20 @@ export function AvailableQuizzes({
 }: AvailableQuizzesProps) {
   const { t, locale } = useLanguage();
   const dateLocale = locale === "de" ? de : bs;
-  const { quizzes, loading } = useQuizzes({
+  const { quizzes, loading, error } = useQuizzes({
     organizationId,
     studentId,
     autoFetch: true,
+  });
+
+  // Debug log
+  console.log('[AvailableQuizzes] Props and state:', {
+    organizationId,
+    studentId,
+    quizzesCount: quizzes?.length,
+    loading,
+    error,
+    quizTitles: quizzes?.map(q => q.title)
   });
 
   if (loading) {

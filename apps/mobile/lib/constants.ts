@@ -30,6 +30,15 @@ export const stepenNames: Record<number, string> = {
   5: "V stepen - Hifz",
 };
 
+// Konfiguracija stepena za dashboard prikaz
+export const STEPEN_CONFIG: Record<number, { name: string; totalItems: number }> = {
+  1: { name: "I Stepen - Osnove", totalItems: 23 },
+  2: { name: "II Stepen - Sufara", totalItems: 28 },
+  3: { name: "III Stepen - Hatma", totalItems: 50 },
+  4: { name: "IV Stepen - Tedzvid", totalItems: 14 },
+  5: { name: "V Stepen - Napredni", totalItems: 0 },
+};
+
 /**
  * Helper funkcija za dobijanje naziva stepena
  * @param stepen - Broj stepena (1-5)
@@ -125,16 +134,16 @@ export const SCREENS = {
     FORGOT_PASSWORD: "/(auth)/forgot-password",
   },
   DIJETE: {
-    HOME: "/(app)/(tabs)",
-    LESSONS: "/(app)/(tabs)/lessons",
-    QUIZ: "/(app)/(tabs)/quiz",
-    PROFILE: "/(app)/(tabs)/profile",
+    HOME: "/(app)/(dijete)",
+    LESSONS: "/(app)/(dijete)/lekcije",
+    QUIZ: "/(app)/(dijete)/kvizovi",
+    PROFILE: "/(app)/(dijete)/profil",
   },
   RODITELJ: {
-    HOME: "/(app)/(tabs)",
-    CHILDREN: "/(app)/(tabs)/children",
-    MESSAGES: "/(app)/(tabs)/messages",
-    PROFILE: "/(app)/(tabs)/profile",
+    HOME: "/(app)/(roditelj)/(tabs)",
+    CHILDREN: "/(app)/(roditelj)/(tabs)/djeca",
+    MESSAGES: "/(app)/(roditelj)/(tabs)/poruke",
+    PROFILE: "/(app)/(roditelj)/(tabs)/profil",
   },
 } as const;
 

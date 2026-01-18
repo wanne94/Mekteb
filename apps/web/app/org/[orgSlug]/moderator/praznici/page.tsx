@@ -37,6 +37,7 @@ import { useHolidays } from "@/hooks/useHolidays";
 import { Loader2, Plus, Pencil, Trash2, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/lib/contexts/LanguageContext";
+import { formatDateStandard } from "@/lib/utils/dateUtils";
 import type { Holiday } from "@/lib/generated/prisma";
 
 export default function ModeratorPrazniciPage({
@@ -187,14 +188,7 @@ export default function ModeratorPrazniciPage({
   };
 
   // Format date for display
-  const dateLocale = locale === "de" ? "de-DE" : "bs-BA";
-  const formatDate = (date: Date | string) => {
-    return new Date(date).toLocaleDateString(dateLocale, {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  };
+  const formatDate = formatDateStandard;
 
   // Check if holiday is upcoming, ongoing, or past
   const getHolidayStatus = (holiday: Holiday) => {

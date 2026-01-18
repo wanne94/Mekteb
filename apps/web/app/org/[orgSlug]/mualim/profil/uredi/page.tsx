@@ -5,7 +5,6 @@ import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditMualimProfileForm, type MualimProfileData } from "@/components/forms/profile/EditMualimProfileForm"
-import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { useAuth } from "@/hooks/useAuth"
 import { useMualims, Mualim } from "@/hooks/useMualims"
 import { Header } from "@/components/layout/Header"
@@ -90,20 +89,6 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
     }
   }
 
-  const handleProfileImageSubmit = async (imageUrl: string) => {
-    if (!mualimId || !organizationId) return;
-
-    try {
-      await updateMualim(mualimId, { profileImage: imageUrl }, organizationId);
-      setShowSuccess(true);
-      setTimeout(() => {
-        router.push(`/org/${orgSlug}/mualim`);
-      }, 1500);
-    } catch {
-      alert("Greška pri čuvanju slike. Pokušajte ponovo.");
-    }
-  }
-
   const handleCancel = () => {
     router.push(`/org/${orgSlug}/mualim`)
   }
@@ -134,20 +119,6 @@ export default function EditMualimProfilePage({ params }: { params: Promise<{ or
               </p>
             </div>
           )}
-
-          {/* Profile Image Card */}
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Profilna slika</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <EditProfileImageForm
-                currentImageUrl={mualim.profileImage}
-                onSubmit={handleProfileImageSubmit}
-                onCancel={handleCancel}
-              />
-            </CardContent>
-          </Card>
 
           {/* Profile Data Card */}
           <Card>

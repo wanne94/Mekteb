@@ -19,6 +19,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { useUnassignedStudents } from "@/hooks/useUnassignedStudents";
+import { formatDateStandard } from "@/lib/utils/dateUtils";
 import { Loader2, UserPlus, Users } from "lucide-react";
 
 interface AvailableStudentsCardProps {
@@ -115,7 +116,7 @@ export function AvailableStudentsCard({
                     {student.firstName} {student.lastName}
                   </span>
                   <span className="text-sm text-slate-500 ml-2">
-                    (upisan: {new Date(student.createdAt).toLocaleDateString("bs-BA")})
+                    (upisan: {formatDateStandard(student.createdAt)})
                   </span>
                 </div>
                 <Button

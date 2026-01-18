@@ -31,6 +31,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useRazredi } from "@/hooks/useRazredi";
 import { Loader2, UserPlus, Users } from "lucide-react";
 import { useLanguage } from "@/lib/contexts/LanguageContext";
+import { formatDateStandard } from "@/lib/utils/dateUtils";
 import { toast } from "sonner";
 
 interface Student {
@@ -265,9 +266,7 @@ export default function NesvrstaniUceniciPage({
                             </CardTitle>
                             <CardDescription>
                               {t("nesvrstraniPage.enrolled")}{" "}
-                              {new Date(student.createdAt).toLocaleDateString(
-                                locale === "de" ? "de-DE" : "bs-BA"
-                              )}
+                              {formatDateStandard(student.createdAt)}
                             </CardDescription>
                           </CardHeader>
                           <CardContent className="space-y-3">

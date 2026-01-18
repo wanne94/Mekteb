@@ -26,6 +26,7 @@ import {
   Download,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { formatDateStandard } from "@/lib/utils/dateUtils";
 
 interface LearningMaterialsTabProps {
   subjectId: string;
@@ -117,14 +118,7 @@ export function LearningMaterialsTab({
     }
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("bs-BA", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  };
+  const formatDate = formatDateStandard;
 
   const handleViewMaterial = (material: Material) => {
     const typeUpper = material.type.toUpperCase();

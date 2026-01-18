@@ -5,7 +5,6 @@ import React from "react";
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditAdminProfileForm, type AdminProfileData } from "@/components/forms/profile/EditAdminProfileForm"
-import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { useAuth } from "@/hooks/useAuth"
 import { Header } from "@/components/layout/Header"
 import { useState } from "react"
@@ -94,37 +93,6 @@ export default function EditAdminProfilePage({ params }: { params: Promise<{ org
     }
   }
 
-  const handleProfileImageSubmit = async (imageUrl: string) => {
-    if (!user?.id) {
-      console.error("User ID not found");
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/users/${user.id}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          avatarUrl: imageUrl,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Greška pri ažuriranju profilne slike');
-      }
-
-      setShowSuccess(true);
-      setTimeout(() => {
-        router.push(`/org/${orgSlug}/moderator`);
-      }, 1500);
-    } catch (error) {
-      console.error("Greška pri ažuriranju profilne slike:", error);
-      alert("Došlo je do greške pri ažuriranju profilne slike");
-    }
-  }
-
   const handleCancel = () => {
     router.push(`/org/${orgSlug}/moderator`);
   }
@@ -155,20 +123,6 @@ export default function EditAdminProfilePage({ params }: { params: Promise<{ org
               </p>
             </div>
           )}
-
-          {/* Profile Image Card */}
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Profilna slika</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <EditProfileImageForm
-                currentImageUrl={admin.profileImage}
-                onSubmit={handleProfileImageSubmit}
-                onCancel={handleCancel}
-              />
-            </CardContent>
-          </Card>
 
           {/* Profile Data Card */}
           <Card>

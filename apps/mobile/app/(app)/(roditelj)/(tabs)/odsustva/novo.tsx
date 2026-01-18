@@ -18,16 +18,13 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { LoadingScreen } from "@/components/shared/LoadingScreen";
+import { formatDateShort } from "@/lib/utils/helpers";
 
 /**
- * Format date for display
+ * Format date for display (using standard dd.mm.yyyy format)
  */
 function formatDate(date: Date): string {
-  return date.toLocaleDateString("bs-BA", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  return formatDateShort(date);
 }
 
 /**

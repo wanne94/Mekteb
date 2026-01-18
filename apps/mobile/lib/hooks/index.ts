@@ -7,8 +7,8 @@
 // Student hooks
 export {
   useStudent,
-  useStudentProgress,
-  useRecentActivity,
+  // useStudentProgress, // Temporarily disabled - endpoint doesn't exist
+  // useRecentActivity, // Temporarily disabled - endpoint doesn't exist
   useUpdateStudentProfile,
 } from "./useStudent";
 
@@ -24,9 +24,9 @@ export {
 export {
   useQuizzes,
   useQuiz,
-  useStartQuiz,
+  // useStartQuiz, // Temporarily disabled - endpoint doesn't exist
   useSubmitQuiz,
-  useSaveQuizProgress,
+  // useSaveQuizProgress, // Temporarily disabled - endpoint doesn't exist
   useQuizLeaderboard,
 } from "./useQuizzes";
 
@@ -36,8 +36,8 @@ export {
   useMessage,
   useUnreadMessagesCount,
   useMarkMessageRead,
-  useMarkAllMessagesRead,
-  useDeleteMessage,
+  // useMarkAllMessagesRead, // Temporarily disabled - endpoint doesn't exist
+  // useDeleteMessage, // Temporarily disabled - endpoint doesn't exist
   useSendStudentMessage,
 } from "./useMessages";
 
@@ -101,6 +101,7 @@ export type {
   Quiz,
   QuizDetail,
   QuizAnswer,
+  QuizQuestionResult,
   LeaderboardEntry,
   QuizLeaderboardResponse,
 } from "./useQuizzes";

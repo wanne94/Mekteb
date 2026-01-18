@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/Card";
 import { Progress } from "@/components/ui/Progress";
 import { Badge } from "@/components/ui/Badge";
 import { getStepenLabel } from "@/lib/constants";
+import { formatDateShort } from "@/lib/utils/helpers";
 
 interface ChildCardProps {
   child: ChildSummary;
@@ -44,7 +45,7 @@ function formatLastActivity(dateString?: string): string {
   if (days === 0) return "Danas";
   if (days === 1) return "Jucer";
   if (days < 7) return `Prije ${days} dana`;
-  return date.toLocaleDateString("bs-BA", { day: "numeric", month: "short" });
+  return formatDateShort(date);
 }
 
 /**

@@ -53,14 +53,33 @@ interface QuizDetailResponse {
   data: QuizDetail;
 }
 
+/**
+ * Question result from quiz submit
+ */
+export interface QuizQuestionResult {
+  questionId: string;
+  questionText: string;
+  options: string[];
+  selectedAnswer: number;
+  correctAnswer: number;
+  isCorrect: boolean;
+  pointsEarned: number;
+  maxPoints: number;
+}
+
 interface SubmitQuizResponse {
   success: boolean;
-  data: {
-    score: number;
+  message: string;
+  attemptId: string;
+  results: {
+    totalScore: number;
+    maxScore: number;
+    percentage: number;
+    correctCount: number;
     totalQuestions: number;
-    correctAnswers: number;
-    passed: boolean;
+    questions: QuizQuestionResult[];
   };
+  completedAt: string;
 }
 
 /**
@@ -72,6 +91,19 @@ export interface QuizAnswer {
 }
 
 /**
+ * API Response type for quizzes list - matches /mobile/quizzes endpoint
+ */
+interface QuizzesApiResponse {
+  quizzes: Quiz[];
+  meta: {
+    total: number;
+    completed: number;
+    pending: number;
+    inProgress: number;
+  };
+}
+
+/**
  * Hook to fetch all quizzes
  * @param status - Optional status filter
  */
@@ -80,11 +112,11 @@ export const useQuizzes = (status?: QuizStatus) => {
     queryKey: ["quizzes", status],
     queryFn: async () => {
       const params = status ? { status } : undefined;
-      const response = await api.get<QuizzesResponse>(
-        "/mobile/dijete/quiz",
+      const response = await api.get<QuizzesApiResponse>(
+        "/mobile/quizzes",
         params
       );
-      return response.data;
+      return response; // returns { quizzes, meta }
     },
   });
 };
@@ -98,9 +130,9 @@ export const useQuiz = (id: string) => {
     queryKey: ["quiz", id],
     queryFn: async () => {
       const response = await api.get<QuizDetailResponse>(
-        `/mobile/dijete/quiz/${id}`
+        `/mobile/quizzes/${id}`
       );
-      return response.data;
+      return response;
     },
     enabled: !!id,
   });
@@ -108,23 +140,24 @@ export const useQuiz = (id: string) => {
 
 /**
  * Hook to start a quiz (marks it as IN_PROGRESS)
+ * NOTE: Temporarily disabled - endpoint /mobile/quizzes/:id/start does not exist
  */
-export const useStartQuiz = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (quizId: string) => {
-      const response = await api.post<{ success: boolean }>(
-        `/mobile/dijete/quiz/${quizId}/start`
-      );
-      return response;
-    },
-    onSuccess: (_, quizId) => {
-      queryClient.invalidateQueries({ queryKey: ["quizzes"] });
-      queryClient.invalidateQueries({ queryKey: ["quiz", quizId] });
-    },
-  });
-};
+// export const useStartQuiz = () => {
+//   const queryClient = useQueryClient();
+//
+//   return useMutation({
+//     mutationFn: async (quizId: string) => {
+//       const response = await api.post<{ success: boolean }>(
+//         `/mobile/quizzes/${quizId}/start`
+//       );
+//       return response;
+//     },
+//     onSuccess: (_, quizId) => {
+//       queryClient.invalidateQueries({ queryKey: ["quizzes"] });
+//       queryClient.invalidateQueries({ queryKey: ["quiz", quizId] });
+//     },
+//   });
+// };
 
 /**
  * Hook to submit quiz answers
@@ -135,14 +168,16 @@ export const useSubmitQuiz = () => {
   return useMutation({
     mutationFn: async ({
       quizId,
+      attemptId,
       answers,
     }: {
       quizId: string;
+      attemptId: string;
       answers: QuizAnswer[];
     }) => {
       const response = await api.post<SubmitQuizResponse>(
-        `/mobile/dijete/quiz/${quizId}/submit`,
-        { answers }
+        `/mobile/quizzes/${quizId}/submit`,
+        { attemptId, answers }
       );
       return response;
     },
@@ -157,26 +192,27 @@ export const useSubmitQuiz = () => {
 
 /**
  * Hook to save quiz progress (for resuming later)
+ * NOTE: Temporarily disabled - endpoint /mobile/quizzes/:id/save does not exist
  */
-export const useSaveQuizProgress = () => {
-  return useMutation({
-    mutationFn: async ({
-      quizId,
-      answers,
-      currentQuestion,
-    }: {
-      quizId: string;
-      answers: QuizAnswer[];
-      currentQuestion: number;
-    }) => {
-      const response = await api.post<{ success: boolean }>(
-        `/mobile/dijete/quiz/${quizId}/save`,
-        { answers, currentQuestion }
-      );
-      return response;
-    },
-  });
-};
+// export const useSaveQuizProgress = () => {
+//   return useMutation({
+//     mutationFn: async ({
+//       quizId,
+//       answers,
+//       currentQuestion,
+//     }: {
+//       quizId: string;
+//       answers: QuizAnswer[];
+//       currentQuestion: number;
+//     }) => {
+//       const response = await api.post<{ success: boolean }>(
+//         `/mobile/quizzes/${quizId}/save`,
+//         { answers, currentQuestion }
+//       );
+//       return response;
+//     },
+//   });
+// };
 
 /**
  * Leaderboard entry type

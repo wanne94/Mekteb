@@ -3,12 +3,14 @@ import { api } from "@/lib/api/client";
 import { MobileMessage } from "@/lib/types";
 
 /**
- * API Response types
+ * API Response types - matches /mobile/messages endpoint
  */
-interface MessagesResponse {
-  success: boolean;
-  data: MobileMessage[];
-  unreadCount: number;
+interface MessagesApiResponse {
+  messages: MobileMessage[];
+  meta: {
+    total: number;
+    unread: number;
+  };
 }
 
 interface MessageDetailResponse {
@@ -23,23 +25,22 @@ export const useMessages = () => {
   return useQuery({
     queryKey: ["messages"],
     queryFn: async () => {
-      const response = await api.get<MessagesResponse>("/mobile/dijete/messages");
-      return response;
+      const response = await api.get<MessagesApiResponse>("/mobile/messages");
+      return response; // returns { messages, meta }
     },
   });
 };
 
 /**
  * Hook to fetch unread message count
+ * Uses the main messages endpoint and extracts unread from meta
  */
 export const useUnreadMessagesCount = () => {
   return useQuery({
     queryKey: ["messages", "unread-count"],
     queryFn: async () => {
-      const response = await api.get<{ count: number }>(
-        "/mobile/dijete/messages/unread-count"
-      );
-      return response.count;
+      const response = await api.get<MessagesApiResponse>("/mobile/messages");
+      return response.meta.unread;
     },
     // Refetch more frequently for badge updates
     staleTime: 1000 * 60, // 1 minute
@@ -48,16 +49,19 @@ export const useUnreadMessagesCount = () => {
 
 /**
  * Hook to fetch a single message by ID
+ * NOTE: Uses main messages endpoint and filters by ID since individual endpoint doesn't exist
  * @param id - Message ID
  */
 export const useMessage = (id: number) => {
   return useQuery({
     queryKey: ["message", id],
     queryFn: async () => {
-      const response = await api.get<MessageDetailResponse>(
-        `/mobile/dijete/messages/${id}`
-      );
-      return response.data;
+      const response = await api.get<MessagesApiResponse>("/mobile/messages");
+      const message = response.messages.find((m) => m.id === id);
+      if (!message) {
+        throw new Error("Message not found");
+      }
+      return message;
     },
     enabled: !!id,
   });
@@ -72,18 +76,21 @@ export const useMarkMessageRead = () => {
   return useMutation({
     mutationFn: async (messageId: number) => {
       const response = await api.patch<{ success: boolean }>(
-        `/mobile/dijete/messages/${messageId}/read`
+        `/mobile/messages/${messageId}/read`
       );
       return response;
     },
     onSuccess: (_, messageId) => {
       // Update the message in cache
-      queryClient.setQueryData<MessagesResponse>(["messages"], (old) => {
+      queryClient.setQueryData<MessagesApiResponse>(["messages"], (old) => {
         if (!old) return old;
         return {
           ...old,
-          unreadCount: Math.max(0, old.unreadCount - 1),
-          data: old.data.map((msg) =>
+          meta: {
+            ...old.meta,
+            unread: Math.max(0, old.meta.unread - 1),
+          },
+          messages: old.messages.map((msg) =>
             msg.id === messageId ? { ...msg, read: true } : msg
           ),
         };
@@ -98,51 +105,53 @@ export const useMarkMessageRead = () => {
 
 /**
  * Hook to mark all messages as read
+ * NOTE: Temporarily disabled - endpoint /mobile/messages/read-all does not exist
  */
-export const useMarkAllMessagesRead = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async () => {
-      const response = await api.patch<{ success: boolean }>(
-        "/mobile/dijete/messages/read-all"
-      );
-      return response;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["messages"] });
-      queryClient.invalidateQueries({ queryKey: ["messages", "unread-count"] });
-    },
-  });
-};
+// export const useMarkAllMessagesRead = () => {
+//   const queryClient = useQueryClient();
+//
+//   return useMutation({
+//     mutationFn: async () => {
+//       const response = await api.patch<{ success: boolean }>(
+//         "/mobile/messages/read-all"
+//       );
+//       return response;
+//     },
+//     onSuccess: () => {
+//       queryClient.invalidateQueries({ queryKey: ["messages"] });
+//       queryClient.invalidateQueries({ queryKey: ["messages", "unread-count"] });
+//     },
+//   });
+// };
 
 /**
  * Hook to delete a message
+ * NOTE: Temporarily disabled - endpoint /mobile/messages/:id DELETE does not exist
  */
-export const useDeleteMessage = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: async (messageId: number) => {
-      const response = await api.delete<{ success: boolean }>(
-        `/mobile/dijete/messages/${messageId}`
-      );
-      return response;
-    },
-    onSuccess: (_, messageId) => {
-      // Remove from cache
-      queryClient.setQueryData<MessagesResponse>(["messages"], (old) => {
-        if (!old) return old;
-        return {
-          ...old,
-          data: old.data.filter((msg) => msg.id !== messageId),
-        };
-      });
-
-      queryClient.invalidateQueries({ queryKey: ["messages"] });
-    },
-  });
-};
+// export const useDeleteMessage = () => {
+//   const queryClient = useQueryClient();
+//
+//   return useMutation({
+//     mutationFn: async (messageId: number) => {
+//       const response = await api.delete<{ success: boolean }>(
+//         `/mobile/messages/${messageId}`
+//       );
+//       return response;
+//     },
+//     onSuccess: (_, messageId) => {
+//       // Remove from cache
+//       queryClient.setQueryData<MessagesApiResponse>(["messages"], (old) => {
+//         if (!old) return old;
+//         return {
+//           ...old,
+//           messages: old.messages.filter((msg) => msg.id !== messageId),
+//         };
+//       });
+//
+//       queryClient.invalidateQueries({ queryKey: ["messages"] });
+//     },
+//   });
+// };
 
 /**
  * Send message request body

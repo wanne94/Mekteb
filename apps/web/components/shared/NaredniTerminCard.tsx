@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useStatistics, OdsustvaStats } from '@/hooks/useStatistics';
-import { format } from 'date-fns';
-import { bs, de } from 'date-fns/locale';
+import { formatDateStandard } from '@/lib/utils/dateUtils';
 import { useLanguage } from '@/lib/contexts/LanguageContext';
 
 interface NaredniTerminCardProps {
@@ -13,8 +12,7 @@ interface NaredniTerminCardProps {
 }
 
 export function NaredniTerminCard({ organizationId, mualimId }: NaredniTerminCardProps) {
-  const { t, locale } = useLanguage();
-  const dateLocale = locale === 'de' ? de : bs;
+  const { t } = useLanguage();
   const { getOdsustvaStats, loading } = useStatistics();
   const [stats, setStats] = useState<OdsustvaStats | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -39,7 +37,7 @@ export function NaredniTerminCard({ organizationId, mualimId }: NaredniTerminCar
   }
 
   const { nextClassDate, total, poRazredima } = stats;
-  const formattedDate = format(new Date(nextClassDate), "EEEE, d. MMMM", { locale: dateLocale });
+  const formattedDate = formatDateStandard(nextClassDate);
   const hasOdsustva = total.odsutnih > 0;
 
   return (

@@ -21,19 +21,42 @@ export const authConfigEdge: NextAuthConfig = {
       const isLoggedIn = !!auth?.user;
 
       // Public routes (dostupne svima)
-      const publicRoutes = ['/login', '/api/auth', '/o-nama', '/predmeti', '/nivoi'];
+      const publicRoutes = ['/login', '/o-nama', '/predmeti', '/nivoi'];
       const isHomePage = nextUrl.pathname === '/';
       const isPublicRoute = isHomePage || publicRoutes.some((route) =>
         nextUrl.pathname.startsWith(route)
       );
 
-      // API routes (skip middleware)
+      // Public API routes (auth, mobile login, health check)
+      const publicApiRoutes = [
+        '/api/auth',           // NextAuth handlers
+        '/api/mobile/auth/login', // Mobile login
+        '/api/health',         // Health check
+        '/api/public',         // Public endpoints
+      ];
+      const isPublicApiRoute = publicApiRoutes.some((route) =>
+        nextUrl.pathname.startsWith(route)
+      );
+
+      // API routes that require auth (handled by API middleware, not edge)
       const isApiRoute = nextUrl.pathname.startsWith('/api');
 
       // Static files (including video)
       const isStaticFile = nextUrl.pathname.match(/\.(ico|png|jpg|jpeg|svg|css|js|mov|mp4|webm|gif|webp)$/);
 
-      if (isStaticFile || isApiRoute) {
+      // Static files always pass
+      if (isStaticFile) {
+        return true;
+      }
+
+      // Public API routes pass without auth
+      if (isPublicApiRoute) {
+        return true;
+      }
+
+      // Protected API routes - let them through to be handled by route-level auth
+      // This allows the API routes to return proper JSON errors instead of redirects
+      if (isApiRoute) {
         return true;
       }
 

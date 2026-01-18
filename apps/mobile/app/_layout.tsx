@@ -15,8 +15,8 @@ SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      // Stale time: 5 minutes
-      staleTime: 1000 * 60 * 5,
+      // Stale time: 30 seconds (shorter cache to see updates faster)
+      staleTime: 1000 * 30,
       // Retry failed requests 2 times
       retry: 2,
       // Refetch on window focus

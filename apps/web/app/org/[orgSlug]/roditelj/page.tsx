@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useMessages } from "@/hooks/useMessages";
 import { useOdsustva } from "@/hooks/useOdsustva";
 import { Header } from "@/components/layout/Header";
-import { formatDateTime } from "@/lib/utils/dateUtils";
+import { formatDateTime, formatDateStandard } from "@/lib/utils/dateUtils";
 import { apiClient } from "@/lib/api/client";
 import { NajaviOdsustvoDialog } from "@/components/shared/NajaviOdsustvoDialog";
 import { CalendarOff, Trash2 } from "lucide-react";
@@ -335,7 +335,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                               {getChildName(odsustvo.studentId)}
                             </p>
                             <p className="text-sm text-slate-600">
-                              {format(new Date(odsustvo.datum), "EEEE, d. MMMM yyyy.", { locale: dateLocale })}
+                              {formatDateStandard(odsustvo.datum)}
                             </p>
                             {odsustvo.razlog && (
                               <p className="text-xs text-slate-500 mt-1">
@@ -434,7 +434,7 @@ export default function RoditeljPage({ params }: { params: Promise<{ orgSlug: st
                             {message.content}
                           </p>
                           <p className="text-xs text-slate-500 mt-2">
-                            {formatDateTime(message.createdAt.toString())}
+                            {formatDateTime(message.createdAt.toString(), locale)}
                           </p>
                         </div>
                       </li>

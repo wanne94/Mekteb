@@ -1,4 +1,6 @@
 // Helper funkcije za rad sa datumima
+import { format } from "date-fns"
+import { bs, de } from "date-fns/locale"
 
 /**
  * Konvertuje datum iz formata dd.mm.yyyy u ISO format (yyyy-mm-dd)
@@ -23,49 +25,37 @@ export function convertISOToDate(isoDateString: string): string {
 /**
  * Formatira datum iz ISO formata u čitljiv format
  * @param isoDateString - Datum u ISO formatu (npr. "2010-03-15")
- * @param locale - Locale za formatiranje (default: "bs-BA")
- * @returns Formatiran datum (npr. "15. mart 2024")
+ * @param locale - Locale za formatiranje: "bs" ili "de" (default: "bs")
+ * @returns Formatiran datum (npr. "15. januar 2024")
  */
-export function formatDate(isoDateString: string, locale: string = "bs-BA"): string {
+export function formatDate(isoDateString: string, locale: string = "bs"): string {
   const date = new Date(isoDateString)
-  return date.toLocaleDateString(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })
+  const dateLocale = locale === "de" ? de : bs
+  return format(date, "d. MMMM yyyy", { locale: dateLocale })
 }
 
 /**
  * Formatira datum i vrijeme iz ISO formata u čitljiv format
  * @param isoDateString - Datum u ISO formatu (npr. "2024-03-15T14:30:00.000Z")
- * @param locale - Locale za formatiranje (default: "bs-BA")
- * @returns Formatiran datum i vrijeme (npr. "15. mart 2024, 14:30")
+ * @param locale - Locale za formatiranje: "bs" ili "de" (default: "bs")
+ * @returns Formatiran datum i vrijeme (npr. "15. januar 2024, 14:30")
  */
-export function formatDateTime(isoDateString: string, locale: string = "bs-BA"): string {
+export function formatDateTime(isoDateString: string, locale: string = "bs"): string {
   const date = new Date(isoDateString)
-  return date.toLocaleDateString(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
+  const dateLocale = locale === "de" ? de : bs
+  return format(date, "d. MMMM yyyy, HH:mm", { locale: dateLocale })
 }
 
 /**
  * Formatira datum u pun format sa danom u sedmici
  * @param isoDateString - Datum u ISO formatu (npr. "2024-03-15")
- * @param locale - Locale za formatiranje (default: "bs-BA")
- * @returns Formatiran datum sa danom (npr. "ponedjeljak, 15. mart 2024")
+ * @param locale - Locale za formatiranje: "bs" ili "de" (default: "bs")
+ * @returns Formatiran datum sa danom (npr. "subota, 18. januar 2026")
  */
-export function formatDateFull(isoDateString: string, locale: string = "bs-BA"): string {
+export function formatDateFull(isoDateString: string, locale: string = "bs"): string {
   const date = new Date(isoDateString)
-  return date.toLocaleDateString(locale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })
+  const dateLocale = locale === "de" ? de : bs
+  return format(date, "EEEE, d. MMMM yyyy", { locale: dateLocale })
 }
 
 /**
@@ -75,6 +65,26 @@ export function formatDateFull(isoDateString: string, locale: string = "bs-BA"):
  */
 export function formatDateShort(isoDateString: string): string {
   return convertISOToDate(isoDateString)
+}
+
+/**
+ * Standardni format datuma dd.mm.yyyy - fleksibilna verzija
+ * Prihvata Date objekt, ISO string, ili bilo koji validan datum string
+ * @param date - Date objekt ili datum string
+ * @returns Datum u formatu dd.mm.yyyy (npr. "15.01.2026")
+ */
+export function formatDateStandard(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date
+
+  if (isNaN(d.getTime())) {
+    return "Nevažeći datum"
+  }
+
+  const day = d.getDate().toString().padStart(2, "0")
+  const month = (d.getMonth() + 1).toString().padStart(2, "0")
+  const year = d.getFullYear()
+
+  return `${day}.${month}.${year}`
 }
 
 /**

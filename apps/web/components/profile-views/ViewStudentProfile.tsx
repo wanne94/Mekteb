@@ -1,9 +1,9 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { formatDateStandard } from "@/lib/utils/dateUtils"
 import { ProgressByStepen } from "@/components/shared/ProgressByStepen"
 
 interface Mualim {
@@ -57,29 +57,19 @@ export function ViewStudentProfile({ student, mualim, orgSlug, showBackButton, b
         <p className="text-slate-600">Pregled informacija o učeniku</p>
       </div>
 
-      {/* Profile Image Card */}
+      {/* Profile Header Card */}
       <Card>
         <CardHeader>
-          <CardTitle>Profilna slika</CardTitle>
+          <CardTitle>Informacije o učeniku</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center gap-4">
-            {student.profileImage ? (
-              <Image
-                src={student.profileImage}
-                alt="Profilna slika"
-                width={80}
-                height={80}
-                className="rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
-                <span className="text-2xl font-bold text-slate-600">
-                  {student.firstName.charAt(0)}
-                  {student.lastName.charAt(0)}
-                </span>
-              </div>
-            )}
+            <div className="w-20 h-20 rounded-full bg-primary-100 flex items-center justify-center">
+              <span className="text-3xl font-bold text-primary-700">
+                {student.firstName.charAt(0)}
+                {student.lastName.charAt(0)}
+              </span>
+            </div>
             <div className="flex-1">
               <p className="text-lg font-semibold text-slate-900">
                 {student.firstName} {student.lastName}
@@ -137,37 +127,19 @@ export function ViewStudentProfile({ student, mualim, orgSlug, showBackButton, b
                 </label>
                 <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
                   <p className="text-slate-900">
-                    {new Date(student.dateOfBirth).toLocaleDateString('bs-BA', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
+                    {formatDateStandard(student.dateOfBirth)}
                   </p>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Grad */}
-              {student.city && (
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">
-                    Grad
-                  </label>
-                  <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
-                    <p className="text-slate-900">{student.city}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Telefon */}
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Telefon
-                </label>
-                <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
-                  <p className="text-slate-900">{student.phone || "Nije navedeno"}</p>
-                </div>
+            {/* Telefon */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                Telefon
+              </label>
+              <div className="p-3 bg-slate-50 rounded-md border border-slate-200">
+                <p className="text-slate-900">{student.phone || "Nije navedeno"}</p>
               </div>
             </div>
 
@@ -196,22 +168,12 @@ export function ViewStudentProfile({ student, mualim, orgSlug, showBackButton, b
               className="block p-4 bg-slate-50 rounded-md border border-slate-200 hover:bg-slate-100 transition-colors"
             >
               <div className="flex items-center gap-3">
-                {mualim.profileImage ? (
-                  <Image
-                    src={mualim.profileImage}
-                    alt={`${mualim.firstName} ${mualim.lastName}`}
-                    width={48}
-                    height={48}
-                    className="rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="w-12 h-12 rounded-full bg-slate-300 flex items-center justify-center">
-                    <span className="text-sm font-bold text-slate-600">
-                      {mualim.firstName.charAt(0)}
-                      {mualim.lastName.charAt(0)}
-                    </span>
-                  </div>
-                )}
+                <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
+                  <span className="text-sm font-bold text-primary-700">
+                    {mualim.firstName.charAt(0)}
+                    {mualim.lastName.charAt(0)}
+                  </span>
+                </div>
                 <div className="flex-1">
                   <p className="font-medium text-slate-900">
                     {mualim.firstName} {mualim.lastName}

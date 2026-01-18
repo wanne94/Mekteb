@@ -67,6 +67,25 @@ function generateProgress(stepen: number, percentComplete: number): Record<strin
 }
 
 // =============================================================================
+// MAPIRANJE DEMO KORISNIKA NA STUDENTE
+// =============================================================================
+// Ovo omogućava da demo korisnici (ahmed.dijete@demo.ba) budu povezani
+// sa Student recordima umjesto kreiranja novih korisnika
+const DEMO_USER_TO_STUDENT: Record<number, string> = {
+  5: 'user_9',   // Ahmed Kovačević → ahmed.dijete@demo.ba
+  1: 'user_10',  // Lejla Kovačević → lejla.dijete@demo.ba
+  9: 'user_11',  // Selma Hodžić → selma.dijete@demo.ba
+  6: 'user_12',  // Emir Softić → emir.dijete@demo.ba
+  2: 'user_13',  // Sara Softić → sara.dijete@demo.ba
+  10: 'user_14', // Nejra Begić → nejra.dijete@demo.ba
+  3: 'user_15',  // Haris Begić → haris.dijete@demo.ba
+  11: 'user_16', // Lamija Mujić → lamija.dijete@demo.ba
+  7: 'user_17',  // Faruk Mujić → faruk.dijete@demo.ba
+  4: 'user_18',  // Amina Čolić → amina.dijete@demo.ba
+  8: 'user_19',  // Dino Hasanović → dino.dijete@demo.ba
+};
+
+// =============================================================================
 // LEKCIJE PO STEPENIMA (115 ukupno)
 // =============================================================================
 
@@ -438,64 +457,107 @@ async function seedStudents() {
     }
 
     const orgId = student.organization_id;
-    const email = `${student.firstName.toLowerCase()}.${student.lastName.toLowerCase()}@mekteb.ba`;
 
-    let existingUser = await prisma.userAccount.findUnique({
-      where: { email: email },
-    });
+    // Provjeri da li ovaj student ima mapiranog demo korisnika
+    const demoUserId = DEMO_USER_TO_STUDENT[student.id];
 
     let userId: string;
     let membershipId: string;
 
-    if (!existingUser) {
-      const passwordHash = await bcrypt.hash('password123', 10);
-      const newUser = await prisma.userAccount.create({
-        data: {
-          email: email,
-          passwordHash: passwordHash,
-          firstName: student.firstName,
-          lastName: student.lastName,
-          phone: student.phone,
-          globalRole: 'USER',
-          status: 'ACTIVE',
-        },
+    if (demoUserId) {
+      // Koristi demo korisnika iz users.ts
+      const demoUser = await prisma.userAccount.findUnique({
+        where: { id: demoUserId },
       });
 
-      userId = newUser.id;
+      if (demoUser) {
+        userId = demoUser.id;
+        console.log(`   ↳ Koristim demo korisnika ${demoUser.email} za ${student.firstName} ${student.lastName}`);
 
-      const membership = await prisma.organizationMembership.create({
-        data: {
-          userId: newUser.id,
-          organizationId: orgId,
-          role: 'DIJETE',
-          status: 'ACTIVE',
-        },
-      });
+        // Provjeri/kreiraj membership za demo korisnika
+        let membership = await prisma.organizationMembership.findFirst({
+          where: {
+            userId: demoUser.id,
+            organizationId: orgId,
+            role: 'DIJETE',
+          },
+        });
 
-      membershipId = membership.id;
+        if (!membership) {
+          membership = await prisma.organizationMembership.create({
+            data: {
+              userId: demoUser.id,
+              organizationId: orgId,
+              role: 'DIJETE',
+              status: 'ACTIVE',
+            },
+          });
+        }
+
+        membershipId = membership.id;
+      } else {
+        // Demo korisnik ne postoji, preskoci
+        console.warn(`⚠️ Demo korisnik ${demoUserId} ne postoji za ${student.firstName} ${student.lastName}`);
+        continue;
+      }
     } else {
-      userId = existingUser.id;
+      // Nema demo korisnika, kreiraj novog korisnika sa @mekteb.ba emailom
+      const email = `${student.firstName.toLowerCase()}.${student.lastName.toLowerCase()}@mekteb.ba`;
 
-      let membership = await prisma.organizationMembership.findFirst({
-        where: {
-          userId: existingUser.id,
-          organizationId: orgId,
-          role: 'DIJETE',
-        },
+      let existingUser = await prisma.userAccount.findUnique({
+        where: { email: email },
       });
 
-      if (!membership) {
-        membership = await prisma.organizationMembership.create({
+      if (!existingUser) {
+        const passwordHash = await bcrypt.hash('password123', 10);
+        const newUser = await prisma.userAccount.create({
           data: {
-            userId: existingUser.id,
+            email: email,
+            passwordHash: passwordHash,
+            firstName: student.firstName,
+            lastName: student.lastName,
+            phone: student.phone,
+            globalRole: 'USER',
+            status: 'ACTIVE',
+          },
+        });
+
+        userId = newUser.id;
+
+        const membership = await prisma.organizationMembership.create({
+          data: {
+            userId: newUser.id,
             organizationId: orgId,
             role: 'DIJETE',
             status: 'ACTIVE',
           },
         });
-      }
 
-      membershipId = membership.id;
+        membershipId = membership.id;
+      } else {
+        userId = existingUser.id;
+
+        let membership = await prisma.organizationMembership.findFirst({
+          where: {
+            userId: existingUser.id,
+            organizationId: orgId,
+            role: 'DIJETE',
+          },
+        });
+
+        if (!membership) {
+          membership = await prisma.organizationMembership.create({
+            data: {
+              userId: existingUser.id,
+              organizationId: orgId,
+              role: 'DIJETE',
+              status: 'ACTIVE',
+            },
+          });
+        }
+
+        membershipId = membership.id;
+      }
     }
 
     const parent = mockParents.find((p) => p.id === student.parentId);
@@ -506,7 +568,11 @@ async function seedStudents() {
 
     await prisma.student.upsert({
       where: { id: `student_${student.id}` },
-      update: {},
+      update: {
+        // Ažuriraj userId ako se promijenio (npr. sada koristi demo korisnika)
+        userId: userId,
+        membershipId: membershipId,
+      },
       create: {
         id: `student_${student.id}`,
         userId: userId,
@@ -922,16 +988,16 @@ async function seedAdditionalStudents() {
     { id: 'add_s2_4', firstName: 'Jusuf', lastName: 'Jahic', stepen: 2, progress: 90, orgId: 'org_1', razredId: 'razred_2' },
 
     // Stepen 3 - dodatni ucenici
-    { id: 'add_s3_1', firstName: 'Kenan', lastName: 'Karic', stepen: 3, progress: 15, orgId: 'org_2', razredId: 'razred_3' },
-    { id: 'add_s3_2', firstName: 'Lamija', lastName: 'Latic', stepen: 3, progress: 40, orgId: 'org_2', razredId: 'razred_3' },
-    { id: 'add_s3_3', firstName: 'Mirza', lastName: 'Mesic', stepen: 3, progress: 65, orgId: 'org_2', razredId: 'razred_3' },
-    { id: 'add_s3_4', firstName: 'Nura', lastName: 'Nuhanovic', stepen: 3, progress: 85, orgId: 'org_2', razredId: 'razred_3' },
+    { id: 'add_s3_1', firstName: 'Kenan', lastName: 'Karic', stepen: 3, progress: 15, orgId: 'org_1', razredId: 'razred_3' },
+    { id: 'add_s3_2', firstName: 'Lamija', lastName: 'Latic', stepen: 3, progress: 40, orgId: 'org_1', razredId: 'razred_3' },
+    { id: 'add_s3_3', firstName: 'Mirza', lastName: 'Mesic', stepen: 3, progress: 65, orgId: 'org_1', razredId: 'razred_3' },
+    { id: 'add_s3_4', firstName: 'Nura', lastName: 'Nuhanovic', stepen: 3, progress: 85, orgId: 'org_1', razredId: 'razred_3' },
 
     // Stepen 4 - dodatni ucenici
-    { id: 'add_s4_1', firstName: 'Omar', lastName: 'Omerovic', stepen: 4, progress: 30, orgId: 'org_2', razredId: 'razred_4' },
-    { id: 'add_s4_2', firstName: 'Selma', lastName: 'Suljic', stepen: 4, progress: 55, orgId: 'org_2', razredId: 'razred_4' },
-    { id: 'add_s4_3', firstName: 'Tarik', lastName: 'Alic', stepen: 4, progress: 80, orgId: 'org_2', razredId: 'razred_4' },
-    { id: 'add_s4_4', firstName: 'Azra', lastName: 'Hadzic', stepen: 4, progress: 100, orgId: 'org_2', razredId: 'razred_4' },
+    { id: 'add_s4_1', firstName: 'Omar', lastName: 'Omerovic', stepen: 4, progress: 30, orgId: 'org_1', razredId: 'razred_4' },
+    { id: 'add_s4_2', firstName: 'Selma', lastName: 'Suljic', stepen: 4, progress: 55, orgId: 'org_1', razredId: 'razred_4' },
+    { id: 'add_s4_3', firstName: 'Tarik', lastName: 'Alic', stepen: 4, progress: 80, orgId: 'org_1', razredId: 'razred_4' },
+    { id: 'add_s4_4', firstName: 'Azra', lastName: 'Hadzic', stepen: 4, progress: 100, orgId: 'org_1', razredId: 'razred_4' },
   ];
 
   for (const student of additionalStudents) {
@@ -1008,29 +1074,29 @@ async function seedUnassignedStudents() {
     { id: 'unsn_s1_1', firstName: 'Aldin', lastName: 'Kovacevic', stepen: 1, orgId: 'org_1' },
     { id: 'unsn_s1_2', firstName: 'Ajla', lastName: 'Mujic', stepen: 1, orgId: 'org_1' },
     { id: 'unsn_s1_3', firstName: 'Anes', lastName: 'Hasanovic', stepen: 1, orgId: 'org_1' },
-    { id: 'unsn_s1_4', firstName: 'Amina', lastName: 'Delic', stepen: 1, orgId: 'org_2' },
-    { id: 'unsn_s1_5', firstName: 'Bakir', lastName: 'Efendic', stepen: 1, orgId: 'org_2' },
+    { id: 'unsn_s1_4', firstName: 'Amina', lastName: 'Delic', stepen: 1, orgId: 'org_1' },
+    { id: 'unsn_s1_5', firstName: 'Bakir', lastName: 'Efendic', stepen: 1, orgId: 'org_1' },
 
     // Stepen 2 - zavrsili stepen 1, cekaju raspodjelu
     { id: 'unsn_s2_1', firstName: 'Nedim', lastName: 'Fazlic', stepen: 2, orgId: 'org_1' },
     { id: 'unsn_s2_2', firstName: 'Mediha', lastName: 'Causevic', stepen: 2, orgId: 'org_1' },
-    { id: 'unsn_s2_3', firstName: 'Sead', lastName: 'Sarajlic', stepen: 2, orgId: 'org_2' },
-    { id: 'unsn_s2_4', firstName: 'Samra', lastName: 'Mahmutovic', stepen: 2, orgId: 'org_2' },
-    { id: 'unsn_s2_5', firstName: 'Emir', lastName: 'Beganovic', stepen: 2, orgId: 'org_2' },
+    { id: 'unsn_s2_3', firstName: 'Sead', lastName: 'Sarajlic', stepen: 2, orgId: 'org_1' },
+    { id: 'unsn_s2_4', firstName: 'Samra', lastName: 'Mahmutovic', stepen: 2, orgId: 'org_1' },
+    { id: 'unsn_s2_5', firstName: 'Emir', lastName: 'Beganovic', stepen: 2, orgId: 'org_1' },
 
     // Stepen 3 - zavrsili stepen 2, cekaju raspodjelu
     { id: 'unsn_s3_1', firstName: 'Naida', lastName: 'Ceric', stepen: 3, orgId: 'org_1' },
     { id: 'unsn_s3_2', firstName: 'Adnan', lastName: 'Dizdarevic', stepen: 3, orgId: 'org_1' },
-    { id: 'unsn_s3_3', firstName: 'Zehra', lastName: 'Filipovic', stepen: 3, orgId: 'org_2' },
-    { id: 'unsn_s3_4', firstName: 'Hamza', lastName: 'Grabovica', stepen: 3, orgId: 'org_2' },
-    { id: 'unsn_s3_5', firstName: 'Sumeja', lastName: 'Halilovic', stepen: 3, orgId: 'org_2' },
+    { id: 'unsn_s3_3', firstName: 'Zehra', lastName: 'Filipovic', stepen: 3, orgId: 'org_1' },
+    { id: 'unsn_s3_4', firstName: 'Hamza', lastName: 'Grabovica', stepen: 3, orgId: 'org_1' },
+    { id: 'unsn_s3_5', firstName: 'Sumeja', lastName: 'Halilovic', stepen: 3, orgId: 'org_1' },
 
     // Stepen 4 - zavrsili stepen 3, cekaju raspodjelu
     { id: 'unsn_s4_1', firstName: 'Ibrahim', lastName: 'Imamovic', stepen: 4, orgId: 'org_1' },
     { id: 'unsn_s4_2', firstName: 'Emina', lastName: 'Jahic', stepen: 4, orgId: 'org_1' },
-    { id: 'unsn_s4_3', firstName: 'Faruk', lastName: 'Karic', stepen: 4, orgId: 'org_2' },
-    { id: 'unsn_s4_4', firstName: 'Lejla', lastName: 'Latic', stepen: 4, orgId: 'org_2' },
-    { id: 'unsn_s4_5', firstName: 'Selim', lastName: 'Mesic', stepen: 4, orgId: 'org_2' },
+    { id: 'unsn_s4_3', firstName: 'Faruk', lastName: 'Karic', stepen: 4, orgId: 'org_1' },
+    { id: 'unsn_s4_4', firstName: 'Lejla', lastName: 'Latic', stepen: 4, orgId: 'org_1' },
+    { id: 'unsn_s4_5', firstName: 'Selim', lastName: 'Mesic', stepen: 4, orgId: 'org_1' },
   ];
 
   for (const student of unassignedStudents) {
@@ -1092,7 +1158,7 @@ async function seedUnassignedStudents() {
             studentId: student.id,
             stepen: s,
             completedAt: getRandomDate(2022, 2024),
-            verifiedBy: 'mualim_1',
+            verifiedById: 'mualim_1',
             mualimName: 'Muhamed Efendic',
           },
         });
@@ -1113,18 +1179,18 @@ async function seedAlumni() {
     // Zavrseni 2022
     { id: 'alumni_1', firstName: 'Amir', lastName: 'Kovacevic', orgId: 'org_1', graduatedYear: 2022, enrolledYear: 2018 },
     { id: 'alumni_2', firstName: 'Jasmina', lastName: 'Hadzic', orgId: 'org_1', graduatedYear: 2022, enrolledYear: 2019 },
-    { id: 'alumni_3', firstName: 'Enis', lastName: 'Mujic', orgId: 'org_2', graduatedYear: 2022, enrolledYear: 2018 },
+    { id: 'alumni_3', firstName: 'Enis', lastName: 'Mujic', orgId: 'org_1', graduatedYear: 2022, enrolledYear: 2018 },
 
     // Zavrseni 2023
     { id: 'alumni_4', firstName: 'Alma', lastName: 'Ibrahimovic', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2019 },
     { id: 'alumni_5', firstName: 'Haris', lastName: 'Hasanovic', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2020 },
-    { id: 'alumni_6', firstName: 'Sara', lastName: 'Delic', orgId: 'org_2', graduatedYear: 2023, enrolledYear: 2019 },
-    { id: 'alumni_7', firstName: 'Armin', lastName: 'Efendic', orgId: 'org_2', graduatedYear: 2023, enrolledYear: 2020 },
+    { id: 'alumni_6', firstName: 'Sara', lastName: 'Delic', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2019 },
+    { id: 'alumni_7', firstName: 'Armin', lastName: 'Efendic', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2020 },
 
     // Zavrseni 2024
     { id: 'alumni_8', firstName: 'Merjem', lastName: 'Fazlic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2020 },
-    { id: 'alumni_9', firstName: 'Kenan', lastName: 'Causevic', orgId: 'org_2', graduatedYear: 2024, enrolledYear: 2021 },
-    { id: 'alumni_10', firstName: 'Fatima', lastName: 'Suljic', orgId: 'org_2', graduatedYear: 2024, enrolledYear: 2021 },
+    { id: 'alumni_9', firstName: 'Kenan', lastName: 'Causevic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2021 },
+    { id: 'alumni_10', firstName: 'Fatima', lastName: 'Suljic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2021 },
   ];
 
   const mualimNames = ['Hfz. Muhamed Efendic', 'Hfz. Ahmed Hasic', 'Mualim Kenan Alic', 'Mualima Amina Delic'];
@@ -1153,7 +1219,7 @@ async function seedAlumni() {
         firstName: alumni.firstName,
         lastName: alumni.lastName,
         dateOfBirth: getRandomDate(2005, 2012),
-        city: alumni.orgId === 'org_1' ? 'Prizren' : 'Sarajevo',
+        city: 'Prizren',
         enrolledAt: new Date(alumni.enrolledYear, 8, 1),
         graduatedAt: new Date(alumni.graduatedYear, 5, 15),
         completedSteps,
@@ -1344,7 +1410,7 @@ async function seedMobileTestUsers() {
       studentId: testStudent.id,
       stepen: 1,
       completedAt: new Date('2024-06-15'),
-      verifiedBy: mualim?.id || 'mualim_1',
+      verifiedById: mualim?.id || 'mualim_1',
       mualimName: mualim ? `${mualim.firstName} ${mualim.lastName}` : 'Muhamed Efendic',
     },
   });
@@ -1478,6 +1544,21 @@ async function seedQuizzes() {
         { text: 'Koje slovo se cita kao "Dzim"?', options: ['ج', 'ح', 'خ', 'د'], correct: 0 },
         { text: 'Koje slovo ima tacku ispod?', options: ['Ba', 'Ta', 'Nun', 'Ya'], correct: 0 },
         { text: 'Koje slovo se zove "Mim"?', options: ['ن', 'م', 'ل', 'ك'], correct: 1 },
+      ],
+    },
+    {
+      id: 'quiz_3',
+      title: 'Kviz: Namaz',
+      description: 'Test znanja o namazu i njegovim uvjetima',
+      orgId: 'org_1',
+      razredId: 'razred_2',
+      mualimId: mualim1.id,
+      questions: [
+        { text: 'Koliko farz-namaza ima u toku dana?', options: ['3', '4', '5', '6'], correct: 2 },
+        { text: 'Koji je uvjet za valjanost namaza?', options: ['Hadžluk', 'Čistoća', 'Post', 'Sadaka'], correct: 1 },
+        { text: 'Koliko rekata ima podne namaz?', options: ['2', '3', '4', '5'], correct: 2 },
+        { text: 'Šta znači "kıble"?', options: ['Smjer ka Mekki', 'Smjer ka istoku', 'Smjer ka zapadu', 'Smjer ka sjeveru'], correct: 0 },
+        { text: 'Koliko farzova ima namaz?', options: ['5', '6', '7', '8'], correct: 1 },
       ],
     },
   ];
@@ -1899,16 +1980,7 @@ async function seedHolidays() {
     },
   ];
 
-  // Dodaj iste praznike za org_2
-  const holidaysOrg2 = holidays.map(h => ({
-    ...h,
-    id: h.id.replace('_2025', '_org2_2025'),
-    orgId: 'org_2',
-  }));
-
-  const allHolidays = [...holidays, ...holidaysOrg2];
-
-  for (const holiday of allHolidays) {
+  for (const holiday of holidays) {
     await prisma.holiday.upsert({
       where: { id: holiday.id },
       update: {},
@@ -1924,7 +1996,7 @@ async function seedHolidays() {
     });
   }
 
-  console.log(`✅ Created ${allHolidays.length} holidays`);
+  console.log(`✅ Created ${holidays.length} holidays`);
 }
 
 /**
@@ -2820,37 +2892,37 @@ async function seedMoreAlumni() {
     // 2020
     { id: 'alumni_20_1', firstName: 'Senad', lastName: 'Kovacevic', orgId: 'org_1', graduatedYear: 2020, enrolledYear: 2016 },
     { id: 'alumni_20_2', firstName: 'Azra', lastName: 'Hadzic', orgId: 'org_1', graduatedYear: 2020, enrolledYear: 2017 },
-    { id: 'alumni_20_3', firstName: 'Tarik', lastName: 'Mujic', orgId: 'org_2', graduatedYear: 2020, enrolledYear: 2016 },
+    { id: 'alumni_20_3', firstName: 'Tarik', lastName: 'Mujic', orgId: 'org_1', graduatedYear: 2020, enrolledYear: 2016 },
 
     // 2021
     { id: 'alumni_21_1', firstName: 'Emina', lastName: 'Ibrahimovic', orgId: 'org_1', graduatedYear: 2021, enrolledYear: 2017 },
     { id: 'alumni_21_2', firstName: 'Nedim', lastName: 'Hasanovic', orgId: 'org_1', graduatedYear: 2021, enrolledYear: 2018 },
-    { id: 'alumni_21_3', firstName: 'Lejla', lastName: 'Delic', orgId: 'org_2', graduatedYear: 2021, enrolledYear: 2017 },
-    { id: 'alumni_21_4', firstName: 'Faruk', lastName: 'Efendic', orgId: 'org_2', graduatedYear: 2021, enrolledYear: 2018 },
+    { id: 'alumni_21_3', firstName: 'Lejla', lastName: 'Delic', orgId: 'org_1', graduatedYear: 2021, enrolledYear: 2017 },
+    { id: 'alumni_21_4', firstName: 'Faruk', lastName: 'Efendic', orgId: 'org_1', graduatedYear: 2021, enrolledYear: 2018 },
 
     // 2022
     { id: 'alumni_22_1', firstName: 'Amina', lastName: 'Fazlic', orgId: 'org_1', graduatedYear: 2022, enrolledYear: 2018 },
     { id: 'alumni_22_2', firstName: 'Kenan', lastName: 'Causevic', orgId: 'org_1', graduatedYear: 2022, enrolledYear: 2019 },
     { id: 'alumni_22_3', firstName: 'Sara', lastName: 'Suljic', orgId: 'org_1', graduatedYear: 2022, enrolledYear: 2018 },
-    { id: 'alumni_22_4', firstName: 'Haris', lastName: 'Alic', orgId: 'org_2', graduatedYear: 2022, enrolledYear: 2019 },
-    { id: 'alumni_22_5', firstName: 'Dina', lastName: 'Sarajlic', orgId: 'org_2', graduatedYear: 2022, enrolledYear: 2018 },
+    { id: 'alumni_22_4', firstName: 'Haris', lastName: 'Alic', orgId: 'org_1', graduatedYear: 2022, enrolledYear: 2019 },
+    { id: 'alumni_22_5', firstName: 'Dina', lastName: 'Sarajlic', orgId: 'org_1', graduatedYear: 2022, enrolledYear: 2018 },
 
     // 2023
     { id: 'alumni_23_1', firstName: 'Armin', lastName: 'Mahmutovic', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2019 },
     { id: 'alumni_23_2', firstName: 'Naida', lastName: 'Beganovic', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2020 },
     { id: 'alumni_23_3', firstName: 'Emir', lastName: 'Ceric', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2019 },
-    { id: 'alumni_23_4', firstName: 'Lamija', lastName: 'Dizdarevic', orgId: 'org_2', graduatedYear: 2023, enrolledYear: 2020 },
-    { id: 'alumni_23_5', firstName: 'Bakir', lastName: 'Filipovic', orgId: 'org_2', graduatedYear: 2023, enrolledYear: 2019 },
-    { id: 'alumni_23_6', firstName: 'Zehra', lastName: 'Grabovica', orgId: 'org_2', graduatedYear: 2023, enrolledYear: 2020 },
+    { id: 'alumni_23_4', firstName: 'Lamija', lastName: 'Dizdarevic', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2020 },
+    { id: 'alumni_23_5', firstName: 'Bakir', lastName: 'Filipovic', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2019 },
+    { id: 'alumni_23_6', firstName: 'Zehra', lastName: 'Grabovica', orgId: 'org_1', graduatedYear: 2023, enrolledYear: 2020 },
 
     // 2024
     { id: 'alumni_24_1', firstName: 'Hamza', lastName: 'Halilovic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2020 },
     { id: 'alumni_24_2', firstName: 'Ajla', lastName: 'Imamovic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2021 },
     { id: 'alumni_24_3', firstName: 'Ibrahim', lastName: 'Jahic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2020 },
     { id: 'alumni_24_4', firstName: 'Selma', lastName: 'Karic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2021 },
-    { id: 'alumni_24_5', firstName: 'Omar', lastName: 'Latic', orgId: 'org_2', graduatedYear: 2024, enrolledYear: 2020 },
-    { id: 'alumni_24_6', firstName: 'Merjem', lastName: 'Mesic', orgId: 'org_2', graduatedYear: 2024, enrolledYear: 2021 },
-    { id: 'alumni_24_7', firstName: 'Faris', lastName: 'Nuhanovic', orgId: 'org_2', graduatedYear: 2024, enrolledYear: 2020 },
+    { id: 'alumni_24_5', firstName: 'Omar', lastName: 'Latic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2020 },
+    { id: 'alumni_24_6', firstName: 'Merjem', lastName: 'Mesic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2021 },
+    { id: 'alumni_24_7', firstName: 'Faris', lastName: 'Nuhanovic', orgId: 'org_1', graduatedYear: 2024, enrolledYear: 2020 },
   ];
 
   const mualimNames = ['Hfz. Muhamed Efendic', 'Hfz. Ahmed Hasic', 'Mualim Kenan Alic', 'Mualima Amina Delic'];
@@ -2887,7 +2959,7 @@ async function seedMoreAlumni() {
         firstName: alumni.firstName,
         lastName: alumni.lastName,
         dateOfBirth: getRandomDate(2005, 2012),
-        city: alumni.orgId === 'org_1' ? 'Prizren' : 'Sarajevo',
+        city: 'Prizren',
         enrolledAt: new Date(alumni.enrolledYear, 8, 1),
         graduatedAt: new Date(alumni.graduatedYear, 5, 15),
         completedSteps,
@@ -2946,7 +3018,7 @@ async function seedStepenCompletions() {
           studentId: student.id,
           stepen: s,
           completedAt,
-          verifiedBy,
+          verifiedById: verifiedBy,
           mualimName,
         },
       });

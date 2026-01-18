@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { EditChildProfileForm, type ChildProfileData } from "@/components/forms/profile/EditChildProfileForm"
-import { EditProfileImageForm } from "@/components/forms/profile/EditProfileImageForm"
 import { useAuth } from "@/hooks/useAuth"
 import { useStudents, Student } from "@/hooks/useStudents"
 import { useParents } from "@/hooks/useParents"
@@ -127,18 +126,6 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
     }
   }
 
-  const handleProfileImageSubmit = async (imageUrl: string) => {
-    try {
-      await updateStudent(id, { profileImage: imageUrl });
-      setShowSuccess(true);
-      setTimeout(() => {
-        router.push(`/org/${orgSlug}/roditelj/dijete/${id}`);
-      }, 1500);
-    } catch {
-      alert("Greška pri čuvanju slike. Pokušajte ponovo.");
-    }
-  }
-
   const handleCancel = () => {
     router.push(`/org/${orgSlug}/roditelj/dijete/${id}`)
   }
@@ -172,20 +159,6 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
             </div>
           )}
 
-          {/* Profile Image Card */}
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Profilna slika</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <EditProfileImageForm
-                currentImageUrl={child.profileImage}
-                onSubmit={handleProfileImageSubmit}
-                onCancel={handleCancel}
-              />
-            </CardContent>
-          </Card>
-
           {/* Profile Data Card */}
           <Card>
             <CardHeader>
@@ -198,7 +171,6 @@ export default function EditChildProfilePage({ params }: { params: Promise<{ org
                   lastName: child.lastName,
                   parentName: child.parentName || '',
                   dateOfBirth: child.dateOfBirth || '',
-                  city: child.city || '',
                   phone: child.phone || '',
                 }}
                 onSubmit={handleProfileDataSubmit}
