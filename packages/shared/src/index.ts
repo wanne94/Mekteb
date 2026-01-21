@@ -11,3 +11,6 @@ export * from './utils';
 
 // Export constants (colors, theme)
 export * from './constants';
+
+// Export validation schemas
+export * from './validation';
